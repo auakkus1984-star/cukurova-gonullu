@@ -25,6 +25,8 @@ public class Kullanici
     public PersonelTipi PersonelTipi { get; set; } = PersonelTipi.Daimi;
     public bool Aktif { get; set; } = true;
     public bool SifreDegismeli { get; set; }
+    public bool OnayBekliyor { get; set; }   // kayıt ekranından gelen, yönetici onayı bekleyen hesap
+    public string? Unvan { get; set; }       // Şube Başkanı, Sekreter, Gönüllü…
     public string? KartNo { get; set; }
     public string? KanGrubu { get; set; } // "A+", "0-" … (kan bağışı çağrıları için)
     public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;

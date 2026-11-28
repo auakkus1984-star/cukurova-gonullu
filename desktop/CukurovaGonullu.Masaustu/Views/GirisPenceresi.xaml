@@ -25,6 +25,14 @@
         <!-- Sağ: giriş formu -->
         <Grid Grid.Column="1" Margin="72,0">
             <StackPanel VerticalAlignment="Center">
+                <Border x:Name="IlkKurulumKutusu" Background="{StaticResource TuruncuAcik}" CornerRadius="8" Padding="14,10" Margin="0,0,0,18" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="İlk kurulum" FontWeight="SemiBold" Foreground="{StaticResource Turuncu}"/>
+                        <TextBlock FontSize="13" Foreground="{StaticResource Turuncu}" TextWrapping="Wrap" Margin="0,2,0,0">
+                            Sistemde henüz kullanıcı yok. Aşağıdaki <Bold>Kayıt olun</Bold> bağlantısından yönetici hesabınızı oluşturun.
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
                 <TextBlock Text="Hoş geldiniz" Style="{StaticResource Baslik1}" FontSize="30"/>
                 <TextBlock Text="Şube hesabınızla giriş yapın." Style="{StaticResource Aciklama}" FontSize="14" Margin="0,4,0,24"/>
 
@@ -41,6 +49,11 @@
 
                 <TextBlock x:Name="HataYazisi" Foreground="{StaticResource Kirmizi}" FontSize="13" TextWrapping="Wrap"
                            Margin="0,12,0,0" Visibility="Collapsed"/>
+
+                <TextBlock FontSize="14" Margin="0,16,0,0" HorizontalAlignment="Center">
+                    <Run Text="Hesabınız yok mu?" Foreground="{StaticResource MetinIkinci}"/>
+                    <Hyperlink Click="Kayit_Click" Foreground="{StaticResource Kirmizi}" FontWeight="SemiBold">Kayıt olun</Hyperlink>
+                </TextBlock>
 
                 <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                     <Ellipse x:Name="BaglantiNoktasi" Width="8" Height="8" Fill="#1F7A4D" VerticalAlignment="Center"/>

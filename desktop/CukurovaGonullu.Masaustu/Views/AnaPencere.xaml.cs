@@ -21,7 +21,7 @@ public partial class AnaPencere : Window
         InitializeComponent();
         var ben = ApiIstemci.Ornek.Ben!;
         KullaniciAdYazisi.Text = ben.AdSoyad;
-        KullaniciRolYazisi.Text = ben.RolMetni;
+        KullaniciRolYazisi.Text = ben.RolUnvanMetni;
 
         // Role göre menü
         MenuKullanici.Visibility = ben.YoneticiMi ? Visibility.Visible : Visibility.Collapsed;

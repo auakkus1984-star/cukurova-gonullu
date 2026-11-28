@@ -16,7 +16,43 @@ public partial class KullaniciSayfasi : UserControl, IYenilenebilir
     {
         var liste = await ApiIstemci.Ornek.KullanicilarAsync();
         Tablo.ItemsSource = liste;
-        SayiYazisi.Text = $"{liste.Count(k => k.Aktif)} aktif · {liste.Count(k => k.Rol == "SahaPersoneli" && k.Aktif)} saha personeli";
+        var bekleyen = liste.Count(k => k.OnayBekliyor);
+        SayiYazisi.Text = $"{liste.Count(k => k.Aktif)} aktif · {liste.Count(k => k.Rol == "SahaPersoneli" && k.Aktif)} saha personeli" +
+                          (bekleyen > 0 ? $" · {bekleyen} kayıt onay bekliyor" : "");
+        if (bekleyen > 0 && Tablo.SelectedItem is null) Tablo.SelectedItem = liste.First(k => k.OnayBekliyor);
+        ButonlariAyarla();
+    }
+
+    private void Tablo_SelectionChanged(object sender, SelectionChangedEventArgs e) => ButonlariAyarla();
+
+    private void ButonlariAyarla()
+    {
+        var bekliyor = Tablo.SelectedItem is KullaniciBilgi { OnayBekliyor: true };
+        OnaylaButonu.Visibility = bekliyor ? Visibility.Visible : Visibility.Collapsed;
+        ReddetButonu.Visibility = bekliyor ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void Onayla_Click(object sender, RoutedEventArgs e)
+    {
+        if (Tablo.SelectedItem is not KullaniciBilgi { OnayBekliyor: true } k) return;
+        if (!Ui.Onay($"{k.AdSoyad} ({k.Unvan ?? k.RolMetni}) hesabı \"{k.RolMetni}\" rolüyle açılsın mı?\n\nRolü değiştirmek isterseniz önce Düzenle'yi kullanın.")) return;
+        await Ui.Calistir(OnaylaButonu, async () =>
+        {
+            await ApiIstemci.Ornek.KullaniciOnaylaAsync(k.Id, null);
+            Ui.Bilgi($"{k.AdSoyad} artık kendi şifresiyle giriş yapabilir.");
+            await YenileAsync();
+        });
+    }
+
+    private async void Reddet_Click(object sender, RoutedEventArgs e)
+    {
+        if (Tablo.SelectedItem is not KullaniciBilgi { OnayBekliyor: true } k) return;
+        if (!Ui.Onay($"{k.AdSoyad} kaydı silinsin mi?")) return;
+        await Ui.Calistir(ReddetButonu, async () =>
+        {
+            await ApiIstemci.Ornek.KullaniciSilAsync(k.Id);
+            await YenileAsync();
+        });
     }
 
     private async void Yeni_Click(object sender, RoutedEventArgs e)

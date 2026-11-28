@@ -134,6 +134,12 @@ public class MedyaDeposu(IConfiguration cfg)
     }
 }
 
+/// <summary>Hiç kullanıcı yokken ilk yöneticiyi kaydettirmek için tek seferlik kod (her açılışta yenilenir, sunucu kaydına yazılır).</summary>
+public static class IlkKurulum
+{
+    public static readonly string Kod = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+}
+
 public static class Baslangic
 {
     /// <summary>Veritabanını oluşturur, ilk yönetici hesabını açar.</summary>
@@ -175,8 +181,14 @@ public static class Baslangic
 
         var adminAdi = cfg["IlkYonetici:KullaniciAdi"] ?? "admin";
         var adminSifre = cfg["IlkYonetici:Sifre"];
-        if (string.IsNullOrWhiteSpace(adminSifre) || adminSifre.Length < 10)
-            throw new InvalidOperationException("IlkYonetici__Sifre en az 10 karakter olmalı (.env dosyasına bakın).");
+        if (string.IsNullOrWhiteSpace(adminSifre))
+        {
+            // Yönetici, programdaki "Kayıt olun" ekranından kurulum koduyla oluşturulacak
+            log.LogWarning("==== İLK KURULUM ==== Henüz kullanıcı yok. Masaüstü programında \"Kayıt olun\" deyip şu kurulum kodunu girin: {Kod}", IlkKurulum.Kod);
+            return;
+        }
+        if (adminSifre.Length < 10)
+            throw new InvalidOperationException("IlkYonetici__Sifre en az 10 karakter olmalı (.env dosyasına bakın) ya da boş bırakıp kayıt ekranını kullanın.");
 
         var admin = new Kullanici
         {

@@ -28,6 +28,11 @@ public partial class KullaniciPenceresi : Window
             if (mevcut.KanGrubu is not null) KanGrubu.SelectedItem = mevcut.KanGrubu;
         }
         else Aktif.Visibility = Visibility.Collapsed;
+        if (mevcut is { OnayBekliyor: true })
+        {
+            Aktif.IsChecked = false;
+            Aktif.Content = "Kaydı onayla ve hesabı aç";
+        }
         Loaded += (_, _) => (mevcut is null ? KullaniciAdi : AdSoyad).Focus();
     }
 

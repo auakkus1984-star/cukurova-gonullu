@@ -1,0 +1,73 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Views.KayitPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Kayıt olun" Width="560" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" Icon="pack://application:,,,/Assets/ikon.ico" FontFamily="{StaticResource Yazi}" Background="White">
+    <StackPanel>
+        <Border Height="6" Background="{StaticResource Logo}"/>
+        <StackPanel Margin="30,20,30,24">
+            <DockPanel Margin="0,0,0,14">
+                <Image DockPanel.Dock="Right" Source="{StaticResource LogoResmi}" Height="64" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <StackPanel>
+                    <TextBlock x:Name="BaslikYazisi" Text="Kayıt olun" Style="{StaticResource Baslik1}" FontSize="24"/>
+                    <TextBlock x:Name="AltYazi" Style="{StaticResource Aciklama}" Margin="0,4,12,0"
+                               Text="Bilgilerinizi girin ve kendi şifrenizi belirleyin. Hesabınız yönetici veya şube başkanı onayladıktan sonra açılır."/>
+                </StackPanel>
+            </DockPanel>
+
+            <Border x:Name="KurulumKutusu" Background="{StaticResource TuruncuAcik}" CornerRadius="8" Padding="14,10" Margin="0,0,0,14" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="İlk kurulum: bu hesap YÖNETİCİ olacak." FontWeight="SemiBold" Foreground="{StaticResource Turuncu}"/>
+                    <TextBlock FontSize="12" Foreground="{StaticResource Turuncu}" TextWrapping="Wrap" Margin="0,4,0,8"
+                               Text="Kurulum kodu sunucunun kaydında yazar. Sunucuda: docker compose logs api | grep &quot;İLK KURULUM&quot;"/>
+                    <TextBlock Text="Kurulum kodu (6 hane)" Style="{StaticResource Etiket}"/>
+                    <TextBox x:Name="KurulumKodu" MaxLength="6" Width="140" HorizontalAlignment="Left" FontSize="16" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Ad soyad" Style="{StaticResource Etiket}"/>
+            <TextBox x:Name="AdSoyad" Margin="0,0,0,12" TextChanged="AdSoyad_Changed"/>
+
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Kullanıcı adı" Style="{StaticResource Etiket}"/>
+                    <TextBox x:Name="KullaniciAdi" TextChanged="KullaniciAdi_Changed"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Telefon" Style="{StaticResource Etiket}"/>
+                    <TextBox x:Name="Telefon"/>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel x:Name="UnvanAlani">
+                <TextBlock Text="Göreviniz / unvanınız" Style="{StaticResource Etiket}"/>
+                <ComboBox x:Name="Unvan" DisplayMemberPath="Ad" Margin="0,0,0,12"/>
+            </StackPanel>
+
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Şifre (en az 8 karakter)" Style="{StaticResource Etiket}"/>
+                    <PasswordBox x:Name="Sifre"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Şifre (tekrar)" Style="{StaticResource Etiket}"/>
+                    <PasswordBox x:Name="SifreTekrar"/>
+                </StackPanel>
+            </Grid>
+
+            <CheckBox x:Name="Kvkk" Margin="0,6,0,0" VerticalContentAlignment="Top">
+                <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="#3F3B38"
+                           Text="Ad soyad ve telefon bilgimin, şube içi görevlendirme amacıyla bu sistemde işlenmesini kabul ediyorum (KVKK)."/>
+            </CheckBox>
+
+            <TextBlock x:Name="HataYazisi" Foreground="{StaticResource Kirmizi}" FontSize="13" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Content="Vazgeç" Style="{StaticResource IkinciButon}" IsCancel="True" Margin="0,0,10,0"/>
+                <Button x:Name="KayitButonu" Content="Kayıt ol" Style="{StaticResource AnaButon}" IsDefault="True" Click="Kayit_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</Window>

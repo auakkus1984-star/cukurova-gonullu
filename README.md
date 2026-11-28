@@ -30,9 +30,19 @@ nano .env          # şifreleri ve alan adını doldur (rastgele değer için: o
 
 # Çalıştır
 docker compose up -d --build
-docker compose logs -f api      # "İlk yönetici hesabı oluşturuldu" yazısını görünce Ctrl+C
+docker compose logs api | grep "İLK KURULUM"   # 6 haneli kurulum kodu burada yazar
 curl http://127.0.0.1:5081/saglik
 ```
+
+### İlk giriş (yönetici hesabı)
+
+Masaüstü programını açın → giriş ekranında **Kayıt olun** → sunucu kaydındaki 6 haneli **kurulum kodunu** girin,
+ad soyad, kullanıcı adı ve kendi şifrenizi belirleyin. Bu ilk hesap **Yönetici** olur ve doğrudan giriş yapılır.
+(Kod her sunucu açılışında yenilenir; ilk hesap oluşunca bir daha kullanılmaz.)
+
+Sonra başkan, sekreter ve diğerleri de **Kayıt olun** der; hesapları **onay bekler**.
+Yönetici veya başkan **Kullanıcılar** ekranından **Kaydı onayla** deyince kendi şifreleriyle girerler.
+İsterseniz kullanıcıları doğrudan Kullanıcılar ekranından da açabilirsiniz (geçici şifreyle; ilk girişte değiştirilir).
 
 ### Alan adı ve HTTPS
 
@@ -86,7 +96,8 @@ Disk: fotoğraf telefonda küçültülüp gönderilir, video 720p ve en fazla 30
 
 | | Uç nokta | Kim |
 |---|---|---|
-| Giriş | `POST /api/auth/giris` · `GET /api/auth/ben` · `POST /api/auth/sifre-degistir` | herkes |
+| Giriş | `POST /api/auth/giris` · `GET /api/auth/ben` · `POST /api/auth/sifre-degistir` · `GET /api/auth/kurulum-durumu` · `POST /api/auth/kayit` | herkes |
+| Kayıt onayı | `POST /api/kullanicilar/{id}/onayla` · `DELETE /api/kullanicilar/{id}` (yalnızca onay bekleyen) | yönetici, başkan |
 | Başvuru | `POST /api/basvurular` (APK, girişsiz) · `GET /api/basvurular` · `POST /api/basvurular/{id}/onayla` · `/reddet` | ofis |
 | Kart | `GET /api/kart/{kartNo}` (QR okutma) | ofis |
 | Haneler | `GET/POST/PUT /api/haneler` · `GET /api/haneler/{id}/mukerrer` | sekreter+ |
@@ -130,7 +141,7 @@ Kurulum .NET'i içinde taşır; şube bilgisayarlarına ayrıca bir şey kurmak 
 
 | Modül | Ne yapar |
 |---|---|
-| Açılış + Giriş | Logolu açılış, sunucu bağlantı kontrolü, ilk girişte zorunlu şifre değişimi |
+| Açılış + Giriş + Kayıt | Logolu açılış, sunucu kontrolü, **Kayıt olun** (ilk kayıt kurulum koduyla yönetici olur, sonrakiler onay bekler), geçici şifreyle açılan hesaplarda ilk girişte zorunlu şifre değişimi |
 | Pano | Özet kartlar, 15 sn'de bir yenilenen canlı saha görevleri, son teslimatlar, kritik stok, bekleyen başvurular |
 | Gönüllüler | Başvuru listesi/arama, KVKK uyarılı detay, onayla (hesap + kart no + geçici şifre) / reddet |
 | Saha Görevleri | Duruma ve güne göre liste, yeni görev, görev detayı |

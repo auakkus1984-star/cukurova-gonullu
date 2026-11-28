@@ -56,8 +56,11 @@ public class KullaniciBilgi
     public string AdSoyad { get; set; } = "";
     public string? Telefon { get; set; }
     public string Rol { get; set; } = "";
+    public string? Unvan { get; set; }
     public string PersonelTipi { get; set; } = "";
     public bool Aktif { get; set; }
+    public bool OnayBekliyor { get; set; }
+    public DateTime OlusturmaTarihi { get; set; }
     public string? KartNo { get; set; }
     public string? KanGrubu { get; set; }
     public bool SifreDegismeli { get; set; }
@@ -65,7 +68,8 @@ public class KullaniciBilgi
 
     public string RolMetni => Etiket.Rol(Rol);
     public string TipMetni => Etiket.Tip(PersonelTipi);
-    public string AktifMetni => Aktif ? "Aktif" : "Pasif";
+    public string AktifMetni => OnayBekliyor ? "Onay bekliyor" : Aktif ? "Aktif" : "Pasif";
+    public string RolUnvanMetni => string.IsNullOrWhiteSpace(Unvan) || Unvan == RolMetni ? RolMetni : $"{RolMetni} · {Unvan}";
     public string SonGirisMetni => Etiket.Tarih(SonGirisTarihi);
     public bool YoneticiMi => Rol is "Admin" or "Baskan";
     public bool GorevYonetebilir => Rol is "Admin" or "Baskan" or "Sekreter";

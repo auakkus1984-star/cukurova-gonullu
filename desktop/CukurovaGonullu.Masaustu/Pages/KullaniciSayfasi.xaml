@@ -12,22 +12,24 @@
         </DockPanel>
 
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
+            <Button x:Name="OnaylaButonu" Content="Kaydı onayla" Style="{StaticResource AnaButon}" Margin="0,0,8,0" Click="Onayla_Click"/>
+            <Button x:Name="ReddetButonu" Content="Kaydı reddet" Style="{StaticResource IkinciButon}" Margin="0,0,8,0" Click="Reddet_Click"/>
             <Button Content="Düzenle" Style="{StaticResource IkinciButon}" Click="Duzenle_Click"/>
             <Button Content="Şifre sıfırla" Style="{StaticResource IkinciButon}" Margin="8,0,0,0" Click="SifreSifirla_Click"/>
             <TextBlock x:Name="SayiYazisi" Style="{StaticResource Aciklama}" VerticalAlignment="Center" Margin="16,0,0,0"/>
         </StackPanel>
 
         <Border Style="{StaticResource KartKutu}" Padding="10">
-            <DataGrid x:Name="Tablo" MouseDoubleClick="Tablo_DoubleClick">
+            <DataGrid x:Name="Tablo" MouseDoubleClick="Tablo_DoubleClick" SelectionChanged="Tablo_SelectionChanged">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Ad soyad" Binding="{Binding AdSoyad}" Width="1.4*"/>
                     <DataGridTextColumn Header="Kullanıcı adı" Binding="{Binding KullaniciAdi}" Width="*"/>
-                    <DataGridTextColumn Header="Rol" Binding="{Binding RolMetni}" Width="*"/>
+                    <DataGridTextColumn Header="Rol / unvan" Binding="{Binding RolUnvanMetni}" Width="1.4*"/>
                     <DataGridTextColumn Header="Tip" Binding="{Binding TipMetni}" Width="110"/>
                     <DataGridTextColumn Header="Kart no" Binding="{Binding KartNo}" Width="110"/>
                     <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="130"/>
                     <DataGridTextColumn Header="Son giriş" Binding="{Binding SonGirisMetni}" Width="130"/>
-                    <DataGridTextColumn Header="Durum" Binding="{Binding AktifMetni}" Width="80"/>
+                    <DataGridTextColumn Header="Durum" Binding="{Binding AktifMetni}" Width="110"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

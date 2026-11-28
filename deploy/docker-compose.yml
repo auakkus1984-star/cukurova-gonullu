@@ -33,7 +33,7 @@ services:
       Jwt__Anahtar: ${JWT_ANAHTAR:?JWT_ANAHTAR .env içinde tanımlı olmalı}
       IlkYonetici__KullaniciAdi: ${ILK_YONETICI_ADI:-admin}
       IlkYonetici__AdSoyad: ${ILK_YONETICI_AD_SOYAD:-Sistem Yöneticisi}
-      IlkYonetici__Sifre: ${ILK_YONETICI_SIFRE:?ILK_YONETICI_SIFRE .env içinde tanımlı olmalı}
+      IlkYonetici__Sifre: ${ILK_YONETICI_SIFRE:-}
       Swagger__Acik: ${SWAGGER_ACIK:-false}
       Sube__BaskanAdSoyad: ${SUBE_BASKANI:-}
       ASPNETCORE_ENVIRONMENT: Production

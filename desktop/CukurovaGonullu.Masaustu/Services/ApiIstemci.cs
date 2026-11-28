@@ -142,6 +142,25 @@ public class ApiIstemci
         return c.Kullanici;
     }
 
+    public async Task<bool?> IlkKurulumMuAsync()
+    {
+        try { return (await Getir<JsonElement>("api/auth/kurulum-durumu")).GetProperty("ilkKurulum").GetBoolean(); }
+        catch { return null; } // sunucuya ulaşılamadı
+    }
+
+    /// <summary>Kayıt ol. İlk kurulumda yönetici olarak oturum da açılır (true döner).</summary>
+    public async Task<(bool OturumAcildi, string Mesaj)> KayitAsync(object govde, string kullaniciAdi)
+    {
+        var c = await Gonder<JsonElement>("api/auth/kayit", govde);
+        var mesaj = c.GetProperty("mesaj").GetString() ?? "";
+        if (!c.GetProperty("ilkKurulum").GetBoolean()) return (false, mesaj);
+        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", c.GetProperty("token").GetString());
+        Ben = c.GetProperty("kullanici").Deserialize<KullaniciBilgi>(Json);
+        Ayarlar.SonKullaniciAdi = kullaniciAdi;
+        Ayarlar.Kaydet();
+        return (true, mesaj);
+    }
+
     public void Cikis()
     {
         _http.DefaultRequestHeaders.Authorization = null;
@@ -167,6 +186,8 @@ public class ApiIstemci
     public Task<List<SahaPersoneli>> SahaPersoneliAsync() => Getir<List<SahaPersoneli>>("api/kullanicilar/saha");
     public Task<JsonElement> KullaniciOlusturAsync(object govde) => Gonder<JsonElement>("api/kullanicilar", govde);
     public Task<KullaniciBilgi> KullaniciGuncelleAsync(Guid id, object govde) => Guncelle<KullaniciBilgi>($"api/kullanicilar/{id}", govde);
+    public Task<KullaniciBilgi> KullaniciOnaylaAsync(Guid id, string? rol) => Gonder<KullaniciBilgi>($"api/kullanicilar/{id}/onayla", new { rol });
+    public Task KullaniciSilAsync(Guid id) => GonderAsync<bool>(HttpMethod.Delete, $"api/kullanicilar/{id}");
     public Task<JsonElement> SifreSifirlaAsync(Guid id) => Gonder<JsonElement>($"api/kullanicilar/{id}/sifre-sifirla");
 
     // ---------- Haneler ----------

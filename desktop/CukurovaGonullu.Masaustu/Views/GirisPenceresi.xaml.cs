@@ -15,9 +15,10 @@ public partial class GirisPenceresi : Window
         AltYazi.Text = $"Raks&Ay Yazılım tarafından şubeye armağandır · Sürüm {Surum.Metin}";
         KullaniciAdi.Text = _api.Ayarlar.SonKullaniciAdi ?? "";
         BaglantiDurumu(sunucuBagli);
-        Loaded += (_, _) =>
+        Loaded += async (_, _) =>
         {
             if (string.IsNullOrEmpty(KullaniciAdi.Text)) KullaniciAdi.Focus(); else Sifre.Focus();
+            await IlkKurulumKontrol();
         };
     }
 
@@ -61,6 +62,37 @@ public partial class GirisPenceresi : Window
             GirisButonu.IsEnabled = true;
             GirisButonu.Content = "Giriş yap";
         }
+    }
+
+    private bool _ilkKurulum;
+
+    private async Task IlkKurulumKontrol()
+    {
+        var ilk = await _api.IlkKurulumMuAsync();
+        if (ilk is null) return; // sunucuya ulaşılamadı; durum yazısı zaten gösteriyor
+        BaglantiDurumu(true);
+        _ilkKurulum = ilk.Value;
+        IlkKurulumKutusu.Visibility = _ilkKurulum ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void Kayit_Click(object sender, RoutedEventArgs e)
+    {
+        HataYazisi.Visibility = Visibility.Collapsed;
+        if (await _api.IlkKurulumMuAsync() is not bool ilk)
+        {
+            HataGoster($"Kayıt için sunucuya bağlanmak gerekiyor; şu an {new Uri(_api.Ayarlar.Sunucu).Host} adresine ulaşılamıyor.");
+            return;
+        }
+        var k = new KayitPenceresi(ilk) { Owner = this };
+        if (k.ShowDialog() != true) return;
+        if (k.OturumAcildi)
+        {
+            DialogResult = true; // ilk kurulum: yönetici olarak doğrudan giriş
+            return;
+        }
+        KullaniciAdi.Text = k.KayitliKullaniciAdi;
+        Sifre.Clear();
+        await IlkKurulumKontrol();
     }
 
     private void HataGoster(string mesaj)
