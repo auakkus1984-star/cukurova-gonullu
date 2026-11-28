@@ -1,0 +1,30 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Views.AcilisPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Çukurova Gönüllü" Width="560" Height="340"
+        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        AllowsTransparency="True" Background="Transparent" ShowInTaskbar="True"
+        FontFamily="{StaticResource Yazi}">
+    <Border Background="White" BorderBrush="{StaticResource Cizgi}" BorderThickness="1" CornerRadius="10">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.18"/>
+        </Border.Effect>
+        <Grid>
+            <Border Height="6" VerticalAlignment="Top" Background="{StaticResource Logo}" CornerRadius="10,10,0,0"/>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,10">
+                <Image Source="{StaticResource LogoResmi}" Height="132" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="Çukurova Gönüllü" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+                <TextBlock Text="Adana Çukurova Şubesi · Gönüllü ve Saha Yönetim Sistemi" FontSize="13"
+                           Foreground="{StaticResource MetinIkinci}" HorizontalAlignment="Center" Margin="0,2,0,14"/>
+                <ProgressBar IsIndeterminate="True" Width="220" Height="4" Foreground="{StaticResource Logo}"
+                             Background="#F3E3E5" BorderThickness="0"/>
+                <TextBlock x:Name="DurumYazisi" FontSize="12" Foreground="{StaticResource MetinIkinci}"
+                           HorizontalAlignment="Center" Margin="0,12,0,0"/>
+            </StackPanel>
+            <DockPanel VerticalAlignment="Bottom" Margin="20,0,20,12">
+                <TextBlock x:Name="SurumYazisi" DockPanel.Dock="Right" FontSize="11" Foreground="#6F6A66"/>
+                <TextBlock Text="Raks&amp;Ay Yazılım tarafından şubeye armağandır" FontSize="11" Foreground="#6F6A66"/>
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,39 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.HaneSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="36,30,36,30">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+            <Button DockPanel.Dock="Right" Content="+ Yeni hane" Style="{StaticResource AnaButon}" VerticalAlignment="Center" Click="Yeni_Click"/>
+            <StackPanel>
+                <TextBlock Text="İhtiyaç Sahipleri" Style="{StaticResource Baslik1}"/>
+                <TextBlock Text="Yardım alan hanelerin dosyaları. Bu bilgiler yalnızca başkan, sekreter ve yöneticiye açıktır."
+                           Style="{StaticResource Aciklama}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Bu haneye görev ver" Style="{StaticResource IkinciButon}" Click="GorevVer_Click"/>
+                <Button Content="Düzenle" Style="{StaticResource IkinciButon}" Margin="8,0,0,0" Click="Duzenle_Click"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="Arama" Width="320" TextChanged="Arama_Changed" ToolTip="Dosya no, ad, adres veya mahalle"/>
+                <TextBlock x:Name="SayiYazisi" Style="{StaticResource Aciklama}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Style="{StaticResource KartKutu}" Padding="10">
+            <DataGrid x:Name="Tablo" MouseDoubleClick="Tablo_DoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Dosya no" Binding="{Binding DosyaNo}" Width="110"/>
+                    <DataGridTextColumn Header="Başvuran" Binding="{Binding BasvuranAdSoyad}" Width="1.2*"/>
+                    <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="130"/>
+                    <DataGridTextColumn Header="Adres" Binding="{Binding Adres}" Width="2*"/>
+                    <DataGridTextColumn Header="Mahalle / İlçe" Binding="{Binding Yer}" Width="1.2*"/>
+                    <DataGridTextColumn Header="Kişi" Binding="{Binding KisiSayisi}" Width="60"/>
+                    <DataGridTextColumn Header="Not" Binding="{Binding Notlar}" Width="1.4*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</UserControl>

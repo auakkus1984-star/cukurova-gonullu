@@ -1,0 +1,90 @@
+using System.Windows;
+using System.Windows.Media;
+using CukurovaGonullu.Masaustu.Dialogs;
+using CukurovaGonullu.Masaustu.Services;
+
+namespace CukurovaGonullu.Masaustu.Views;
+
+public partial class GirisPenceresi : Window
+{
+    private readonly ApiIstemci _api = ApiIstemci.Ornek;
+
+    public GirisPenceresi(bool sunucuBagli)
+    {
+        InitializeComponent();
+        AltYazi.Text = $"Raks&Ay Yazılım tarafından şubeye armağandır · Sürüm {Surum.Metin}";
+        KullaniciAdi.Text = _api.Ayarlar.SonKullaniciAdi ?? "";
+        BaglantiDurumu(sunucuBagli);
+        Loaded += (_, _) =>
+        {
+            if (string.IsNullOrEmpty(KullaniciAdi.Text)) KullaniciAdi.Focus(); else Sifre.Focus();
+        };
+    }
+
+    private void BaglantiDurumu(bool bagli)
+    {
+        var host = new Uri(_api.Ayarlar.Sunucu).Host;
+        BaglantiNoktasi.Fill = bagli ? Ui.Renk("#1F7A4D") : Ui.Renk("#B3122B");
+        BaglantiYazisi.Text = bagli ? $"Sunucu bağlı · {host}" : $"Sunucuya ulaşılamadı · {host}";
+    }
+
+    private async void Giris_Click(object sender, RoutedEventArgs e)
+    {
+        HataYazisi.Visibility = Visibility.Collapsed;
+        if (string.IsNullOrWhiteSpace(KullaniciAdi.Text) || Sifre.Password.Length == 0)
+        {
+            HataGoster("Kullanıcı adı ve şifre giriniz.");
+            return;
+        }
+
+        GirisButonu.IsEnabled = false;
+        GirisButonu.Content = "Giriş yapılıyor…";
+        try
+        {
+            await _api.GirisAsync(KullaniciAdi.Text.Trim(), Sifre.Password);
+            if (Hatirla.IsChecked != true)
+            {
+                _api.Ayarlar.SonKullaniciAdi = null;
+                _api.Ayarlar.Kaydet();
+            }
+            BaglantiDurumu(true);
+            DialogResult = true;
+        }
+        catch (ApiHatasi ex)
+        {
+            HataGoster(ex.Message);
+            Sifre.Clear();
+            Sifre.Focus();
+        }
+        finally
+        {
+            GirisButonu.IsEnabled = true;
+            GirisButonu.Content = "Giriş yap";
+        }
+    }
+
+    private void HataGoster(string mesaj)
+    {
+        HataYazisi.Text = mesaj;
+        HataYazisi.Visibility = Visibility.Visible;
+    }
+
+    private async void SunucuAyari_Click(object sender, RoutedEventArgs e)
+    {
+        var d = new MetinDiyalogu("Sunucu ayarı", "Sunucu adresi", _api.Ayarlar.Sunucu,
+            "Normalde değiştirmenize gerek yok. Varsayılan: " + Ayarlar.VarsayilanSunucu) { Owner = this };
+        if (d.ShowDialog() != true || string.IsNullOrWhiteSpace(d.Deger)) return;
+        try
+        {
+            _api.SunucuyuAyarla(d.Deger);
+            _api.Ayarlar.Kaydet();
+        }
+        catch (UriFormatException)
+        {
+            HataGoster("Sunucu adresi geçersiz.");
+            return;
+        }
+        BaglantiYazisi.Text = "Bağlantı deneniyor…";
+        BaglantiDurumu(await _api.SaglikAsync());
+    }
+}

@@ -1,0 +1,97 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.YaziSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="36,30,36,30">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Özel günler" Style="{StaticResource IkinciButon}" Margin="0,0,10,0" Click="OzelGunler_Click"/>
+                <Button Content="+ Yeni izin yazısı" Style="{StaticResource AnaButon}" Click="Yeni_Click"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Resmî Yazılar" Style="{StaticResource Baslik1}"/>
+                <TextBlock Text="Valilik ve kaymakamlığa sayılı, antetli izin yazıları. Özel günlerden önce taslak kendiliğinden hazırlanır; yazdırıp başkana ıslak imzaya sunun."
+                           Style="{StaticResource Aciklama}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Yaklaşan özel günler -->
+        <ItemsControl x:Name="Yaklasanlar" DockPanel.Dock="Top" Margin="0,0,0,14">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="White" BorderBrush="{StaticResource Cizgi}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,10,0" MinWidth="190">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Ad}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding TarihMetni}" FontSize="12" Foreground="{StaticResource MetinIkinci}"/>
+                            <TextBlock Text="{Binding KalanMetni}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Kirmizi}"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="1.15*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource KartKutu}" Padding="10">
+                <Grid>
+                    <DataGrid x:Name="Tablo" SelectionChanged="Tablo_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Sayı" Binding="{Binding SayiNo}" Width="110"/>
+                            <DataGridTextColumn Header="Muhatap" Binding="{Binding Muhatap}" Width="1.3*"/>
+                            <DataGridTextColumn Header="Konu" Binding="{Binding Konu}" Width="1.5*"/>
+                            <DataGridTextColumn Header="Etkinlik" Binding="{Binding EtkinlikMetni}" Width="110"/>
+                            <DataGridTextColumn Header="" Binding="{Binding OtoMetni}" Width="70"/>
+                            <DataGridTemplateColumn Header="Durum" Width="100" CellTemplate="{StaticResource DurumHucresi}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock x:Name="BosYazisi" Text="Henüz yazı yok." Style="{StaticResource Aciklama}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource KartKutu}">
+                <Grid>
+                    <TextBlock x:Name="SecimYok" Text="Düzenlemek ve yazdırmak için bir yazı seçin." Style="{StaticResource Aciklama}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <DockPanel x:Name="Detay" Visibility="Collapsed">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <ComboBox x:Name="Durum" DockPanel.Dock="Right" Width="150" DisplayMemberPath="Value" SelectedValuePath="Key"/>
+                            <TextBlock x:Name="DSayi" Style="{StaticResource Baslik2}" FontSize="18" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock x:Name="DOto" DockPanel.Dock="Top" FontSize="12" Foreground="{StaticResource Turuncu}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                            <Button x:Name="KaydetButonu" Content="Kaydet" Style="{StaticResource IkinciButon}" Margin="0,0,8,8" Click="Kaydet_Click"/>
+                            <Button x:Name="YazdirButonu" Content="Yazdır (ıslak imza)" Style="{StaticResource AnaButon}" Margin="0,0,8,8" Click="Yazdir_Click"/>
+                            <Button x:Name="TaramaButonu" Content="İmzalı taramayı ekle" Style="{StaticResource IkinciButon}" Margin="0,0,8,8" Click="Tarama_Click"/>
+                            <Button x:Name="TaramaAcButonu" Content="Taramayı aç" Style="{StaticResource IkinciButon}" Margin="0,0,8,8" Click="TaramaAc_Click"/>
+                        </WrapPanel>
+                        <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="İmzalayan" Style="{StaticResource Etiket}"/><TextBox x:Name="ImzaAd"/></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Text="Unvanı" Style="{StaticResource Etiket}"/><TextBox x:Name="ImzaUnvan"/></StackPanel>
+                        </Grid>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                            <TextBlock Text="Ekler (her satıra bir ek)" Style="{StaticResource Etiket}"/>
+                            <TextBox x:Name="Ekler" AcceptsReturn="True" TextWrapping="Wrap" Height="52" VerticalContentAlignment="Top"/>
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBlock Text="Muhatap" Style="{StaticResource Etiket}"/>
+                            <ComboBox x:Name="Muhatap" IsEditable="True" Margin="0,0,0,8"/>
+                            <TextBlock Text="Konu" Style="{StaticResource Etiket}"/>
+                            <TextBox x:Name="Konu" Margin="0,0,0,8"/>
+                            <TextBlock Text="Metin" Style="{StaticResource Etiket}"/>
+                        </StackPanel>
+                        <TextBox x:Name="Metin" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto" FontSize="13.5"/>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,42 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.YaziPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Yeni izin yazısı" Width="560" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="White">
+    <StackPanel>
+        <Border Height="6" Background="{StaticResource Logo}"/>
+        <StackPanel Margin="26,18,26,22">
+            <DockPanel Margin="0,0,0,14">
+                <Image DockPanel.Dock="Right" Source="{StaticResource LogoResmi}" Height="52"/>
+                <StackPanel>
+                    <TextBlock Text="Yeni izin yazısı" Style="{StaticResource Baslik2}" FontSize="20"/>
+                    <TextBlock Text="Bilgileri girin; sayı ve resmî metin kendiliğinden oluşur, sonra düzenleyebilirsiniz." Style="{StaticResource Aciklama}" Margin="0,4,12,0"/>
+                </StackPanel>
+            </DockPanel>
+            <TextBlock Text="Yazı türü" Style="{StaticResource Etiket}"/>
+            <ComboBox x:Name="Tur" DisplayMemberPath="Value" SelectedValuePath="Key" Margin="0,0,0,10" SelectionChanged="Tur_Changed"/>
+            <TextBlock Text="Muhatap" Style="{StaticResource Etiket}"/>
+            <ComboBox x:Name="Muhatap" IsEditable="True" Margin="0,0,0,10"/>
+            <StackPanel x:Name="EtkinlikAlani">
+                <TextBlock x:Name="EtkinlikEtiketi" Text="Özel gün / etkinlik adı" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="EtkinlikAdi" Margin="0,0,0,10"/>
+            </StackPanel>
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="Başlangıç" Style="{StaticResource Etiket}"/><DatePicker x:Name="Baslangic" VerticalContentAlignment="Center"/></StackPanel>
+                <StackPanel Grid.Column="2"><TextBlock Text="Bitiş" Style="{StaticResource Etiket}"/><DatePicker x:Name="Bitis" VerticalContentAlignment="Center"/></StackPanel>
+                <StackPanel Grid.Column="4"><TextBlock Text="Saat" Style="{StaticResource Etiket}"/><TextBox x:Name="Saat" Text="10:00-18:00"/></StackPanel>
+            </Grid>
+            <TextBlock Text="Yer (açık adres)" Style="{StaticResource Etiket}"/>
+            <TextBox x:Name="Yer" Margin="0,0,0,10"/>
+            <TextBlock x:Name="AciklamaEtiketi" Text="Ek açıklama (isteğe bağlı)" Style="{StaticResource Etiket}"/>
+            <TextBox x:Name="Aciklama" AcceptsReturn="True" TextWrapping="Wrap" Height="60" VerticalContentAlignment="Top" Margin="0,0,0,10"/>
+            <TextBlock Text="Ekler (isteğe bağlı, her satıra bir ek)" Style="{StaticResource Etiket}"/>
+            <TextBox x:Name="Ekler" AcceptsReturn="True" TextWrapping="Wrap" Height="44" VerticalContentAlignment="Top" Margin="0,0,0,16"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Vazgeç" Style="{StaticResource IkinciButon}" IsCancel="True" Margin="0,0,10,0"/>
+                <Button x:Name="OlusturButonu" Content="Yazıyı oluştur" Style="{StaticResource AnaButon}" Click="Olustur_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</Window>

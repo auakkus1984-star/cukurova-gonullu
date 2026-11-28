@@ -1,0 +1,235 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Renkler -->
+    <Color x:Key="KirmiziRenk">#B3122B</Color>
+    <SolidColorBrush x:Key="Kirmizi" Color="#B3122B"/>
+    <SolidColorBrush x:Key="KirmiziKoyu" Color="#8E0E22"/>
+    <SolidColorBrush x:Key="KirmiziAcik" Color="#FBF1F2"/>
+    <SolidColorBrush x:Key="Logo" Color="#D91E20"/>
+    <SolidColorBrush x:Key="Koyu" Color="#1C1B1A"/>
+    <SolidColorBrush x:Key="KoyuIkinci" Color="#2E2C2A"/>
+    <SolidColorBrush x:Key="Zemin" Color="#F6F5F3"/>
+    <SolidColorBrush x:Key="Kart" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Cizgi" Color="#E6E2DD"/>
+    <SolidColorBrush x:Key="CizgiAcik" Color="#EFEBE6"/>
+    <SolidColorBrush x:Key="Kenar" Color="#D9D5D0"/>
+    <SolidColorBrush x:Key="Metin" Color="#1C1B1A"/>
+    <SolidColorBrush x:Key="MetinIkinci" Color="#5E5A56"/>
+    <SolidColorBrush x:Key="MetinSoluk" Color="#8A8682"/>
+    <SolidColorBrush x:Key="Yesil" Color="#17603C"/>
+    <SolidColorBrush x:Key="YesilAcik" Color="#E7F3EC"/>
+    <SolidColorBrush x:Key="Turuncu" Color="#7A4A12"/>
+    <SolidColorBrush x:Key="TuruncuAcik" Color="#F6EFE4"/>
+    <SolidColorBrush x:Key="Mavi" Color="#2B3F6B"/>
+    <SolidColorBrush x:Key="MaviAcik" Color="#EEF1F7"/>
+
+    <FontFamily x:Key="Yazi">Segoe UI</FontFamily>
+
+    <!-- Metin stilleri -->
+    <Style x:Key="Baslik1" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{StaticResource Metin}"/>
+    </Style>
+    <Style x:Key="Baslik2" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Metin}"/>
+    </Style>
+    <Style x:Key="Aciklama" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource MetinIkinci}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Etiket" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="#3F3B38"/>
+        <Setter Property="Margin" Value="0,0,0,5"/>
+    </Style>
+
+    <!-- Kart -->
+    <Style x:Key="KartKutu" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Kart}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Cizgi}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="20"/>
+    </Style>
+
+    <!-- Butonlar -->
+    <Style x:Key="AnaButon" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource Kirmizi}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Padding" Value="18,10"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="b" Property="Opacity" Value="0.88"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="b" Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="IkinciButon" TargetType="Button" BasedOn="{StaticResource AnaButon}">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="Foreground" Value="{StaticResource Metin}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Kenar}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style x:Key="KoyuButon" TargetType="Button" BasedOn="{StaticResource AnaButon}">
+        <Setter Property="Background" Value="{StaticResource Koyu}"/>
+        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="FontSize" Value="13"/>
+    </Style>
+
+    <!-- Menü butonu (sol panel) -->
+    <Style x:Key="MenuButon" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="#E6E2DD"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="0,2"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="b" Background="Transparent" CornerRadius="8" Padding="12,10">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="#2E2C2A"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource Kirmizi}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="#8A8682"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Giriş kutuları -->
+    <Style TargetType="TextBox">
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Kenar}"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="MinHeight" Value="38"/>
+    </Style>
+    <Style TargetType="PasswordBox">
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Kenar}"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="MinHeight" Value="38"/>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Tablolar -->
+    <Style TargetType="DataGrid">
+        <Setter Property="AutoGenerateColumns" Value="False"/>
+        <Setter Property="IsReadOnly" Value="True"/>
+        <Setter Property="CanUserAddRows" Value="False"/>
+        <Setter Property="SelectionMode" Value="Single"/>
+        <Setter Property="HeadersVisibility" Value="Column"/>
+        <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource CizgiAcik}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="RowBackground" Value="White"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="RowHeight" Value="40"/>
+        <Setter Property="ColumnHeaderHeight" Value="34"/>
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="Foreground" Value="{StaticResource MetinIkinci}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="8,0"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Cizgi}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    </Style>
+    <Style TargetType="DataGridCell">
+        <Setter Property="Padding" Value="8,0"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{StaticResource KirmiziAcik}"/>
+                <Setter Property="Foreground" Value="{StaticResource Metin}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Durum rozeti: Tag = durum kodu -->
+    <Style x:Key="Rozet" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="10,3"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Background" Value="{StaticResource MaviAcik}"/>
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="Ustlenildi"><Setter Property="Background" Value="{StaticResource TuruncuAcik}"/></Trigger>
+            <Trigger Property="Tag" Value="Basladi"><Setter Property="Background" Value="#F3E3E5"/></Trigger>
+            <Trigger Property="Tag" Value="Tamamlandi"><Setter Property="Background" Value="{StaticResource YesilAcik}"/></Trigger>
+            <Trigger Property="Tag" Value="Onaylandi"><Setter Property="Background" Value="{StaticResource YesilAcik}"/></Trigger>
+            <Trigger Property="Tag" Value="Iptal"><Setter Property="Background" Value="#ECEAE7"/></Trigger>
+            <Trigger Property="Tag" Value="Reddedildi"><Setter Property="Background" Value="#ECEAE7"/></Trigger>
+            <Trigger Property="Tag" Value="Bekliyor"><Setter Property="Background" Value="{StaticResource TuruncuAcik}"/></Trigger>
+            <Trigger Property="Tag" Value="Acik"><Setter Property="Background" Value="#F3E3E5"/></Trigger>
+            <Trigger Property="Tag" Value="Kapandi"><Setter Property="Background" Value="#ECEAE7"/></Trigger>
+            <Trigger Property="Tag" Value="Geliyorum"><Setter Property="Background" Value="{StaticResource TuruncuAcik}"/></Trigger>
+            <Trigger Property="Tag" Value="Yolda"><Setter Property="Background" Value="{StaticResource TuruncuAcik}"/></Trigger>
+            <Trigger Property="Tag" Value="Vardim"><Setter Property="Background" Value="{StaticResource YesilAcik}"/></Trigger>
+            <Trigger Property="Tag" Value="Gelemiyorum"><Setter Property="Background" Value="#ECEAE7"/></Trigger>
+            <Trigger Property="Tag" Value="Taslak"><Setter Property="Background" Value="#ECEAE7"/></Trigger>
+            <Trigger Property="Tag" Value="ImzaBekliyor"><Setter Property="Background" Value="{StaticResource TuruncuAcik}"/></Trigger>
+            <Trigger Property="Tag" Value="IzinVerildi"><Setter Property="Background" Value="{StaticResource YesilAcik}"/></Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Tabloda durum hücresi -->
+    <DataTemplate x:Key="DurumHucresi">
+        <Border Style="{StaticResource Rozet}" Tag="{Binding Durum}">
+            <TextBlock Text="{Binding DurumMetni}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Metin}"/>
+        </Border>
+    </DataTemplate>
+
+    <!-- Logo -->
+    <BitmapImage x:Key="LogoResmi" UriSource="pack://application:,,,/Assets/logo.png"/>
+</ResourceDictionary>

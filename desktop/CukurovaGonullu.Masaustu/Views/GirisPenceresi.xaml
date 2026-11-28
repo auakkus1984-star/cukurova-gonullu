@@ -1,0 +1,56 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Views.GirisPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Çukurova Gönüllü · Giriş" Width="1100" Height="700" MinWidth="860" MinHeight="600"
+        WindowStartupLocation="CenterScreen" Icon="pack://application:,,,/Assets/ikon.ico"
+        FontFamily="{StaticResource Yazi}" Background="White">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sol: logo ve şube -->
+        <Border Background="#FBF4F4" BorderBrush="#EFE3E4" BorderThickness="0,0,1,0">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="40">
+                <Image Source="{StaticResource LogoResmi}" Height="220" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="Adana Çukurova Şubesi" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,22,0,0"/>
+                <TextBlock Text="Gönüllü ve Saha Yönetim Sistemi" FontSize="15" Foreground="{StaticResource MetinIkinci}"
+                           HorizontalAlignment="Center" Margin="0,6,0,18"/>
+                <TextBlock Text="kizilaycukurovagonullu.com.tr" FontSize="14" FontWeight="SemiBold"
+                           Foreground="{StaticResource Kirmizi}" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Sağ: giriş formu -->
+        <Grid Grid.Column="1" Margin="72,0">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Hoş geldiniz" Style="{StaticResource Baslik1}" FontSize="30"/>
+                <TextBlock Text="Şube hesabınızla giriş yapın." Style="{StaticResource Aciklama}" FontSize="14" Margin="0,4,0,24"/>
+
+                <TextBlock Text="Kullanıcı adı" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="KullaniciAdi" FontSize="15" MinHeight="44" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Şifre" Style="{StaticResource Etiket}"/>
+                <PasswordBox x:Name="Sifre" FontSize="15" MinHeight="44" Margin="0,0,0,14"/>
+
+                <CheckBox x:Name="Hatirla" Content="Kullanıcı adımı hatırla" IsChecked="True" FontSize="13" Margin="0,0,0,18"/>
+
+                <Button x:Name="GirisButonu" Content="Giriş yap" Style="{StaticResource AnaButon}" MinHeight="48"
+                        FontSize="15" IsDefault="True" Click="Giris_Click"/>
+
+                <TextBlock x:Name="HataYazisi" Foreground="{StaticResource Kirmizi}" FontSize="13" TextWrapping="Wrap"
+                           Margin="0,12,0,0" Visibility="Collapsed"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                    <Ellipse x:Name="BaglantiNoktasi" Width="8" Height="8" Fill="#1F7A4D" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="BaglantiYazisi" FontSize="12" Foreground="{StaticResource MetinIkinci}" Margin="8,0,0,0"/>
+                    <TextBlock FontSize="12" Margin="12,0,0,0">
+                        <Hyperlink Click="SunucuAyari_Click" Foreground="{StaticResource Kirmizi}">Sunucu ayarı</Hyperlink>
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+            <TextBlock x:Name="AltYazi" VerticalAlignment="Bottom" Margin="0,0,0,24" FontSize="11" Foreground="#6F6A66"/>
+        </Grid>
+    </Grid>
+</Window>

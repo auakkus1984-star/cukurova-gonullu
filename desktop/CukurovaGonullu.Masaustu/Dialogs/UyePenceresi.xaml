@@ -1,0 +1,27 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.UyePenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="480" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="White">
+    <StackPanel Margin="26">
+        <TextBlock x:Name="BaslikYazisi" Style="{StaticResource Baslik2}" FontSize="20" Margin="0,0,0,16"/>
+        <TextBlock Text="Ad soyad" Style="{StaticResource Etiket}"/>
+        <TextBox x:Name="AdSoyad" Margin="0,0,0,12"/>
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Üye no" Style="{StaticResource Etiket}"/><TextBox x:Name="UyeNo"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Unvan / görev" Style="{StaticResource Etiket}"/><TextBox x:Name="Unvan"/></StackPanel>
+        </Grid>
+        <TextBlock Text="Hangi toplantıların hazırununda yer alsın?" Style="{StaticResource Etiket}"/>
+        <StackPanel x:Name="KurulKutulari" Margin="0,2,0,12"/>
+        <Grid Margin="0,0,0,18">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Telefon" Style="{StaticResource Etiket}"/><TextBox x:Name="Telefon"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="E-posta" Style="{StaticResource Etiket}"/><TextBox x:Name="Eposta"/></StackPanel>
+        </Grid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Vazgeç" Style="{StaticResource IkinciButon}" IsCancel="True" Margin="0,0,10,0"/>
+            <Button x:Name="KaydetButonu" Content="Kaydet" Style="{StaticResource AnaButon}" IsDefault="True" Click="Kaydet_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

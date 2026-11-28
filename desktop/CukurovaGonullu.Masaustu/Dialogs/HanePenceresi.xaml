@@ -1,0 +1,52 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.HanePenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="620" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="White">
+    <StackPanel Margin="26">
+        <TextBlock x:Name="BaslikYazisi" Style="{StaticResource Baslik2}" FontSize="20" Margin="0,0,0,16"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Text="Dosya no" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="DosyaNo"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Margin="0,0,0,12">
+                <TextBlock Text="Kişi sayısı" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="KisiSayisi" Text="1"/>
+            </StackPanel>
+            <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                <TextBlock Text="Başvuran ad soyad" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="AdSoyad"/>
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
+                <TextBlock Text="Telefon" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="Telefon"/>
+            </StackPanel>
+            <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                <TextBlock Text="Mahalle" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="Mahalle"/>
+            </StackPanel>
+            <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,12">
+                <TextBlock Text="İlçe" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="Ilce" Text="Çukurova"/>
+            </StackPanel>
+            <StackPanel Grid.Row="3" Grid.ColumnSpan="3" Margin="0,0,0,12">
+                <TextBlock Text="Açık adres" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="Adres"/>
+            </StackPanel>
+        </Grid>
+        <TextBlock Text="Notlar (ör. yaşlı hane, engelli birey var, kapıya kadar teslim)" Style="{StaticResource Etiket}"/>
+        <TextBox x:Name="Notlar" AcceptsReturn="True" TextWrapping="Wrap" Height="70" VerticalContentAlignment="Top" Margin="0,0,0,12"/>
+        <CheckBox x:Name="Aktif" Content="Aktif (yardım almaya devam ediyor)" IsChecked="True" Margin="0,0,0,18"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Vazgeç" Style="{StaticResource IkinciButon}" IsCancel="True" Margin="0,0,10,0"/>
+            <Button x:Name="KaydetButonu" Content="Kaydet" Style="{StaticResource AnaButon}" IsDefault="True" Click="Kaydet_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

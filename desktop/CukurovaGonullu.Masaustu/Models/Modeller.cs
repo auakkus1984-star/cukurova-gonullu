@@ -1,0 +1,646 @@
+namespace CukurovaGonullu.Masaustu.Models;
+
+// Sunucudan gelen JSON'ların karşılıkları. Ekranda gösterilen Türkçe metinler "...Metni" özelliklerinde.
+
+public static class Etiket
+{
+    public static string Durum(string? d) => d switch
+    {
+        "Atandi" => "Atandı",
+        "Ustlenildi" => "Üstlenildi",
+        "Basladi" => "Teslim ediliyor",
+        "Tamamlandi" => "Tamamlandı",
+        "Iptal" => "İptal",
+        "Bekliyor" => "Bekliyor",
+        "Onaylandi" => "Onaylandı",
+        "Reddedildi" => "Reddedildi",
+        "Acik" => "Açık",
+        "Kapandi" => "Kapandı",
+        "Geliyorum" => "Geliyor",
+        "Yolda" => "Yolda",
+        "Vardim" => "Vardı",
+        "Gelemiyorum" => "Gelemiyor",
+        "Taslak" => "Taslak",
+        "ImzaBekliyor" => "İmzada",
+        "Gonderildi" => "Gönderildi",
+        "IzinVerildi" => "İzin verildi",
+        _ => d ?? ""
+    };
+
+    public static string Rol(string? r) => r switch
+    {
+        "Admin" => "Yönetici",
+        "Baskan" => "Başkan",
+        "Sekreter" => "Sekreter",
+        "DepoSorumlusu" => "Depo sorumlusu",
+        "SahaPersoneli" => "Saha personeli",
+        _ => r ?? ""
+    };
+
+    public static string Tip(string? t) => t switch
+    {
+        "Daimi" => "Daimi",
+        "Gonullu" => "Gönüllü",
+        "DisPersonel" => "Dış personel",
+        _ => t ?? ""
+    };
+
+    public static string Saat(DateTime? utc) => utc is null ? "" : utc.Value.ToLocalTime().ToString("HH:mm");
+    public static string Tarih(DateTime? utc) => utc is null ? "" : utc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm");
+}
+
+public class KullaniciBilgi
+{
+    public Guid Id { get; set; }
+    public string KullaniciAdi { get; set; } = "";
+    public string AdSoyad { get; set; } = "";
+    public string? Telefon { get; set; }
+    public string Rol { get; set; } = "";
+    public string PersonelTipi { get; set; } = "";
+    public bool Aktif { get; set; }
+    public string? KartNo { get; set; }
+    public string? KanGrubu { get; set; }
+    public bool SifreDegismeli { get; set; }
+    public DateTime? SonGirisTarihi { get; set; }
+
+    public string RolMetni => Etiket.Rol(Rol);
+    public string TipMetni => Etiket.Tip(PersonelTipi);
+    public string AktifMetni => Aktif ? "Aktif" : "Pasif";
+    public string SonGirisMetni => Etiket.Tarih(SonGirisTarihi);
+    public bool YoneticiMi => Rol is "Admin" or "Baskan";
+    public bool GorevYonetebilir => Rol is "Admin" or "Baskan" or "Sekreter";
+}
+
+public class GirisCevabi
+{
+    public string Token { get; set; } = "";
+    public KullaniciBilgi Kullanici { get; set; } = new();
+}
+
+// ---------- Pano ----------
+public class PanoOzet
+{
+    public int AktifGonullu { get; set; }
+    public int AyBasindanBeriGonullu { get; set; }
+    public int BugunGorev { get; set; }
+    public int BugunTamamlanan { get; set; }
+    public int BuAyTeslimat { get; set; }
+    public int KritikStok { get; set; }
+    public int BekleyenBasvuru { get; set; }
+}
+
+public class PanoGorev
+{
+    public Guid Id { get; set; }
+    public string GorevNo { get; set; } = "";
+    public string Durum { get; set; } = "";
+    public string Personel { get; set; } = "";
+    public string? Mahalle { get; set; }
+    public string? Ilce { get; set; }
+    public string Ozet { get; set; } = "";
+    public string DurumMetni => Etiket.Durum(Durum);
+    public string Yer => string.Join(" / ", new[] { Mahalle, Ilce }.Where(x => !string.IsNullOrWhiteSpace(x)));
+}
+
+public class PanoTamamlanan
+{
+    public Guid Id { get; set; }
+    public string GorevNo { get; set; } = "";
+    public DateTime? TamamlanmaTarihi { get; set; }
+    public string Personel { get; set; } = "";
+    public string? Mahalle { get; set; }
+    public string Ozet { get; set; } = "";
+    public int FotoSayisi { get; set; }
+    public int VideoSayisi { get; set; }
+    public bool ImzaVar { get; set; }
+    public bool KonumVar { get; set; }
+    public string SaatMetni => Etiket.Saat(TamamlanmaTarihi);
+    public string AltSatir => $"{Personel} · {Mahalle}";
+    public string FotoMetni => $"{FotoSayisi} fotoğraf";
+    public string VideoMetni => $"{VideoSayisi} video";
+}
+
+public class PanoUrun
+{
+    public Guid Id { get; set; }
+    public string Ad { get; set; } = "";
+    public string Birim { get; set; } = "";
+    public decimal StokMiktari { get; set; }
+    public decimal KritikSeviye { get; set; }
+    public string MiktarMetni => $"{StokMiktari:0.##} {Birim}";
+    public double Oran => KritikSeviye <= 0 ? 1 : Math.Clamp((double)(StokMiktari / KritikSeviye), 0.03, 1);
+}
+
+public class PanoBasvuru
+{
+    public Guid Id { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public List<string> Yetenekler { get; set; } = new();
+    public string? Musaitlik { get; set; }
+    public string Bas => string.Concat(AdSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+    public string AltSatir => string.Join(" · ", Yetenekler.Take(2).Append(Musaitlik ?? "").Where(x => x.Length > 0));
+}
+
+public class PanoVerisi
+{
+    public PanoOzet Ozet { get; set; } = new();
+    public List<PanoGorev> CanliGorevler { get; set; } = new();
+    public List<PanoTamamlanan> SonTamamlananlar { get; set; } = new();
+    public List<PanoUrun> KritikUrunler { get; set; } = new();
+    public List<PanoBasvuru> BekleyenBasvurular { get; set; } = new();
+}
+
+// ---------- Gönüllü başvuruları ----------
+public class Basvuru
+{
+    public Guid Id { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public string TcKimlikNo { get; set; } = "";
+    public string Telefon { get; set; } = "";
+    public string? Eposta { get; set; }
+    public DateOnly? DogumTarihi { get; set; }
+    public string? KanGrubu { get; set; }
+    public string? Meslek { get; set; }
+    public List<string> Yetenekler { get; set; } = new();
+    public string? Musaitlik { get; set; }
+    public string? Ilce { get; set; }
+    public string? Mahalle { get; set; }
+    public string BasvuruTipi { get; set; } = "";
+    public string Durum { get; set; } = "";
+    public string? IncelemeNotu { get; set; }
+    public DateTime BasvuruTarihi { get; set; }
+
+    public string DurumMetni => Etiket.Durum(Durum);
+    public string TipMetni => Etiket.Tip(BasvuruTipi);
+    public string YeteneklerMetni => string.Join(", ", Yetenekler);
+    public string TarihMetni => Etiket.Tarih(BasvuruTarihi);
+    public string Yer => string.Join(" / ", new[] { Mahalle, Ilce }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    public bool Bekliyor => Durum == "Bekliyor";
+}
+
+public class OnayCevabi
+{
+    public string KullaniciAdi { get; set; } = "";
+    public string GeciciSifre { get; set; } = "";
+    public string KartNo { get; set; } = "";
+}
+
+// ---------- Haneler ----------
+public class Hane
+{
+    public Guid Id { get; set; }
+    public string DosyaNo { get; set; } = "";
+    public string BasvuranAdSoyad { get; set; } = "";
+    public string? Telefon { get; set; }
+    public string Adres { get; set; } = "";
+    public string? Mahalle { get; set; }
+    public string? Ilce { get; set; }
+    public int KisiSayisi { get; set; } = 1;
+    public string? Notlar { get; set; }
+    public double? Enlem { get; set; }
+    public double? Boylam { get; set; }
+    public bool Aktif { get; set; } = true;
+    public string Yer => string.Join(" / ", new[] { Mahalle, Ilce }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    public string Gorunen => $"{DosyaNo} · {BasvuranAdSoyad} · {Yer}";
+}
+
+public class MukerrerKayit
+{
+    public Guid Id { get; set; }
+    public int Sira { get; set; }
+    public string Durum { get; set; } = "";
+    public DateTime OlusturmaTarihi { get; set; }
+    public DateTime? TamamlanmaTarihi { get; set; }
+    public List<string> Kalemler { get; set; } = new();
+    public string Metin => $"GT-{Sira} · {Etiket.Durum(Durum)} · {Etiket.Tarih(TamamlanmaTarihi ?? OlusturmaTarihi)} · {string.Join(", ", Kalemler)}";
+}
+
+// ---------- Depo ----------
+public class Urun
+{
+    public Guid Id { get; set; }
+    public string Ad { get; set; } = "";
+    public string Birim { get; set; } = "adet";
+    public string? Barkod { get; set; }
+    public decimal StokMiktari { get; set; }
+    public decimal KritikSeviye { get; set; }
+    public DateOnly? SonKullanmaTarihi { get; set; }
+    public bool Aktif { get; set; } = true;
+    public bool KritikMi => StokMiktari <= KritikSeviye;
+    public string StokMetni => $"{StokMiktari:0.##} {Birim}";
+    public string KritikMetni => $"{KritikSeviye:0.##} {Birim}";
+    public string SktMetni => SonKullanmaTarihi?.ToString("dd.MM.yyyy") ?? "";
+    public string DurumMetni => KritikMi ? "Kritik" : "Yeterli";
+}
+
+public class StokHareketi
+{
+    public Guid Id { get; set; }
+    public decimal Miktar { get; set; }
+    public string Tip { get; set; } = "";
+    public string? Aciklama { get; set; }
+    public string? Bagisci { get; set; }
+    public DateTime Tarih { get; set; }
+    public string TarihMetni => Etiket.Tarih(Tarih);
+    public string AciklamaMetni => string.Join(" · ", new[] { Bagisci is null ? null : "Bağışçı: " + Bagisci, Aciklama }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    public string MiktarMetni => Miktar > 0 ? $"+{Miktar:0.##}" : $"{Miktar:0.##}";
+    public string TipMetni => Tip switch { "Giris" => "Giriş", "Cikis" => "Çıkış", "Sayim" => "Sayım", _ => Tip };
+}
+
+// ---------- Görevler ----------
+public class SahaPersoneli
+{
+    public Guid Id { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public string? Telefon { get; set; }
+    public string PersonelTipi { get; set; } = "";
+    public int AcikGorev { get; set; }
+    public string Bilgi => $"{Etiket.Tip(PersonelTipi)} · {(AcikGorev == 0 ? "müsait" : $"{AcikGorev} açık görev")}";
+}
+
+public class GorevKalem
+{
+    public Guid Id { get; set; }
+    public Guid UrunId { get; set; }
+    public string Ad { get; set; } = "";
+    public string Birim { get; set; } = "";
+    public decimal Miktar { get; set; }
+    public bool TeslimEdildi { get; set; } = true;
+    public string Metin => $"{Ad} × {Miktar:0.##} {Birim}{(TeslimEdildi ? "" : " (teslim edilmedi)")}";
+}
+
+public class GorevHaneOzet
+{
+    public Guid Id { get; set; }
+    public string DosyaNo { get; set; } = "";
+    public string Adres { get; set; } = "";
+    public string? Mahalle { get; set; }
+    public string? Ilce { get; set; }
+    public string? Telefon { get; set; }
+}
+
+public class KisiOzet
+{
+    public Guid Id { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public string? Telefon { get; set; }
+}
+
+public class GorevSatiri
+{
+    public Guid Id { get; set; }
+    public string GorevNo { get; set; } = "";
+    public string Durum { get; set; } = "";
+    public string? Not { get; set; }
+    public DateTime OlusturmaTarihi { get; set; }
+    public DateTime? TamamlanmaTarihi { get; set; }
+    public GorevHaneOzet Hane { get; set; } = new();
+    public KisiOzet Personel { get; set; } = new();
+    public List<GorevKalem> Kalemler { get; set; } = new();
+    public int FotoSayisi { get; set; }
+    public int VideoSayisi { get; set; }
+    public bool ImzaVar { get; set; }
+
+    public string DurumMetni => Etiket.Durum(Durum);
+    public string KalemOzet => string.Join(", ", Kalemler.Select(k => $"{k.Ad} ×{k.Miktar:0.##}"));
+    public string Yer => string.Join(" / ", new[] { Hane.Mahalle, Hane.Ilce }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    public string TarihMetni => Etiket.Tarih(TamamlanmaTarihi ?? OlusturmaTarihi);
+    public string KanitMetni => Durum == "Tamamlandi" ? $"İmza {(ImzaVar ? "✓" : "✗")} · {FotoSayisi} foto · {VideoSayisi} video" : "";
+}
+
+public class TeslimBilgi
+{
+    public string? TeslimAlanAdSoyad { get; set; }
+    public bool TeslimKvkkOnay { get; set; }
+    public double? TeslimEnlem { get; set; }
+    public double? TeslimBoylam { get; set; }
+    public double? TeslimKonumHassasiyetMetre { get; set; }
+    public DateTime? TeslimCihazSaati { get; set; }
+}
+
+public class Medya
+{
+    public Guid Id { get; set; }
+    public string Tip { get; set; } = "";
+    public string IcerikTipi { get; set; } = "";
+    public long Boyut { get; set; }
+    public DateTime? CekimTarihi { get; set; }
+    public string Adres { get; set; } = "";
+}
+
+public class GorevDetay
+{
+    public Guid Id { get; set; }
+    public string GorevNo { get; set; } = "";
+    public string Durum { get; set; } = "";
+    public string? Not { get; set; }
+    public DateTime OlusturmaTarihi { get; set; }
+    public DateTime? UstlenmeTarihi { get; set; }
+    public DateTime? BaslamaTarihi { get; set; }
+    public DateTime? TamamlanmaTarihi { get; set; }
+    public string? IptalNedeni { get; set; }
+    public Hane Hane { get; set; } = new();
+    public KisiOzet Personel { get; set; } = new();
+    public List<GorevKalem> Kalemler { get; set; } = new();
+    public TeslimBilgi? Teslim { get; set; }
+    public List<Medya> Medyalar { get; set; } = new();
+}
+
+public class GorevOlusturCevabi
+{
+    public Guid Id { get; set; }
+    public string GorevNo { get; set; } = "";
+    public List<MukerrerKayit> MukerrerUyari { get; set; } = new();
+}
+
+// ---------- Çağrılar (kan bağışı, afet) ----------
+public class CagriOzet
+{
+    public Guid Id { get; set; }
+    public string Tip { get; set; } = "";
+    public string Baslik { get; set; } = "";
+    public string? Aciklama { get; set; }
+    public string? AlanKanGrubu { get; set; }
+    public List<string> UygunKanGruplari { get; set; } = new();
+    public string? Yer { get; set; }
+    public double? Enlem { get; set; }
+    public double? Boylam { get; set; }
+    public string Durum { get; set; } = "";
+    public int HedefSayisi { get; set; }
+    public DateTime OlusturmaTarihi { get; set; }
+    public DateTime? KapanisTarihi { get; set; }
+    public int Geliyor { get; set; }
+    public int Vardi { get; set; }
+    public int Gelemiyor { get; set; }
+
+    public bool KanMi => Tip == "KanBagisi";
+    public string TipMetni => KanMi ? $"Kan bağışı · {AlanKanGrubu}" : "Afet / acil toplanma";
+    public string DurumMetni => Etiket.Durum(Durum);
+    public string TarihMetni => Etiket.Tarih(OlusturmaTarihi);
+    public string YanitOzet => $"{Geliyor} geliyor · {Vardi} vardı · {Gelemiyor} gelemiyor · {HedefSayisi} kişiye gitti";
+}
+
+public class CagriYanitSatiri
+{
+    public Guid Id { get; set; }
+    public string Durum { get; set; } = "";
+    public string? Not { get; set; }
+    public double? Enlem { get; set; }
+    public double? Boylam { get; set; }
+    public DateTime Tarih { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public string? Telefon { get; set; }
+    public string? KanGrubu { get; set; }
+    public string DurumMetni => Etiket.Durum(Durum);
+    public string SaatMetni => Etiket.Tarih(Tarih);
+    public bool KonumVar => Enlem is not null && Boylam is not null;
+}
+
+public class CagriDetay
+{
+    public CagriOzet Cagri { get; set; } = new();
+    public List<CagriYanitSatiri> Yanitlar { get; set; } = new();
+}
+
+public class CagriAcCevabi
+{
+    public Guid Id { get; set; }
+    public int HedefSayisi { get; set; }
+    public List<string> UygunKanGruplari { get; set; } = new();
+}
+
+// ---------- Bağışçılar ----------
+public class Bagisci
+{
+    public Guid Id { get; set; }
+    public string Ad { get; set; } = "";
+    public bool KurumMu { get; set; }
+    public string? Telefon { get; set; }
+    public string? Eposta { get; set; }
+    public string? Notlar { get; set; }
+    public bool Aktif { get; set; } = true;
+    public int BagisSayisi { get; set; }
+    public DateTime? SonBagis { get; set; }
+    public string TipMetni => KurumMu ? "Kurum" : "Kişi";
+    public string SonBagisMetni => SonBagis is null ? "—" : SonBagis.Value.ToLocalTime().ToString("dd.MM.yyyy");
+    public override string ToString() => Ad;
+}
+
+public class BagisSatiri
+{
+    public Guid UrunId { get; set; }
+    public string Urun { get; set; } = "";
+    public string Birim { get; set; } = "";
+    public decimal Miktar { get; set; }
+    public DateTime Tarih { get; set; }
+    public string? Aciklama { get; set; }
+    public string Metin => $"{Tarih.ToLocalTime():dd.MM.yyyy} · {Urun} {Miktar:0.##} {Birim}";
+}
+
+public class EtkiSatiri
+{
+    public string Urun { get; set; } = "";
+    public string Birim { get; set; } = "";
+    public decimal Bagislanan { get; set; }
+    public decimal DagitilanToplam { get; set; }
+    public int HaneSayisi { get; set; }
+    public string Metin => $"{Urun}: {Bagislanan:0.##} {Birim} bağışlandı · bu dönemde {HaneSayisi} haneye ulaştı";
+}
+
+public class BagisciEtki
+{
+    public Bagisci Bagisci { get; set; } = new();
+    public List<BagisSatiri> Bagislar { get; set; } = new();
+    public List<EtkiSatiri> Etki { get; set; } = new();
+    public int ToplamHane { get; set; }
+    public string Mesaj { get; set; } = "";
+}
+
+// ---------- Aylık şeffaflık raporu ----------
+public class RaporUrun
+{
+    public string Ad { get; set; } = "";
+    public string Birim { get; set; } = "";
+    public decimal Miktar { get; set; }
+    public string MiktarMetni => $"{Miktar:0.##} {Birim}";
+}
+
+public class RaporMahalle
+{
+    public string Mahalle { get; set; } = "";
+    public int HaneSayisi { get; set; }
+}
+
+public class AylikRapor
+{
+    public string Donem { get; set; } = "";
+    public int TeslimatSayisi { get; set; }
+    public int HaneSayisi { get; set; }
+    public int UlasilanKisi { get; set; }
+    public int GorevAlanPersonel { get; set; }
+    public double SahaSaati { get; set; }
+    public double OrtalamaTeslimSaat { get; set; }
+    public int AktifGonullu { get; set; }
+    public int YeniGonullu { get; set; }
+    public int BagisGirisSayisi { get; set; }
+    public int BagisciSayisi { get; set; }
+    public int KanCagrisi { get; set; }
+    public int AfetCagrisi { get; set; }
+    public int CagriyaGelen { get; set; }
+    public List<RaporUrun> Urunler { get; set; } = new();
+    public List<RaporMahalle> Mahalleler { get; set; } = new();
+}
+
+// ---------- Üyeler, toplantılar, hazırun ----------
+public static class Toplanti_
+{
+    public static readonly (string Kod, string Ad)[] Turler =
+    [
+        ("YonetimKurulu", "Yönetim Kurulu"), ("GenelKurul", "Genel Kurul"), ("Gonullu", "Gönüllü Toplantısı"), ("DivanDenetim", "Divan / Denetim Kurulu")
+    ];
+    public static string Ad(string kod) => Turler.FirstOrDefault(t => t.Kod == kod).Ad ?? kod;
+}
+
+public class Uye
+{
+    public Guid Id { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public string? UyeNo { get; set; }
+    public string? Unvan { get; set; }
+    public List<string> Kurullar { get; set; } = new();
+    public string? Telefon { get; set; }
+    public string? Eposta { get; set; }
+    public bool Aktif { get; set; } = true;
+    public string KurullarMetni => string.Join(", ", Kurullar.Select(Toplanti_.Ad));
+}
+
+public class ToplantiOzet
+{
+    public Guid Id { get; set; }
+    public string Tur { get; set; } = "";
+    public bool Olaganustu { get; set; }
+    public string SiraNo { get; set; } = "";
+    public DateTime Tarih { get; set; }
+    public string Yer { get; set; } = "";
+    public int KatilimciSayisi { get; set; }
+    public int KatilanSayisi { get; set; }
+    public bool TaramaVar { get; set; }
+    public string TurMetni => Toplanti_.Ad(Tur);
+    public string OlaganMetni => Olaganustu ? "Olağanüstü" : "Olağan";
+    public string TarihMetni => Etiket.Tarih(Tarih);
+    public string KatilimMetni => $"{KatilanSayisi} / {KatilimciSayisi}";
+    public string TaramaMetni => TaramaVar ? "İmzalı ✓" : "—";
+}
+
+public class Katilimci : System.ComponentModel.INotifyPropertyChanged
+{
+    private bool? _katildi;
+    public Guid Id { get; set; }
+    public int Sira { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public string? Unvan { get; set; }
+    public Guid? UyeId { get; set; }
+    public Guid? KullaniciId { get; set; }
+    public bool? Katildi
+    {
+        get => _katildi;
+        set { _katildi = value; PropertyChanged?.Invoke(this, new(nameof(Katildi))); }
+    }
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+}
+
+public class ToplantiDetay
+{
+    public Guid Id { get; set; }
+    public string Tur { get; set; } = "";
+    public bool Olaganustu { get; set; }
+    public string SiraNo { get; set; } = "";
+    public DateTime Tarih { get; set; }
+    public string Yer { get; set; } = "";
+    public List<string> Gundem { get; set; } = new();
+    public string? Notlar { get; set; }
+    public List<Katilimci> Katilimcilar { get; set; } = new();
+    public string TurMetni => Toplanti_.Ad(Tur);
+    public string Baslik => $"{TurMetni} {(Olaganustu ? "Olağanüstü" : "Olağan")} Toplantısı";
+}
+
+public class ToplantiCevabi
+{
+    public ToplantiDetay Toplanti { get; set; } = new();
+    public bool TaramaVar { get; set; }
+}
+
+// ---------- Resmî yazılar ----------
+public static class Yazi_
+{
+    public static readonly (string Kod, string Ad)[] Turler =
+    [
+        ("Stant", "Stant / kermes izni"), ("KanKampanyasi", "Kan bağışı kampanyası"), ("OzelGun", "Özel gün etkinliği"),
+        ("YardimDagitim", "Yardım dağıtımı / toplama"), ("Diger", "Diğer")
+    ];
+    public static readonly (string Kod, string Ad)[] Durumlar =
+    [
+        ("Taslak", "Taslak"), ("ImzaBekliyor", "İmzada"), ("Gonderildi", "Gönderildi"), ("IzinVerildi", "İzin verildi"), ("Reddedildi", "Reddedildi")
+    ];
+    public static readonly string[] Muhataplar =
+    [
+        "ADANA VALİLİĞİNE", "ÇUKUROVA KAYMAKAMLIĞINA", "SEYHAN KAYMAKAMLIĞINA", "YÜREĞİR KAYMAKAMLIĞINA", "SARIÇAM KAYMAKAMLIĞINA",
+        "ÇUKUROVA BELEDİYE BAŞKANLIĞINA", "ADANA BÜYÜKŞEHİR BELEDİYE BAŞKANLIĞINA", "ADANA İL EMNİYET MÜDÜRLÜĞÜNE"
+    ];
+    public static string Ad(string kod) => Turler.FirstOrDefault(t => t.Kod == kod).Ad ?? kod;
+}
+
+public class ResmiYazi
+{
+    public Guid Id { get; set; }
+    public string SayiNo { get; set; } = "";
+    public string Tur { get; set; } = "";
+    public string Muhatap { get; set; } = "";
+    public string Konu { get; set; } = "";
+    public string Metin { get; set; } = "";
+    public string? Ekler { get; set; }
+    public DateOnly? EtkinlikBaslangic { get; set; }
+    public DateOnly? EtkinlikBitis { get; set; }
+    public string? Saat { get; set; }
+    public string? Yer { get; set; }
+    public string ImzaAdSoyad { get; set; } = "";
+    public string ImzaUnvan { get; set; } = "";
+    public string Durum { get; set; } = "";
+    public bool OtomatikHazirlandi { get; set; }
+    public string? Notlar { get; set; }
+    public DateTime YaziTarihi { get; set; }
+    public bool TaramaVar { get; set; }
+    public string? TaramaTipi { get; set; }
+
+    public string TurMetni => Yazi_.Ad(Tur);
+    public string DurumMetni => Etiket.Durum(Durum);
+    public string EtkinlikMetni => EtkinlikBaslangic is null ? "" :
+        EtkinlikBitis is null || EtkinlikBitis == EtkinlikBaslangic ? $"{EtkinlikBaslangic:dd.MM.yyyy}" : $"{EtkinlikBaslangic:dd.MM} - {EtkinlikBitis:dd.MM.yyyy}";
+    public string OtoMetni => OtomatikHazirlandi ? "Otomatik" : "";
+}
+
+public class OzelGun
+{
+    public Guid Id { get; set; }
+    public string Ad { get; set; } = "";
+    public int Ay { get; set; }
+    public int Gun { get; set; }
+    public int SureGun { get; set; } = 1;
+    public int? Yil { get; set; }
+    public int KacGunOnce { get; set; } = 21;
+    public string Muhatap { get; set; } = "";
+    public string Etkinlik { get; set; } = "";
+    public string? Yer { get; set; }
+    public bool Aktif { get; set; } = true;
+}
+
+public class OzelGunSatiri
+{
+    public OzelGun Gun { get; set; } = new();
+    public DateOnly? Siradaki { get; set; }
+    public string Ad => Gun.Ad;
+    public string TarihMetni => Siradaki is null ? "—" : Siradaki.Value.ToString("d MMMM yyyy", new System.Globalization.CultureInfo("tr-TR"));
+    public int? KalanGun => Siradaki is null ? null : Siradaki.Value.DayNumber - DateOnly.FromDateTime(DateTime.Today).DayNumber;
+    public string KalanMetni => KalanGun switch { null => "", 0 => "bugün", < 0 => "sürüyor", var k => $"{k} gün kaldı" };
+    public string HatirlatmaMetni => $"{Gun.KacGunOnce} gün önce taslak · {Gun.Muhatap}";
+}

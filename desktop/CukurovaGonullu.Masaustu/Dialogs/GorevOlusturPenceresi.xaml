@@ -1,0 +1,128 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.GorevOlusturPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Yeni teslimat görevi" Width="1120" Height="780" MinWidth="900" MinHeight="620"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="pack://application:,,,/Assets/ikon.ico"
+        FontFamily="{StaticResource Yazi}" Background="{StaticResource Zemin}">
+    <DockPanel Margin="28,22,28,24">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                    <TextBlock Text="Adana Çukurova Şubesi" FontSize="12" Foreground="{StaticResource MetinIkinci}" HorizontalAlignment="Right"/>
+                    <TextBlock Text="kizilaycukurovagonullu.com.tr" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Kirmizi}" HorizontalAlignment="Right"/>
+                </StackPanel>
+                <Image Source="{StaticResource LogoResmi}" Height="56" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Yeni teslimat görevi" Style="{StaticResource Baslik1}"/>
+                <TextBlock x:Name="AltBaslik" Style="{StaticResource Aciklama}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="*" MinWidth="300"/>
+            </Grid.ColumnDefinitions>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- 1. Hane -->
+                    <Border Style="{StaticResource KartKutu}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="1 · İhtiyaç sahibi" Style="{StaticResource Baslik2}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Dosya no, ad, adres veya mahalle ile ara" Style="{StaticResource Etiket}"/>
+                            <TextBox x:Name="HaneArama" TextChanged="HaneArama_Changed"/>
+                            <ListBox x:Name="HaneListesi" DisplayMemberPath="Gorunen" MaxHeight="150" Margin="0,6,0,0"
+                                     BorderBrush="{StaticResource Cizgi}" SelectionChanged="Hane_Secildi"/>
+                            <TextBlock x:Name="HaneAdres" Style="{StaticResource Aciklama}" FontSize="13" Margin="0,10,0,0"/>
+                            <Border x:Name="MukerrerKutu" Background="#FCEBD9" CornerRadius="8" Padding="12,10" Margin="0,10,0,0" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock Text="Mükerrer kontrol: bu haneye son 30 günde giden / yoldaki yardımlar" FontWeight="SemiBold"
+                                               Foreground="#7A3F08" FontSize="13" TextWrapping="Wrap"/>
+                                    <ItemsControl x:Name="MukerrerListe" Margin="0,4,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Metin}" Foreground="#7A3F08" FontSize="12" TextWrapping="Wrap" Margin="0,2"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="Yine de devam edebilirsiniz." Foreground="#7A3F08" FontSize="12" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 2. Ürünler -->
+                    <Border Style="{StaticResource KartKutu}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="2 · Depodan verilecekler" Style="{StaticResource Baslik2}" Margin="0,0,0,6"/>
+                            <ItemsControl x:Name="UrunListesi">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource CizgiAcik}" BorderThickness="0,1,0,0" Padding="0,8">
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                    <Button Content="−" Width="40" Height="38" Style="{StaticResource IkinciButon}" Padding="0" Click="Azalt_Click"/>
+                                                    <TextBox Text="{Binding Miktar, UpdateSourceTrigger=PropertyChanged}" Width="64" Margin="6,0"
+                                                             HorizontalContentAlignment="Center"/>
+                                                    <Button Content="+" Width="40" Height="38" Style="{StaticResource IkinciButon}" Padding="0" Click="Artir_Click"/>
+                                                </StackPanel>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Urun.Ad}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding StokYazisi}" FontSize="12" Foreground="{Binding StokRengi}"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 3. Personel -->
+                    <Border Style="{StaticResource KartKutu}">
+                        <StackPanel>
+                            <TextBlock Text="3 · Saha personeli" Style="{StaticResource Baslik2}" Margin="0,0,0,10"/>
+                            <ListBox x:Name="PersonelListesi" BorderThickness="0" SelectionChanged="Personel_Secildi"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="6,6">
+                                            <TextBlock Text="{Binding AdSoyad}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Bilgi}" FontSize="12" Foreground="{StaticResource MetinIkinci}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock x:Name="PersonelYok" Text="Aktif saha personeli yok. Önce Gönüllüler ekranından başvuru onaylayın."
+                                       Style="{StaticResource Aciklama}" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Özet -->
+            <Border Grid.Column="2" Style="{StaticResource KartKutu}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Görev özeti" Style="{StaticResource Baslik2}" Margin="0,0,0,10"/>
+                    <TextBlock x:Name="OzetYazisi" FontSize="14" LineHeight="22" TextWrapping="Wrap" Foreground="#3F3B38"/>
+                    <Border BorderBrush="{StaticResource CizgiAcik}" BorderThickness="0,1,0,0" Margin="0,12,0,12" Padding="0,12,0,0">
+                        <TextBlock FontSize="13" TextWrapping="Wrap" Foreground="{StaticResource MetinIkinci}">
+                            Teslimde zorunlu: <Run FontWeight="SemiBold" Foreground="{StaticResource Metin}">imza, en az 1 fotoğraf, GPS konumu ve KVKK onayı</Run>. Kısa video isteğe bağlı.
+                        </TextBlock>
+                    </Border>
+                    <TextBlock Text="Personele not" Style="{StaticResource Etiket}"/>
+                    <TextBox x:Name="NotKutusu" AcceptsReturn="True" TextWrapping="Wrap" Height="80" VerticalContentAlignment="Top"/>
+                    <Button x:Name="GonderButonu" Content="El terminaline gönder" Style="{StaticResource AnaButon}" MinHeight="48"
+                            FontSize="15" Margin="0,16,0,0" Click="Gonder_Click"/>
+                    <Button Content="Vazgeç" Style="{StaticResource IkinciButon}" Margin="0,8,0,0" IsCancel="True"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

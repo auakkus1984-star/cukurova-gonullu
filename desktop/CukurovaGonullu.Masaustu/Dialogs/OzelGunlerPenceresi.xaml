@@ -1,0 +1,32 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.OzelGunlerPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Özel günler" Width="880" Height="560" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="{StaticResource Zemin}">
+    <DockPanel Margin="26,20,26,22">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Düzenle" Style="{StaticResource IkinciButon}" Margin="0,0,10,0" Click="Duzenle_Click"/>
+                <Button Content="+ Yeni özel gün" Style="{StaticResource AnaButon}" Click="Yeni_Click"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Özel günler" Style="{StaticResource Baslik1}" FontSize="22"/>
+                <TextBlock Text="Her özel günden belirtilen gün kadar önce izin yazısı taslağı kendiliğinden hazırlanır. Bayramlar gibi tarihi kayan günleri yılıyla birlikte ekleyin."
+                           Style="{StaticResource Aciklama}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Kapat" Style="{StaticResource IkinciButon}" IsCancel="True"/>
+        </StackPanel>
+        <Border Style="{StaticResource KartKutu}" Padding="10">
+            <DataGrid x:Name="Tablo" MouseDoubleClick="Tablo_DoubleClick">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Özel gün" Binding="{Binding Ad}" Width="1.5*"/>
+                    <DataGridTextColumn Header="Sıradaki tarih" Binding="{Binding TarihMetni}" Width="140"/>
+                    <DataGridTextColumn Header="" Binding="{Binding KalanMetni}" Width="100"/>
+                    <DataGridTextColumn Header="Taslak / muhatap" Binding="{Binding HatirlatmaMetni}" Width="2*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</Window>

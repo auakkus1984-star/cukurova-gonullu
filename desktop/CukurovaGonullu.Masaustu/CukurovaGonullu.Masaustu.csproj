@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CukurovaGonullu.Masaustu</RootNamespace>
+    <AssemblyName>CukurovaGonullu</AssemblyName>
+    <ApplicationIcon>Assets\ikon.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Product>Çukurova Gönüllü</Product>
+    <Company>Raks&amp;Ay Yazılım</Company>
+    <Description>Kızılay Adana Çukurova Şubesi Gönüllü ve Saha Yönetim Sistemi</Description>
+    <Copyright>Raks&amp;Ay Yazılım tarafından Kızılay Adana Çukurova Şubesine armağandır</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\ikon.ico" />
+  </ItemGroup>
+
+</Project>

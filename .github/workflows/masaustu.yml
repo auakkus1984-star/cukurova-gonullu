@@ -1,0 +1,56 @@
+name: Masaüstü kurulum dosyası
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["desktop/**", ".github/workflows/masaustu.yml"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kurulum:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Sürüm numarası
+        id: surum
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}".TrimStart("v") } else { $v = "1.0.${{ github.run_number }}" }
+          "surum=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Yayınla (tek klasör, .NET dahil — bilgisayarda .NET kurulu olması gerekmez)
+        run: >
+          dotnet publish desktop/CukurovaGonullu.Masaustu/CukurovaGonullu.Masaustu.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:Version=${{ steps.surum.outputs.surum }}
+          -o desktop/yayin
+
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & $iscc "/DSurum=${{ steps.surum.outputs.surum }}" desktop/kurulum.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Kurulum dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: CukurovaGonullu-Kurulum-${{ steps.surum.outputs.surum }}
+          path: desktop/cikti/*.exe
+
+      - name: Sürüm sayfasına ekle (v ile başlayan etiketlerde)
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: desktop/cikti/*.exe
+          name: Çukurova Gönüllü ${{ steps.surum.outputs.surum }}

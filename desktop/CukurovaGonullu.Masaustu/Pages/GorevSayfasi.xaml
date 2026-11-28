@@ -1,0 +1,50 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.GorevSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="36,30,36,30">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+            <Button x:Name="YeniButonu" DockPanel.Dock="Right" Content="+ Yeni teslimat görevi" Style="{StaticResource AnaButon}"
+                    VerticalAlignment="Center" Click="Yeni_Click"/>
+            <StackPanel>
+                <TextBlock Text="Saha Görevleri" Style="{StaticResource Baslik1}"/>
+                <TextBlock Text="İhtiyaç sahiplerine teslimatlar. Ayrıntı, imza, fotoğraf ve konum için satıra çift tıklayın."
+                           Style="{StaticResource Aciklama}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
+            <ComboBox x:Name="DurumFiltresi" Width="210" SelectionChanged="Filtre_Changed">
+                <ComboBoxItem Content="Tüm durumlar" Tag="" IsSelected="True"/>
+                <ComboBoxItem Content="Atandı" Tag="Atandi"/>
+                <ComboBoxItem Content="Üstlenildi" Tag="Ustlenildi"/>
+                <ComboBoxItem Content="Teslim ediliyor" Tag="Basladi"/>
+                <ComboBoxItem Content="Tamamlandı" Tag="Tamamlandi"/>
+                <ComboBoxItem Content="İptal" Tag="Iptal"/>
+            </ComboBox>
+            <DatePicker x:Name="TarihSecici" Width="160" Margin="10,0,0,0" VerticalContentAlignment="Center"
+                        SelectedDateChanged="Filtre_Changed" ToolTip="Belirli bir günün görevleri"/>
+            <Button Content="Tarihi temizle" Style="{StaticResource IkinciButon}" Margin="10,0,0,0" Click="TarihTemizle_Click"/>
+            <Button Content="Yenile" Style="{StaticResource IkinciButon}" Margin="10,0,0,0" Click="Yenile_Click"/>
+            <TextBlock x:Name="SayiYazisi" Style="{StaticResource Aciklama}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+        </StackPanel>
+
+        <Border Style="{StaticResource KartKutu}" Padding="10">
+            <Grid>
+                <DataGrid x:Name="Tablo" MouseDoubleClick="Tablo_DoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="No" Binding="{Binding GorevNo}" Width="90"/>
+                        <DataGridTextColumn Header="Verilecekler" Binding="{Binding KalemOzet}" Width="2*"/>
+                        <DataGridTextColumn Header="Hane" Binding="{Binding Hane.DosyaNo}" Width="110"/>
+                        <DataGridTextColumn Header="Mahalle / İlçe" Binding="{Binding Yer}" Width="1.3*"/>
+                        <DataGridTextColumn Header="Saha personeli" Binding="{Binding Personel.AdSoyad}" Width="*"/>
+                        <DataGridTextColumn Header="Tarih" Binding="{Binding TarihMetni}" Width="130"/>
+                        <DataGridTextColumn Header="Teslim kanıtı" Binding="{Binding KanitMetni}" Width="1.2*"/>
+                        <DataGridTemplateColumn Header="Durum" Width="130" CellTemplate="{StaticResource DurumHucresi}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="BosYazisi" Text="Bu filtreye uyan görev yok." Style="{StaticResource Aciklama}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

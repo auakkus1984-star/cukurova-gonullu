@@ -1,0 +1,69 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.ToplantiPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="980" Height="720" MinWidth="820" MinHeight="600" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="{StaticResource Zemin}">
+    <DockPanel Margin="26,20,26,22">
+        <TextBlock x:Name="BaslikYazisi" DockPanel.Dock="Top" Style="{StaticResource Baslik1}" FontSize="24" Margin="0,0,0,14"/>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Vazgeç" Style="{StaticResource IkinciButon}" IsCancel="True" Margin="0,0,10,0"/>
+            <Button x:Name="KaydetButonu" Content="Kaydet" Style="{StaticResource AnaButon}" Click="Kaydet_Click"/>
+        </StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource KartKutu}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Toplantı" Style="{StaticResource Etiket}"/>
+                        <ComboBox x:Name="Tur" DisplayMemberPath="Value" SelectedValuePath="Key" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <RadioButton x:Name="Olagan" Content="Olağan" GroupName="o" IsChecked="True" Margin="0,0,18,0"/>
+                            <RadioButton x:Name="Olaganustu" Content="Olağanüstü" GroupName="o"/>
+                        </StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition Width="90"/><ColumnDefinition Width="10"/><ColumnDefinition Width="100"/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="Tarih" Style="{StaticResource Etiket}"/><DatePicker x:Name="Tarih" VerticalContentAlignment="Center"/></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Text="Saat" Style="{StaticResource Etiket}"/><TextBox x:Name="Saat" Text="18:00"/></StackPanel>
+                            <StackPanel Grid.Column="4"><TextBlock Text="Sıra no" Style="{StaticResource Etiket}"/><TextBox x:Name="SiraNo" ToolTip="Boş bırakırsanız otomatik verilir (2026/5 gibi)"/></StackPanel>
+                        </Grid>
+                        <TextBlock Text="Yer" Style="{StaticResource Etiket}"/>
+                        <TextBox x:Name="Yer" Text="Türk Kızılay Adana Çukurova Şubesi Toplantı Salonu" Margin="0,0,0,12"/>
+                        <TextBlock Text="Gündem (her satıra bir madde)" Style="{StaticResource Etiket}"/>
+                        <TextBox x:Name="Gundem" AcceptsReturn="True" TextWrapping="Wrap" Height="170" VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource KartKutu}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Content="Listeyi doldur" Style="{StaticResource IkinciButon}" Click="Doldur_Click"
+                                ToolTip="Seçilen toplantı türüne göre üyelerden / gönüllülerden doldurur"/>
+                        <TextBlock x:Name="KatilimciBaslik" Text="Hazırun listesi" Style="{StaticResource Baslik2}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Content="Ekle" Style="{StaticResource KoyuButon}" Margin="8,0,0,0" Click="Ekle_Click"/>
+                        <TextBox x:Name="YeniUnvan" DockPanel.Dock="Right" Width="120" Margin="8,0,0,0" ToolTip="Unvan"/>
+                        <TextBox x:Name="YeniAd" ToolTip="Listeye elle kişi ekle: ad soyad"/>
+                    </DockPanel>
+                    <Button DockPanel.Dock="Bottom" Content="Seçili kişiyi listeden çıkar" Style="{StaticResource IkinciButon}" HorizontalAlignment="Left"
+                            Margin="0,8,0,0" Click="Cikar_Click"/>
+                    <ListBox x:Name="Liste" BorderBrush="{StaticResource CizgiAcik}" SelectionMode="Extended">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="2,3">
+                                    <TextBlock Text="{Binding AdSoyad}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Unvan}" FontSize="12" Foreground="{StaticResource MetinIkinci}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

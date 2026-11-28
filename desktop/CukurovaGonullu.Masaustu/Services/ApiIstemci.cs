@@ -1,0 +1,287 @@
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using CukurovaGonullu.Masaustu.Models;
+
+namespace CukurovaGonullu.Masaustu.Services;
+
+/// <summary>Sunucudan dönen anlaşılır hata (Türkçe mesajıyla).</summary>
+public class ApiHatasi(string mesaj, HttpStatusCode? kod = null) : Exception(mesaj)
+{
+    public HttpStatusCode? Kod { get; } = kod;
+}
+
+/// <summary>Kullanıcıya özel ayarlar: %AppData%\CukurovaGonullu\ayarlar.json</summary>
+public class Ayarlar
+{
+    public const string VarsayilanSunucu = "https://api.kizilaycukurovagonullu.com.tr";
+    public string Sunucu { get; set; } = VarsayilanSunucu;
+    public string? SonKullaniciAdi { get; set; }
+
+    private static string Yol => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CukurovaGonullu", "ayarlar.json");
+
+    public static Ayarlar Yukle()
+    {
+        try
+        {
+            if (File.Exists(Yol)) return JsonSerializer.Deserialize<Ayarlar>(File.ReadAllText(Yol)) ?? new Ayarlar();
+        }
+        catch { /* bozuk dosya: varsayılanlarla devam */ }
+        return new Ayarlar();
+    }
+
+    public void Kaydet()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Yol)!);
+            File.WriteAllText(Yol, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { /* ayar kaydedilemezse program yine çalışır */ }
+    }
+}
+
+public class ApiIstemci
+{
+    public static ApiIstemci Ornek { get; } = new();
+
+    public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+        PropertyNameCaseInsensitive = true,
+    };
+
+    private HttpClient _http = new();
+    public Ayarlar Ayarlar { get; private set; } = Ayarlar.Yukle();
+    public KullaniciBilgi? Ben { get; private set; }
+
+    public ApiIstemci() => SunucuyuAyarla(Ayarlar.Sunucu);
+
+    public void SunucuyuAyarla(string adres)
+    {
+        adres = adres.Trim().TrimEnd('/');
+        if (!adres.StartsWith("http", StringComparison.OrdinalIgnoreCase)) adres = "https://" + adres;
+        Ayarlar.Sunucu = adres;
+        var token = _http.DefaultRequestHeaders.Authorization;
+        _http = new HttpClient { BaseAddress = new Uri(adres + "/"), Timeout = TimeSpan.FromSeconds(30) };
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("CukurovaGonullu-Masaustu/1.0");
+        _http.DefaultRequestHeaders.Authorization = token;
+    }
+
+    // ---------- Temel istekler ----------
+    public async Task<bool> SaglikAsync()
+    {
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            var r = await _http.GetAsync("saglik", cts.Token);
+            return r.IsSuccessStatusCode;
+        }
+        catch { return false; }
+    }
+
+    private async Task<T> GonderAsync<T>(HttpMethod yontem, string yol, object? govde = null)
+    {
+        using var istek = new HttpRequestMessage(yontem, yol);
+        if (govde is not null) istek.Content = JsonContent.Create(govde, options: Json);
+        HttpResponseMessage cevap;
+        try { cevap = await _http.SendAsync(istek); }
+        catch (TaskCanceledException) { throw new ApiHatasi("Sunucu zamanında cevap vermedi. İnternet bağlantınızı kontrol edin."); }
+        catch (HttpRequestException) { throw new ApiHatasi($"Sunucuya ulaşılamadı ({Ayarlar.Sunucu}). İnternet bağlantınızı kontrol edin."); }
+
+        using (cevap)
+        {
+            if (!cevap.IsSuccessStatusCode) throw await HataOkuAsync(cevap);
+            if (typeof(T) == typeof(bool) || cevap.StatusCode == HttpStatusCode.NoContent || cevap.Content.Headers.ContentLength == 0)
+                return default!;
+            return (await cevap.Content.ReadFromJsonAsync<T>(Json))!;
+        }
+    }
+
+    private static async Task<ApiHatasi> HataOkuAsync(HttpResponseMessage r)
+    {
+        string? mesaj = null;
+        try
+        {
+            var j = await r.Content.ReadFromJsonAsync<JsonElement>();
+            if (j.TryGetProperty("errors", out var hatalar) && hatalar.ValueKind == JsonValueKind.Object)
+                mesaj = string.Join("\n", hatalar.EnumerateObject().SelectMany(p => p.Value.EnumerateArray().Select(v => v.GetString())));
+            else if (j.TryGetProperty("detail", out var d) && d.ValueKind == JsonValueKind.String) mesaj = d.GetString();
+            else if (j.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.String) mesaj = t.GetString();
+        }
+        catch { /* gövde JSON değil */ }
+
+        mesaj ??= r.StatusCode switch
+        {
+            HttpStatusCode.Unauthorized => "Oturumunuzun süresi doldu. Lütfen yeniden giriş yapın.",
+            HttpStatusCode.Forbidden => "Bu işlem için yetkiniz yok.",
+            HttpStatusCode.NotFound => "Kayıt bulunamadı.",
+            HttpStatusCode.TooManyRequests => "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.",
+            _ => $"Sunucu hatası ({(int)r.StatusCode})."
+        };
+        return new ApiHatasi(mesaj, r.StatusCode);
+    }
+
+    private Task<T> Getir<T>(string yol) => GonderAsync<T>(HttpMethod.Get, yol);
+    private Task<T> Gonder<T>(string yol, object? govde = null) => GonderAsync<T>(HttpMethod.Post, yol, govde ?? new { });
+    private Task<T> Guncelle<T>(string yol, object govde) => GonderAsync<T>(HttpMethod.Put, yol, govde);
+    private static string E(string s) => Uri.EscapeDataString(s);
+
+    // ---------- Giriş ----------
+    public async Task<KullaniciBilgi> GirisAsync(string kullaniciAdi, string sifre)
+    {
+        var c = await Gonder<GirisCevabi>("api/auth/giris", new { kullaniciAdi, sifre });
+        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", c.Token);
+        Ben = c.Kullanici;
+        Ayarlar.SonKullaniciAdi = kullaniciAdi;
+        Ayarlar.Kaydet();
+        return c.Kullanici;
+    }
+
+    public void Cikis()
+    {
+        _http.DefaultRequestHeaders.Authorization = null;
+        Ben = null;
+    }
+
+    public Task SifreDegistirAsync(string eskiSifre, string yeniSifre) =>
+        Gonder<bool>("api/auth/sifre-degistir", new { eskiSifre, yeniSifre });
+
+    // ---------- Pano ----------
+    public Task<PanoVerisi> PanoAsync() => Getir<PanoVerisi>("api/pano");
+
+    // ---------- Başvurular ----------
+    public Task<List<Basvuru>> BasvurularAsync(string? durum) =>
+        Getir<List<Basvuru>>("api/basvurular" + (durum is null ? "" : $"?durum={durum}"));
+    public Task<Basvuru> BasvuruAsync(Guid id) => Getir<Basvuru>($"api/basvurular/{id}");
+    public Task<OnayCevabi> OnaylaAsync(Guid id, string? kullaniciAdi, string? not) =>
+        Gonder<OnayCevabi>($"api/basvurular/{id}/onayla", new { kullaniciAdi, not });
+    public Task ReddetAsync(Guid id, string? not) => Gonder<bool>($"api/basvurular/{id}/reddet", new { not });
+
+    // ---------- Kullanıcılar ----------
+    public Task<List<KullaniciBilgi>> KullanicilarAsync() => Getir<List<KullaniciBilgi>>("api/kullanicilar");
+    public Task<List<SahaPersoneli>> SahaPersoneliAsync() => Getir<List<SahaPersoneli>>("api/kullanicilar/saha");
+    public Task<JsonElement> KullaniciOlusturAsync(object govde) => Gonder<JsonElement>("api/kullanicilar", govde);
+    public Task<KullaniciBilgi> KullaniciGuncelleAsync(Guid id, object govde) => Guncelle<KullaniciBilgi>($"api/kullanicilar/{id}", govde);
+    public Task<JsonElement> SifreSifirlaAsync(Guid id) => Gonder<JsonElement>($"api/kullanicilar/{id}/sifre-sifirla");
+
+    // ---------- Haneler ----------
+    public Task<List<Hane>> HanelerAsync(string? ara) =>
+        Getir<List<Hane>>("api/haneler" + (string.IsNullOrWhiteSpace(ara) ? "" : $"?ara={E(ara)}"));
+    public Task<Hane> HaneEkleAsync(Hane h) => Gonder<Hane>("api/haneler", HaneGovde(h));
+    public Task<Hane> HaneGuncelleAsync(Hane h) => Guncelle<Hane>($"api/haneler/{h.Id}", HaneGovde(h));
+    public Task<List<MukerrerKayit>> MukerrerAsync(Guid haneId) => Getir<List<MukerrerKayit>>($"api/haneler/{haneId}/mukerrer?gun=30");
+    private static object HaneGovde(Hane h) => new
+    {
+        h.DosyaNo, h.BasvuranAdSoyad, h.Telefon, h.Adres, h.Mahalle, h.Ilce, h.KisiSayisi, h.Notlar, h.Enlem, h.Boylam, h.Aktif
+    };
+
+    // ---------- Depo ----------
+    public Task<List<Urun>> UrunlerAsync(bool sadeceKritik = false) =>
+        Getir<List<Urun>>("api/urunler" + (sadeceKritik ? "?kritik=true" : ""));
+    public Task<Urun> UrunEkleAsync(Urun u) => Gonder<Urun>("api/urunler", UrunGovde(u));
+    public Task<Urun> UrunGuncelleAsync(Urun u) => Guncelle<Urun>($"api/urunler/{u.Id}", UrunGovde(u));
+    public Task<Urun> StokHareketAsync(Guid id, string tip, decimal miktar, string? aciklama, Guid? bagisciId = null) =>
+        Gonder<Urun>($"api/urunler/{id}/hareket", new { tip, miktar, aciklama, bagisciId });
+    public Task<List<StokHareketi>> HareketlerAsync(Guid id) => Getir<List<StokHareketi>>($"api/urunler/{id}/hareketler");
+    private static object UrunGovde(Urun u) => new
+    {
+        u.Ad, u.Birim, Barkod = string.IsNullOrWhiteSpace(u.Barkod) ? null : u.Barkod.Trim(), u.KritikSeviye, u.SonKullanmaTarihi, u.Aktif
+    };
+
+    // ---------- Görevler ----------
+    public Task<List<GorevSatiri>> GorevlerAsync(string? durum, DateOnly? tarih)
+    {
+        var q = new List<string>();
+        if (durum is not null) q.Add($"durum={durum}");
+        if (tarih is not null) q.Add($"tarih={tarih:yyyy-MM-dd}");
+        return Getir<List<GorevSatiri>>("api/gorevler" + (q.Count > 0 ? "?" + string.Join("&", q) : ""));
+    }
+    public Task<GorevDetay> GorevAsync(Guid id) => Getir<GorevDetay>($"api/gorevler/{id}");
+    public Task<GorevOlusturCevabi> GorevOlusturAsync(Guid haneId, Guid personelId, string? not, IEnumerable<(Guid UrunId, decimal Miktar)> kalemler) =>
+        Gonder<GorevOlusturCevabi>("api/gorevler", new
+        {
+            haneId, atananPersonelId = personelId, not,
+            kalemler = kalemler.Select(k => new { urunId = k.UrunId, miktar = k.Miktar }).ToList()
+        });
+    public Task IptalAsync(Guid id, string neden) => Gonder<bool>($"api/gorevler/{id}/iptal", new { neden });
+    public Task YenidenAtaAsync(Guid id, Guid personelId) => Gonder<bool>($"api/gorevler/{id}/yeniden-ata", new { personelId });
+
+    // ---------- Çağrılar ----------
+    public Task<List<CagriOzet>> CagrilarAsync(bool sadeceAcik = false) =>
+        Getir<List<CagriOzet>>("api/cagrilar" + (sadeceAcik ? "?acik=true" : ""));
+    public Task<CagriDetay> CagriAsync(Guid id) => Getir<CagriDetay>($"api/cagrilar/{id}");
+    public Task<CagriAcCevabi> CagriAcAsync(string tip, string baslik, string? aciklama, string? alanKanGrubu, string? yer) =>
+        Gonder<CagriAcCevabi>("api/cagrilar", new { tip, baslik, aciklama, alanKanGrubu, yer });
+    public Task CagriKapatAsync(Guid id) => Gonder<bool>($"api/cagrilar/{id}/kapat");
+
+    // ---------- Bağışçılar ----------
+    public Task<List<Bagisci>> BagiscilarAsync(string? ara = null) =>
+        Getir<List<Bagisci>>("api/bagiscilar" + (string.IsNullOrWhiteSpace(ara) ? "" : $"?ara={E(ara)}"));
+    public Task<Bagisci> BagisciKaydetAsync(Bagisci b) => b.Id == Guid.Empty
+        ? Gonder<Bagisci>("api/bagiscilar", BagisciGovde(b))
+        : Guncelle<Bagisci>($"api/bagiscilar/{b.Id}", BagisciGovde(b));
+    public Task<BagisciEtki> BagisciEtkiAsync(Guid id, int gun) => Getir<BagisciEtki>($"api/bagiscilar/{id}/etki?gun={gun}");
+    private static object BagisciGovde(Bagisci b) => new { b.Ad, b.KurumMu, b.Telefon, b.Eposta, b.Notlar, b.Aktif };
+
+    // ---------- Raporlar ----------
+    public Task<AylikRapor> AylikRaporAsync(int yil, int ay) => Getir<AylikRapor>($"api/raporlar/aylik?yil={yil}&ay={ay}");
+
+    // ---------- Üyeler ve toplantılar ----------
+    public Task<List<Uye>> UyelerAsync(string? ara = null) =>
+        Getir<List<Uye>>("api/uyeler" + (string.IsNullOrWhiteSpace(ara) ? "" : $"?ara={E(ara)}"));
+    public Task<Uye> UyeKaydetAsync(Uye u) => u.Id == Guid.Empty
+        ? Gonder<Uye>("api/uyeler", UyeGovde(u)) : Guncelle<Uye>($"api/uyeler/{u.Id}", UyeGovde(u));
+    private static object UyeGovde(Uye u) => new { u.AdSoyad, u.UyeNo, u.Unvan, u.Kurullar, u.Telefon, u.Eposta, u.Aktif };
+    public Task<List<Katilimci>> HazirunOnerisiAsync(string tur) => Getir<List<Katilimci>>($"api/uyeler/hazirun-onerisi?tur={tur}");
+
+    public Task<List<ToplantiOzet>> ToplantilarAsync() => Getir<List<ToplantiOzet>>("api/toplantilar");
+    public Task<ToplantiCevabi> ToplantiAsync(Guid id) => Getir<ToplantiCevabi>($"api/toplantilar/{id}");
+    public Task<JsonElement> ToplantiKaydetAsync(Guid? id, object govde) => id is null
+        ? Gonder<JsonElement>("api/toplantilar", govde) : Guncelle<JsonElement>($"api/toplantilar/{id}", govde);
+    public Task KatilimKaydetAsync(Guid id, IEnumerable<Katilimci> liste) =>
+        Gonder<bool>($"api/toplantilar/{id}/katilim", liste.Select(k => new { katilimciId = k.Id, katildi = k.Katildi }).ToList());
+
+    // ---------- Resmî yazılar ----------
+    public Task<List<ResmiYazi>> YazilarAsync() => Getir<List<ResmiYazi>>("api/yazilar");
+    public Task<ResmiYazi> YaziAsync(Guid id) => Getir<ResmiYazi>($"api/yazilar/{id}");
+    public Task<ResmiYazi> YaziOlusturAsync(object govde) => Gonder<ResmiYazi>("api/yazilar", govde);
+    public Task<ResmiYazi> YaziGuncelleAsync(ResmiYazi y) => Guncelle<ResmiYazi>($"api/yazilar/{y.Id}", new
+    {
+        y.Muhatap, y.Konu, y.Metin, y.Ekler, y.ImzaAdSoyad, y.ImzaUnvan, y.Durum, y.Notlar, y.YaziTarihi
+    });
+    public Task<List<OzelGunSatiri>> OzelGunlerAsync() => Getir<List<OzelGunSatiri>>("api/ozel-gunler");
+    public Task<OzelGun> OzelGunKaydetAsync(OzelGun g) => g.Id == Guid.Empty
+        ? Gonder<OzelGun>("api/ozel-gunler", OzelGunGovde(g)) : Guncelle<OzelGun>($"api/ozel-gunler/{g.Id}", OzelGunGovde(g));
+    private static object OzelGunGovde(OzelGun g) => new { g.Ad, g.Ay, g.Gun, g.SureGun, g.Yil, g.KacGunOnce, g.Muhatap, g.Etkinlik, g.Yer, g.Aktif };
+
+    /// <summary>Islak imzalı taramayı (PDF/JPG/PNG) yükler. yol: "api/yazilar/{id}/tarama" gibi.</summary>
+    public async Task TaramaYukleAsync(string yol, string dosyaYolu)
+    {
+        var tur = Path.GetExtension(dosyaYolu).ToLowerInvariant() switch
+        {
+            ".pdf" => "application/pdf", ".png" => "image/png", ".jpg" or ".jpeg" => "image/jpeg",
+            _ => throw new ApiHatasi("Yalnızca PDF, JPG veya PNG yükleyebilirsiniz.")
+        };
+        using var icerik = new MultipartFormDataContent();
+        var dosya = new ByteArrayContent(await File.ReadAllBytesAsync(dosyaYolu));
+        dosya.Headers.ContentType = new MediaTypeHeaderValue(tur);
+        icerik.Add(dosya, "dosya", Path.GetFileName(dosyaYolu));
+        HttpResponseMessage r;
+        try { r = await _http.PostAsync(yol, icerik); }
+        catch (HttpRequestException) { throw new ApiHatasi("Sunucuya ulaşılamadı."); }
+        using (r) if (!r.IsSuccessStatusCode) throw await HataOkuAsync(r);
+    }
+
+    /// <summary>Fotoğraf, imza veya videoyu indirir (yetkili istek).</summary>
+    public async Task<byte[]> MedyaAsync(string adres)
+    {
+        var r = await _http.GetAsync(adres.TrimStart('/'));
+        if (!r.IsSuccessStatusCode) throw await HataOkuAsync(r);
+        return await r.Content.ReadAsByteArrayAsync();
+    }
+}

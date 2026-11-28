@@ -1,0 +1,81 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.RaporSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="36,30,36,30">
+            <DockPanel Margin="0,0,0,18">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox x:Name="Ay" Width="140" SelectionChanged="Donem_Changed"/>
+                    <ComboBox x:Name="Yil" Width="100" Margin="8,0,0,0" SelectionChanged="Donem_Changed"/>
+                    <Button x:Name="YazdirButonu" Content="PDF / Yazdır" Style="{StaticResource AnaButon}" Margin="10,0,0,0" Click="Yazdir_Click"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Aylık Şeffaflık Raporu" Style="{StaticResource Baslik1}"/>
+                    <TextBlock Text="Şubenin bir ayda yaptığı yardımlar, gönüllü emeği ve bağışlar. Logolu PDF olarak yönetim kuruluna ve genel merkeze sunulabilir."
+                               Style="{StaticResource Aciklama}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
+
+            <TextBlock x:Name="DonemYazisi" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Kirmizi}" Margin="0,0,0,14"/>
+
+            <ItemsControl x:Name="Kartlar" Margin="0,0,0,20">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource KartKutu}" Margin="0,0,14,14">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Key}" Style="{StaticResource Aciklama}"/>
+                                <TextBlock Text="{Binding Value}" FontSize="30" FontWeight="Bold" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.4*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource KartKutu}">
+                    <StackPanel>
+                        <TextBlock Text="Dağıtılan yardımlar" Style="{StaticResource Baslik2}"/>
+                        <TextBlock x:Name="UrunBos" Text="Bu dönemde teslimat yok." Style="{StaticResource Aciklama}" Visibility="Collapsed"/>
+                        <ItemsControl x:Name="UrunListe">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource CizgiAcik}" BorderThickness="0,1,0,0" Padding="0,9">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding MiktarMetni}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Ad}" FontSize="14"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource KartKutu}">
+                    <StackPanel>
+                        <TextBlock Text="Mahallelere göre ulaşılan hane" Style="{StaticResource Baslik2}"/>
+                        <ItemsControl x:Name="MahalleListe">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource CizgiAcik}" BorderThickness="0,1,0,0" Padding="0,9">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding HaneSayisi}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Mahalle}" FontSize="14"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

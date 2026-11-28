@@ -1,0 +1,96 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.DepoSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="36,30,36,30">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+            <Button x:Name="YeniButonu" DockPanel.Dock="Right" Content="+ Yeni ürün" Style="{StaticResource AnaButon}"
+                    VerticalAlignment="Center" Click="Yeni_Click"/>
+            <StackPanel>
+                <TextBlock Text="Depo" Style="{StaticResource Baslik1}"/>
+                <TextBlock Text="Ürünler, stok girişi, çıkışı ve sayım. Teslimat tamamlanınca stok kendiliğinden düşer."
+                           Style="{StaticResource Aciklama}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel x:Name="HareketButonlari" DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Stok girişi" Style="{StaticResource IkinciButon}" Tag="Giris" Click="Hareket_Click"/>
+                <Button Content="Stok çıkışı" Style="{StaticResource IkinciButon}" Tag="Cikis" Margin="8,0,0,0" Click="Hareket_Click"/>
+                <Button Content="Sayım" Style="{StaticResource IkinciButon}" Tag="Sayim" Margin="8,0,0,0" Click="Hareket_Click"/>
+                <Button x:Name="DuzenleButonu" Content="Düzenle" Style="{StaticResource IkinciButon}" Margin="8,0,0,0" Click="Duzenle_Click"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="Arama" Width="280" TextChanged="Arama_Changed" KeyDown="Arama_KeyDown"
+                         ToolTip="Ürün adı yazın veya barkod okuyucuyla okutun"/>
+                <CheckBox x:Name="SadeceKritik" Content="Sadece kritik stok" VerticalAlignment="Center" Margin="14,0,0,0"
+                          Checked="Kritik_Changed" Unchecked="Kritik_Changed"/>
+                <TextBlock x:Name="SayiYazisi" Style="{StaticResource Aciklama}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="360"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource KartKutu}" Padding="10">
+                <DataGrid x:Name="Tablo" SelectionChanged="Tablo_SelectionChanged" MouseDoubleClick="Tablo_DoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Ürün" Binding="{Binding Ad}" Width="2*"/>
+                        <DataGridTextColumn Header="Barkod" Binding="{Binding Barkod}" Width="*"/>
+                        <DataGridTextColumn Header="Stok" Binding="{Binding StokMetni}" Width="*"/>
+                        <DataGridTextColumn Header="Kritik seviye" Binding="{Binding KritikMetni}" Width="*"/>
+                        <DataGridTextColumn Header="Son kullanma" Binding="{Binding SktMetni}" Width="110"/>
+                        <DataGridTemplateColumn Header="Durum" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="10" Padding="10,3" HorizontalAlignment="Left">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{StaticResource YesilAcik}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding KritikMi}" Value="True">
+                                                        <Setter Property="Background" Value="#F3E3E5"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding DurumMetni}" FontSize="12" FontWeight="SemiBold"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource KartKutu}">
+                <DockPanel>
+                    <TextBlock x:Name="HareketBaslik" DockPanel.Dock="Top" Text="Stok hareketleri" Style="{StaticResource Baslik2}" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="HareketAlt" DockPanel.Dock="Top" Text="Hareketleri görmek için bir ürün seçin." Style="{StaticResource Aciklama}" Margin="0,0,0,10"/>
+                    <ItemsControl x:Name="HareketListe">
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource CizgiAcik}" BorderThickness="0,1,0,0" Padding="0,8">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding MiktarMetni}" FontWeight="Bold" FontSize="14"/>
+                                        <StackPanel>
+                                            <TextBlock FontSize="13"><Run Text="{Binding TipMetni, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding TarihMetni, Mode=OneWay}" Foreground="{StaticResource MetinIkinci}"/></TextBlock>
+                                            <TextBlock Text="{Binding AciklamaMetni, Mode=OneWay}" FontSize="12" Foreground="{StaticResource MetinIkinci}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

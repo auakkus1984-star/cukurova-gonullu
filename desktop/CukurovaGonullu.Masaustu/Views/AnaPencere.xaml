@@ -1,0 +1,78 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Views.AnaPencere"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Çukurova Gönüllü · Kızılay Adana Çukurova Şubesi" Width="1440" Height="900" MinWidth="1100" MinHeight="680"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized" Icon="pack://application:,,,/Assets/ikon.ico"
+        FontFamily="{StaticResource Yazi}" Background="{StaticResource Zemin}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sol menü -->
+        <DockPanel Background="{StaticResource Koyu}">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,22,12,22">
+                <Border Background="White" CornerRadius="10" Width="52" Height="64">
+                    <Image Source="{StaticResource LogoResmi}" Height="56" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Border>
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Çukurova Gönüllü" Foreground="White" FontWeight="Bold" FontSize="16"/>
+                    <TextBlock Text="Adana Çukurova Şubesi" Foreground="#BDB8B3" FontSize="12"/>
+                    <TextBlock Text="kizilaycukurovagonullu.com.tr" Foreground="#8A8682" FontSize="10.5"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Alt: kullanıcı -->
+            <Border DockPanel.Dock="Bottom" BorderBrush="#3A3836" BorderThickness="0,1,0,0" Padding="18,14,18,16">
+                <StackPanel>
+                    <TextBlock x:Name="KullaniciAdYazisi" Foreground="White" FontWeight="SemiBold" FontSize="13"/>
+                    <TextBlock x:Name="KullaniciRolYazisi" Foreground="#BDB8B3" FontSize="12" Margin="0,1,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontSize="12"><Hyperlink Foreground="#E6E2DD" Click="SifreDegistir_Click">Şifre değiştir</Hyperlink></TextBlock>
+                        <TextBlock Text="  ·  " Foreground="#8A8682" FontSize="12"/>
+                        <TextBlock FontSize="12"><Hyperlink Foreground="#E6E2DD" Click="Cikis_Click">Çıkış</Hyperlink></TextBlock>
+                    </StackPanel>
+                    <TextBlock Text="Raks&amp;Ay Yazılım tarafından şubeye armağandır" Foreground="#8A8682" FontSize="10.5"
+                               TextWrapping="Wrap" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="12,0">
+                <StackPanel x:Name="Menu">
+                    <RadioButton x:Name="MenuPano" Style="{StaticResource MenuButon}" GroupName="m" Tag="Pano" Checked="Menu_Checked" Content="Pano"/>
+                    <RadioButton x:Name="MenuGonullu" Style="{StaticResource MenuButon}" GroupName="m" Tag="Gonullu" Checked="Menu_Checked">
+                        <DockPanel>
+                            <Border x:Name="BasvuruRozeti" DockPanel.Dock="Right" Background="{StaticResource Logo}" CornerRadius="9"
+                                    Padding="7,1" Visibility="Collapsed">
+                                <TextBlock x:Name="BasvuruSayisi" Foreground="White" FontSize="11" FontWeight="Bold"/>
+                            </Border>
+                            <TextBlock Text="Gönüllüler"/>
+                        </DockPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="MenuGorev" Style="{StaticResource MenuButon}" GroupName="m" Tag="Gorev" Checked="Menu_Checked" Content="Saha Görevleri"/>
+                    <RadioButton x:Name="MenuDepo" Style="{StaticResource MenuButon}" GroupName="m" Tag="Depo" Checked="Menu_Checked" Content="Depo"/>
+                    <RadioButton x:Name="MenuHane" Style="{StaticResource MenuButon}" GroupName="m" Tag="Hane" Checked="Menu_Checked" Content="İhtiyaç Sahipleri"/>
+                    <RadioButton x:Name="MenuCagri" Style="{StaticResource MenuButon}" GroupName="m" Tag="Cagri" Checked="Menu_Checked" Content="Çağrılar (kan · afet)"/>
+                    <RadioButton x:Name="MenuBagisci" Style="{StaticResource MenuButon}" GroupName="m" Tag="Bagisci" Checked="Menu_Checked" Content="Bağışçılar"/>
+                    <RadioButton x:Name="MenuRapor" Style="{StaticResource MenuButon}" GroupName="m" Tag="Rapor" Checked="Menu_Checked" Content="Şeffaflık Raporu"/>
+                    <RadioButton x:Name="MenuToplanti" Style="{StaticResource MenuButon}" GroupName="m" Tag="Toplanti" Checked="Menu_Checked" Content="Toplantılar · Hazırun"/>
+                    <RadioButton x:Name="MenuUye" Style="{StaticResource MenuButon}" GroupName="m" Tag="Uye" Checked="Menu_Checked" Content="Üyeler ve Kurullar"/>
+                    <RadioButton x:Name="MenuYazi" Style="{StaticResource MenuButon}" GroupName="m" Tag="Yazi" Checked="Menu_Checked" Content="Resmî Yazılar"/>
+                    <RadioButton x:Name="MenuKullanici" Style="{StaticResource MenuButon}" GroupName="m" Tag="Kullanici" Checked="Menu_Checked" Content="Kullanıcılar"/>
+
+                    <TextBlock Text="YAKINDA" Foreground="#8A8682" FontSize="10.5" FontWeight="SemiBold" Margin="12,18,0,6"/>
+                    <RadioButton Style="{StaticResource MenuButon}" IsEnabled="False">
+                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="2. aşama" FontSize="11"/><TextBlock Text="Gelen-giden evrak"/></DockPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource MenuButon}" IsEnabled="False">
+                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="3. aşama" FontSize="11"/><TextBlock Text="Muhasebe"/></DockPanel>
+                    </RadioButton>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- İçerik -->
+        <ContentControl x:Name="Icerik" Grid.Column="1"/>
+    </Grid>
+</Window>

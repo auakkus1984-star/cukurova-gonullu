@@ -1,0 +1,78 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.BagisciSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="36,30,36,30">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+            <Button DockPanel.Dock="Right" Content="+ Yeni bağışçı" Style="{StaticResource AnaButon}" VerticalAlignment="Center" Click="Yeni_Click"/>
+            <StackPanel>
+                <TextBlock Text="Bağışçılar" Style="{StaticResource Baslik1}"/>
+                <TextBlock Text="Bağış yapan kişi ve kurumlar. Bağışın kaç haneye ulaştığını görün, hazır teşekkür mesajını tek tuşla gönderin."
+                           Style="{StaticResource Aciklama}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <Button DockPanel.Dock="Right" Content="Düzenle" Style="{StaticResource IkinciButon}" Click="Duzenle_Click"/>
+            <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="Arama" Width="300" TextChanged="Arama_Changed" ToolTip="Bağışçı adı"/>
+                <TextBlock Style="{StaticResource Aciklama}" VerticalAlignment="Center" Margin="16,0,0,0"
+                           Text="Bağış girişi: Depo › Stok girişi › Bağışçı seçin"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="1.1*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource KartKutu}" Padding="10">
+                <DataGrid x:Name="Tablo" SelectionChanged="Tablo_SelectionChanged" MouseDoubleClick="Tablo_DoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Bağışçı" Binding="{Binding Ad}" Width="2*"/>
+                        <DataGridTextColumn Header="Tip" Binding="{Binding TipMetni}" Width="70"/>
+                        <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="130"/>
+                        <DataGridTextColumn Header="Bağış" Binding="{Binding BagisSayisi}" Width="60"/>
+                        <DataGridTextColumn Header="Son bağış" Binding="{Binding SonBagisMetni}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource KartKutu}">
+                <Grid>
+                    <TextBlock x:Name="SecimYok" Text="Bağışının etkisini görmek için bir bağışçı seçin." Style="{StaticResource Aciklama}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <DockPanel x:Name="Detay" Visibility="Collapsed">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <ComboBox x:Name="Donem" DockPanel.Dock="Right" Width="150" SelectionChanged="Donem_Changed">
+                                <ComboBoxItem Content="Son 30 gün" Tag="30" IsSelected="True"/>
+                                <ComboBoxItem Content="Son 90 gün" Tag="90"/>
+                                <ComboBoxItem Content="Son 1 yıl" Tag="365"/>
+                            </ComboBox>
+                            <TextBlock x:Name="DAd" Style="{StaticResource Baslik2}" FontSize="20" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Border DockPanel.Dock="Top" Background="{StaticResource KirmiziAcik}" CornerRadius="10" Padding="16,12" Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="DHane" FontSize="34" FontWeight="Bold" Foreground="{StaticResource Kirmizi}" VerticalAlignment="Center"/>
+                                <TextBlock Text="ihtiyaç sahibi haneye ulaştı" FontSize="14" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <ItemsControl x:Name="EtkiListe" DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Metin}" FontSize="13" Margin="0,2" TextWrapping="Wrap"/></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="Mesajı kopyala" Style="{StaticResource IkinciButon}" Click="Kopyala_Click"/>
+                            <Button x:Name="WhatsappButonu" Content="WhatsApp'ta aç" Style="{StaticResource AnaButon}" Margin="10,0,0,0" Click="Whatsapp_Click"/>
+                            <Button x:Name="EpostaButonu" Content="E-posta ile gönder" Style="{StaticResource IkinciButon}" Margin="10,0,0,0" Click="Eposta_Click"/>
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Teşekkür mesajı (düzenleyebilirsiniz)" Style="{StaticResource Etiket}" Margin="0,8,0,5"/>
+                        <TextBox x:Name="Mesaj" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto" MinHeight="140"/>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

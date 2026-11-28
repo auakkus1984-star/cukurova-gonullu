@@ -1,0 +1,319 @@
+namespace CukurovaGonullu.Api.Models;
+
+public enum Rol { Admin, Baskan, Sekreter, DepoSorumlusu, SahaPersoneli }
+public enum PersonelTipi { Daimi, Gonullu, DisPersonel }
+public enum BasvuruDurumu { Bekliyor, Onaylandi, Reddedildi }
+public enum GorevDurumu { Atandi, Ustlenildi, Basladi, Tamamlandi, Iptal }
+public enum MedyaTipi { Foto, Video, Imza }
+public enum StokHareketTipi { Giris, Cikis, Sayim }
+public enum CagriTipi { KanBagisi, Afet }
+public enum CagriDurumu { Acik, Kapandi }
+public enum YanitDurumu { Geliyorum, Yolda, Vardim, Gelemiyorum }
+public enum ToplantiTuru { YonetimKurulu, GenelKurul, Gonullu, DivanDenetim }
+public enum YaziTuru { Stant, KanKampanyasi, OzelGun, YardimDagitim, Diger }
+public enum YaziDurumu { Taslak, ImzaBekliyor, Gonderildi, IzinVerildi, Reddedildi }
+
+/// <summary>Sisteme giriş yapabilen herkes: ofis çalışanları ve saha personeli.</summary>
+public class Kullanici
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string KullaniciAdi { get; set; } = "";
+    public string AdSoyad { get; set; } = "";
+    public string? Telefon { get; set; }
+    public string SifreHash { get; set; } = "";
+    public Rol Rol { get; set; }
+    public PersonelTipi PersonelTipi { get; set; } = PersonelTipi.Daimi;
+    public bool Aktif { get; set; } = true;
+    public bool SifreDegismeli { get; set; }
+    public string? KartNo { get; set; }
+    public string? KanGrubu { get; set; } // "A+", "0-" … (kan bağışı çağrıları için)
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+    public DateTime? SonGirisTarihi { get; set; }
+}
+
+/// <summary>APK'dan gelen gönüllü / dış personel başvurusu.</summary>
+public class GonulluBasvuru
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string AdSoyad { get; set; } = "";
+    public string TcKimlikNo { get; set; } = "";
+    public string Telefon { get; set; } = "";
+    public string? Eposta { get; set; }
+    public DateOnly? DogumTarihi { get; set; }
+    public string? KanGrubu { get; set; }
+    public string? Meslek { get; set; }
+    public List<string> Yetenekler { get; set; } = new();
+    public string? Musaitlik { get; set; }
+    public string? Ilce { get; set; }
+    public string? Mahalle { get; set; }
+    public PersonelTipi BasvuruTipi { get; set; } = PersonelTipi.Gonullu;
+    public bool KvkkOnay { get; set; }
+    public DateTime KvkkOnayTarihi { get; set; }
+    public BasvuruDurumu Durum { get; set; } = BasvuruDurumu.Bekliyor;
+    public string? IncelemeNotu { get; set; }
+    public Guid? InceleyenId { get; set; }
+    public DateTime? IncelemeTarihi { get; set; }
+    public Guid? KullaniciId { get; set; }
+    public DateTime BasvuruTarihi { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Yardım alan hane (ihtiyaç sahibi dosyası).</summary>
+public class Hane
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string DosyaNo { get; set; } = "";
+    public string BasvuranAdSoyad { get; set; } = "";
+    public string? Telefon { get; set; }
+    public string Adres { get; set; } = "";
+    public string? Mahalle { get; set; }
+    public string? Ilce { get; set; }
+    public int KisiSayisi { get; set; } = 1;
+    public string? Notlar { get; set; }
+    public double? Enlem { get; set; }
+    public double? Boylam { get; set; }
+    public bool Aktif { get; set; } = true;
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+}
+
+public class Urun
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Ad { get; set; } = "";
+    public string Birim { get; set; } = "adet";
+    public string? Barkod { get; set; }
+    public decimal StokMiktari { get; set; }
+    public decimal KritikSeviye { get; set; }
+    public DateOnly? SonKullanmaTarihi { get; set; }
+    public bool Aktif { get; set; } = true;
+    public uint Surum { get; set; } // PostgreSQL xmin ile eşzamanlılık kontrolü
+}
+
+public class StokHareketi
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid UrunId { get; set; }
+    public Urun? Urun { get; set; }
+    public decimal Miktar { get; set; } // girişte +, çıkışta -
+    public StokHareketTipi Tip { get; set; }
+    public string? Aciklama { get; set; }
+    public Guid? GorevId { get; set; }
+    public Guid? BagisciId { get; set; } // bağış girişlerinde
+    public Bagisci? Bagisci { get; set; }
+    public Guid KullaniciId { get; set; }
+    public DateTime Tarih { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Sekreterin atadığı saha teslimat görevi.</summary>
+public class Gorev
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public int Sira { get; set; } // GT-xxxx numarası
+    public Guid HaneId { get; set; }
+    public Hane? Hane { get; set; }
+    public Guid AtananPersonelId { get; set; }
+    public Kullanici? AtananPersonel { get; set; }
+    public Guid OlusturanId { get; set; }
+    public GorevDurumu Durum { get; set; } = GorevDurumu.Atandi;
+    public string? Not { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+    public DateTime? UstlenmeTarihi { get; set; }
+    public DateTime? BaslamaTarihi { get; set; }
+    public DateTime? TamamlanmaTarihi { get; set; }
+    public string? IptalNedeni { get; set; }
+
+    // Teslim kanıtı
+    public string? TeslimAlanAdSoyad { get; set; }
+    public bool TeslimKvkkOnay { get; set; }
+    public double? TeslimEnlem { get; set; }
+    public double? TeslimBoylam { get; set; }
+    public double? TeslimKonumHassasiyetMetre { get; set; }
+    public DateTime? TeslimCihazSaati { get; set; }
+
+    public List<GorevKalemi> Kalemler { get; set; } = new();
+    public List<GorevMedya> Medyalar { get; set; } = new();
+
+    public string GorevNo => $"GT-{Sira}";
+}
+
+public class GorevKalemi
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid GorevId { get; set; }
+    public Guid UrunId { get; set; }
+    public Urun? Urun { get; set; }
+    public decimal Miktar { get; set; }
+    public bool TeslimEdildi { get; set; } = true;
+}
+
+public class GorevMedya
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid GorevId { get; set; }
+    public MedyaTipi Tip { get; set; }
+    public string DosyaYolu { get; set; } = "";
+    public string IcerikTipi { get; set; } = "";
+    public long Boyut { get; set; }
+    public DateTime? CekimTarihi { get; set; }
+    public DateTime YuklemeTarihi { get; set; } = DateTime.UtcNow;
+    public Guid YukleyenId { get; set; }
+}
+
+/// <summary>Kim neyi ne zaman yaptı / görüntüledi.</summary>
+public class IslemKaydi
+{
+    public long Id { get; set; }
+    public Guid? KullaniciId { get; set; }
+    public string Islem { get; set; } = "";
+    public string Varlik { get; set; } = "";
+    public string? VarlikId { get; set; }
+    public string? Detay { get; set; }
+    public string? IpAdresi { get; set; }
+    public DateTime Tarih { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Bağış yapan kişi veya kurum.</summary>
+public class Bagisci
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Ad { get; set; } = "";
+    public bool KurumMu { get; set; }
+    public string? Telefon { get; set; }
+    public string? Eposta { get; set; }
+    public string? Notlar { get; set; }
+    public bool Aktif { get; set; } = true;
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Kan bağışı çağrısı veya afet/acil toplanma çağrısı.</summary>
+public class Cagri
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public CagriTipi Tip { get; set; }
+    public string Baslik { get; set; } = "";
+    public string? Aciklama { get; set; }
+    public string? AlanKanGrubu { get; set; }          // kan bağışında hastanın kan grubu
+    public List<string> UygunKanGruplari { get; set; } = new(); // bağış yapabilecek gruplar
+    public string? Yer { get; set; }                   // hastane / toplanma noktası
+    public double? Enlem { get; set; }
+    public double? Boylam { get; set; }
+    public CagriDurumu Durum { get; set; } = CagriDurumu.Acik;
+    public int HedefSayisi { get; set; }
+    public Guid OlusturanId { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+    public DateTime? KapanisTarihi { get; set; }
+    public List<CagriYaniti> Yanitlar { get; set; } = new();
+}
+
+public class CagriYaniti
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid CagriId { get; set; }
+    public Guid KullaniciId { get; set; }
+    public Kullanici? Kullanici { get; set; }
+    public YanitDurumu Durum { get; set; }
+    public string? Not { get; set; }
+    public double? Enlem { get; set; }
+    public double? Boylam { get; set; }
+    public DateTime Tarih { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Telefona gidecek bildirim. APK bunları çeker (ileride anlık push da eklenecek).</summary>
+public class Bildirim
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid KullaniciId { get; set; }
+    public string Tur { get; set; } = "";   // KanBagisi, Afet, Gorev
+    public string Baslik { get; set; } = "";
+    public string Metin { get; set; } = "";
+    public Guid? IlgiliId { get; set; }
+    public bool Okundu { get; set; }
+    public DateTime Tarih { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Şube üyesi / kurul üyesi (hazırun listeleri için).</summary>
+public class Uye
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string AdSoyad { get; set; } = "";
+    public string? UyeNo { get; set; }
+    public string? Unvan { get; set; }                       // Başkan, Sayman, Üye…
+    public List<string> Kurullar { get; set; } = new(); // ToplantiTuru adları: hangi toplantıların hazırununda yer alır
+    public string? Telefon { get; set; }
+    public string? Eposta { get; set; }
+    public bool Aktif { get; set; } = true;
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+}
+
+public class Toplanti
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public ToplantiTuru Tur { get; set; }
+    public bool Olaganustu { get; set; }
+    public string SiraNo { get; set; } = "";       // 2026/12
+    public DateTime Tarih { get; set; }            // UTC, saat dahil
+    public string Yer { get; set; } = "";
+    public List<string> Gundem { get; set; } = new();
+    public string? Notlar { get; set; }
+    public string? TaramaYolu { get; set; }        // ıslak imzalı hazırunun taraması
+    public string? TaramaTipi { get; set; }
+    public Guid OlusturanId { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+    public List<ToplantiKatilimci> Katilimcilar { get; set; } = new();
+}
+
+public class ToplantiKatilimci
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid ToplantiId { get; set; }
+    public int Sira { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public string? Unvan { get; set; }
+    public Guid? UyeId { get; set; }
+    public Guid? KullaniciId { get; set; }
+    public bool? Katildi { get; set; }             // null: işaretlenmedi
+}
+
+/// <summary>Valilik / kaymakamlığa giden sayılı resmî yazı.</summary>
+public class ResmiYazi
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public int Sira { get; set; }
+    public int Yil { get; set; }
+    public YaziTuru Tur { get; set; }
+    public string Muhatap { get; set; } = "";      // ÇUKUROVA KAYMAKAMLIĞINA
+    public string Konu { get; set; } = "";
+    public string Metin { get; set; } = "";
+    public string? Ekler { get; set; }
+    public DateOnly? EtkinlikBaslangic { get; set; }
+    public DateOnly? EtkinlikBitis { get; set; }
+    public string? Saat { get; set; }
+    public string? Yer { get; set; }
+    public string ImzaAdSoyad { get; set; } = "";
+    public string ImzaUnvan { get; set; } = "Şube Başkanı";
+    public YaziDurumu Durum { get; set; } = YaziDurumu.Taslak;
+    public Guid? OzelGunId { get; set; }
+    public bool OtomatikHazirlandi { get; set; }
+    public string? TaramaYolu { get; set; }
+    public string? TaramaTipi { get; set; }
+    public string? Notlar { get; set; }
+    public Guid? OlusturanId { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+    public DateTime YaziTarihi { get; set; } = DateTime.UtcNow;
+    public string SayiNo => $"ÇKR-{Yil}/{Sira:D4}";
+}
+
+/// <summary>Her yıl tekrar eden özel gün; yaklaşınca izin yazısı taslağı kendiliğinden hazırlanır.</summary>
+public class OzelGun
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Ad { get; set; } = "";
+    public int Ay { get; set; }
+    public int Gun { get; set; }
+    public int SureGun { get; set; } = 1;
+    public int? Yil { get; set; }                  // dolu ise sadece o yıl (bayramlar gibi kayan günler)
+    public int KacGunOnce { get; set; } = 21;
+    public string Muhatap { get; set; } = "ÇUKUROVA KAYMAKAMLIĞINA";
+    public string Etkinlik { get; set; } = "stant açılması ve tanıtım/kan bağışı etkinliği düzenlenmesi";
+    public string? Yer { get; set; }
+    public bool Aktif { get; set; } = true;
+}

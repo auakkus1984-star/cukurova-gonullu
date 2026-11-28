@@ -1,0 +1,55 @@
+# Çukurova Gönüllü — sunucu kurulumu
+# Kullanım: deploy klasöründe  `cp .env.ornek .env`, değerleri doldur, sonra `docker compose up -d --build`
+name: cukurova-gonullu
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cukurova_gonullu
+      POSTGRES_USER: gonullu
+      POSTGRES_PASSWORD: ${DB_SIFRE:?DB_SIFRE .env içinde tanımlı olmalı}
+      TZ: Europe/Istanbul
+    volumes:
+      - db-veri:/var/lib/postgresql/data
+    networks: [ic]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gonullu -d cukurova_gonullu"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 512M }
+
+  api:
+    build: ../server
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ConnectionStrings__Veritabani: "Host=db;Port=5432;Database=cukurova_gonullu;Username=gonullu;Password=${DB_SIFRE}"
+      Jwt__Anahtar: ${JWT_ANAHTAR:?JWT_ANAHTAR .env içinde tanımlı olmalı}
+      IlkYonetici__KullaniciAdi: ${ILK_YONETICI_ADI:-admin}
+      IlkYonetici__AdSoyad: ${ILK_YONETICI_AD_SOYAD:-Sistem Yöneticisi}
+      IlkYonetici__Sifre: ${ILK_YONETICI_SIFRE:?ILK_YONETICI_SIFRE .env içinde tanımlı olmalı}
+      Swagger__Acik: ${SWAGGER_ACIK:-false}
+      Sube__BaskanAdSoyad: ${SUBE_BASKANI:-}
+      ASPNETCORE_ENVIRONMENT: Production
+    volumes:
+      - medya:/data/medya
+    networks: [ic]
+    # Yalnızca sunucunun kendisine açık; dışarıya Nginx üzerinden HTTPS ile çıkar
+    ports:
+      - "127.0.0.1:${API_PORT:-5081}:8080"
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 768M }
+
+volumes:
+  db-veri:
+  medya:
+
+networks:
+  ic:

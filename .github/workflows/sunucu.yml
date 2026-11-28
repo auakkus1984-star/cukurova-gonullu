@@ -1,0 +1,21 @@
+name: Sunucu derlemesi
+
+on:
+  push:
+    paths: ["server/**", ".github/workflows/sunucu.yml"]
+  pull_request:
+    paths: ["server/**"]
+  workflow_dispatch:
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Derle
+        run: dotnet build server/CukurovaGonullu.Api/CukurovaGonullu.Api.csproj -c Release
+      - name: Docker imajını dene
+        run: docker build -t cukurova-gonullu-api:deneme server
