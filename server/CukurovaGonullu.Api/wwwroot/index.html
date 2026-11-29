@@ -78,6 +78,9 @@ input:focus,select:focus{outline:none;border-color:var(--k)}
 .mesaj.h{background:var(--ka);color:var(--kk)}
 .mesaj.i{background:#E3F3E9;color:var(--yesil)}
 .yan .kart{margin-bottom:16px}
+.hizli{background:#FFF8E6;border:1px solid #F3DFA8;border-radius:12px;padding:12px 14px;font-size:14.5px;margin-bottom:16px}
+.btn.ikincil{background:#fff;color:var(--k);border:1.5px solid var(--k);font-size:15px;padding:11px 14px}
+.btn.ikincil:hover{background:var(--ka)}
 .yan .foto{border-radius:18px;height:260px;background:url(/img/gonullu.jpg) center 30%/cover;margin-bottom:16px}
 details{color:var(--s);font-size:14px;margin-bottom:6px}
 details summary{color:var(--k);font-weight:600;cursor:pointer}
@@ -174,9 +177,12 @@ footer figcaption{font-style:italic;font-size:13px}
         <label><span>Cep telefonu *</span><input name="telefon" type="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required></label>
       </div>
       <div class="iki">
-        <label><span>E-posta</span><input name="eposta" type="email" autocomplete="email"></label>
+        <label><span>E-posta</span><input name="eposta" type="email" autocomplete="email" placeholder="ornek@gmail.com"></label>
         <label><span>Doğum tarihi</span><input name="dogum" type="date"></label>
       </div>
+      <div class="hizli">⚡ <b>E-postanı doğrularsan başvurun anında onaylanır</b>, giriş bilgilerin e-postana gelir.
+        <div class="iki" style="margin-top:10px;align-items:end"><button type="button" class="btn ikincil" id="epKod">E-postama kod gönder</button>
+        <label id="epKodAlan" style="margin:0;display:none"><span>Gelen 6 haneli kod</span><input name="epostaKodu" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="letter-spacing:5px;font-weight:800;text-align:center"></label></div></div>
       <div class="iki">
         <label><span>Kan grubu</span><select name="kan"><option value="">Bilmiyorum</option><option>0 Rh+</option><option>0 Rh-</option><option>A Rh+</option><option>A Rh-</option><option>B Rh+</option><option>B Rh-</option><option>AB Rh+</option><option>AB Rh-</option></select></label>
         <label><span>Meslek</span><input name="meslek"></label>
@@ -287,6 +293,22 @@ function tcGecerli(tc) {
   return on === r[9] && r.slice(0, 10).reduce((a, b) => a + b, 0) % 10 === r[10];
 }
 
+let epId = null, epAdres = null;
+$("#epKod").onclick = async () => {
+  const f = $("#basvuru"), ep = f.eposta.value.trim(), sonuc = $("#sonuc");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ep)) { sonuc.innerHTML = `<div class="mesaj h">Önce geçerli bir e-posta adresi yazın.</div>`; f.eposta.focus(); return; }
+  const b = $("#epKod"); b.disabled = true; b.textContent = "Gönderiliyor…";
+  try {
+    const r = await fetch("/api/basvurular/eposta-kodu", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ adSoyad: f.adSoyad.value.trim(), eposta: ep }) });
+    const v = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(v.errors ? Object.values(v.errors).flat().join(" ") : (v.detail || v.title || "Kod gönderilemedi."));
+    epId = v.dogrulamaId; epAdres = ep;
+    $("#epKodAlan").style.display = ""; f.epostaKodu.focus();
+    sonuc.innerHTML = `<div class="mesaj i">Kod e-postana gönderildi. Gelen kutunda yoksa Spam klasörüne bak.</div>`;
+    b.textContent = "Kodu yeniden gönder";
+  } catch (x) { sonuc.innerHTML = `<div class="mesaj h">${e(x.message)}</div>`; b.textContent = "E-postama kod gönder"; }
+  b.disabled = false;
+};
 $("#basvuru").onsubmit = async ev => {
   ev.preventDefault();
   const f = ev.target, h = [];
@@ -306,11 +328,17 @@ $("#basvuru").onsubmit = async ev => {
         dogumTarihi: f.dogum.value || null, kanGrubu: f.kan.value || null, meslek: f.meslek.value.trim() || null,
         yetenekler: [...document.querySelectorAll(".cip.s")].map(c => c.textContent), musaitlik: f.musait.value,
         ilce: f.ilce.value, mahalle: f.mahalle.value.trim() || null, basvuruTipi: f.tip.value, kvkkOnay: true,
+        epostaDogrulamaId: epId && epAdres === f.eposta.value.trim() && f.epostaKodu.value.trim() ? epId : null,
+        epostaKodu: f.epostaKodu.value.replace(/\D/g, "") || null,
       }),
     });
     const v = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(v.errors ? Object.values(v.errors).flat().join(" ") : (v.detail || v.title || (r.status === 429 ? "Çok fazla deneme yapıldı, bir süre sonra tekrar deneyin." : "Başvuru gönderilemedi.")));
-    f.innerHTML = `<div style="text-align:center;padding:30px 10px"><div style="font-size:52px">❤️</div><h2>Teşekkürler!</h2>
+    f.innerHTML = v.otomatikOnay
+      ? `<div style="text-align:center;padding:30px 10px"><div style="font-size:52px">❤️</div><h2>Aramıza hoş geldin!</h2>
+        <p class="alt" style="margin:0 auto 14px">${e(v.mesaj)}</p><p>Kullanıcı adın: <b>${e(v.kullaniciAdi)}</b></p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><a class="btn" href="https://github.com/auakkus1984-star/cukurova-gonullu/releases/download/apk/CukurovaGonullu.apk">⬇ Android</a><a class="btn" style="background:#1F1A1B" href="/uygulama/">📱 iPhone</a></div></div>`
+      : `<div style="text-align:center;padding:30px 10px"><div style="font-size:52px">❤️</div><h2>Teşekkürler!</h2>
       <p class="alt" style="margin:0 auto">${e(v.mesaj || "Başvurunuz alındı.")} Onaylandığında size kullanıcı adı ve geçici şifre iletilecek.</p></div>`;
   } catch (x) {
     sonuc.innerHTML = `<div class="mesaj h">${e(x.message)}</div>`;

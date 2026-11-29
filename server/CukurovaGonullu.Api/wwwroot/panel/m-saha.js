@@ -46,7 +46,8 @@ Modul.ekle({
   async ac(alan) {
     let durum = "Bekliyor", ara = "";
     alan.innerHTML = sayfaBasligi("Gönüllü başvuruları", "T.C. kimlik numaraları listede maskelidir; ayrıntıya girince tam görünür ve kayıt altına alınır.") + `
-      <div class="araclar"><select id="bDurum"><option value="Bekliyor">Bekleyenler</option><option value="Onaylandi">Onaylananlar</option><option value="Reddedildi">Reddedilenler</option><option value="">Tümü</option></select>
+      <div class="kart" id="oto" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"></div>
+      <div class="araclar"><select id="bDurum"><option value="Bekliyor">Bekleyenler</option><option value="Onaylandi">Onaylananlar</option><option value="otomatik">Otomatik onaylananlar</option><option value="Reddedildi">Reddedilenler</option><option value="">Tümü</option></select>
       <input type="search" id="bAra" placeholder="Ad, telefon, yetenek ara…"><span class="bosluk"></span><button class="btn ikincil kucuk" id="bYaz">🖨️ Yazdır</button></div><div id="bListe"></div>`;
     let liste = [];
     const sut = [
@@ -55,14 +56,29 @@ Modul.ekle({
       { b: "Yetenekler", d: b => `<div class="cipler">${(b.yetenekler || []).map(y => `<span class="cip">${e(y)}</span>`).join("") || "—"}</div>`, yazdir: b => (b.yetenekler || []).join(", ") },
       { b: "Müsaitlik", d: b => e(b.musaitlik || "—"), yazdir: b => b.musaitlik || "" },
       { b: "Başvuru", d: b => `<span class="saat">${kisaTarih(b.basvuruTarihi)}</span>`, yazdir: b => tarih(b.basvuruTarihi) },
-      { b: "Durum", d: b => rozet(etiket("basvuru", b.durum), { Bekliyor: "sari", Onaylandi: "yesil", Reddedildi: "kirmizi" }[b.durum]), yazdir: b => etiket("basvuru", b.durum) },
+      { b: "Durum", d: b => rozet(etiket("basvuru", b.durum), { Bekliyor: "sari", Onaylandi: "yesil", Reddedildi: "kirmizi" }[b.durum]) + (b.otomatik ? " " + rozet("⚡ otomatik", "mavi") : ""), yazdir: b => etiket("basvuru", b.durum) + (b.otomatik ? " (otomatik)" : "") },
     ];
+    const otoCiz = async () => {
+      let acik;
+      try { acik = (await apiGet("/api/ayarlar/otomatik-onay")).acik; } catch { $("#oto").remove(); return; }
+      $("#oto").innerHTML = `<div style="flex:1;min-width:240px"><b>⚡ Otomatik onay ${acik ? "açık" : "kapalı"}</b><div class="not">${acik
+        ? "E-postasını doğrulayan gönüllü (saha) başvuruları anında onaylanır; size bildirim ve e-posta gelir. Dış personel ve ofis rolleri her zaman elle onaylanır."
+        : "Tüm başvurular sizin onayınızı bekler."}</div></div>${Yetki.yonetici() ? `<button class="btn ${acik ? "ikincil" : ""} kucuk" id="otoD">${acik ? "Kapat" : "Aç"}</button>` : ""}`;
+      $("#otoD")?.addEventListener("click", async () => {
+        try { await apiPut("/api/ayarlar/otomatik-onay", { acik: !acik }); balon(`Otomatik onay ${!acik ? "açıldı" : "kapatıldı"}.`); otoCiz(); } catch (x) { balon(x.message, "kotu"); }
+      });
+    };
+    otoCiz();
     const ciz = () => {
       const f = liste.filter(b => icerir([b.adSoyad, b.telefon, b.meslek, b.ilce, b.mahalle, ...(b.yetenekler || [])].join(" "), ara));
       tablo($("#bListe"), { sutunlar: sut, satirlar: f, tikla: b => basvuruDetay(b.id, yukle), bos: durum === "Bekliyor" ? "Bekleyen başvuru yok. 🎉" : "Başvuru yok." });
       return f;
     };
-    const yukle = async () => { liste = await apiGet("/api/basvurular" + (durum ? "?durum=" + durum : "")); ciz(); rozetleriGuncelle(); };
+    const yukle = async () => {
+      liste = await apiGet("/api/basvurular" + (durum ? "?durum=" + (durum === "otomatik" ? "Onaylandi" : durum) : ""));
+      if (durum === "otomatik") liste = liste.filter(b => b.otomatik);
+      ciz(); rozetleriGuncelle();
+    };
     $("#bDurum").onchange = ev => { durum = ev.target.value; yukle(); };
     $("#bAra").oninput = ev => { ara = ev.target.value; ciz(); };
     $("#bYaz").onclick = () => tabloYazdir("Gönüllü başvuruları", sut, ciz());
@@ -78,7 +94,19 @@ async function basvuruDetay(id, sonra) {
     <dt>Adres</dt><dd>${e([b.mahalle, b.ilce].filter(Boolean).join(", ") || "—")}</dd><dt>Başvuru türü</dt><dd>${b.basvuruTipi === "DisPersonel" ? "Dış personel" : "Gönüllü"}</dd>
     <dt>Müsaitlik</dt><dd>${e(b.musaitlik || "—")}</dd><dt>Yetenekler</dt><dd>${e((b.yetenekler || []).join(", ") || "—")}</dd>
     <dt>Başvuru tarihi</dt><dd>${tarih(b.basvuruTarihi)}</dd><dt>Durum</dt><dd>${e(etiket("basvuru", b.durum))}</dd>${b.incelemeNotu ? `<dt>İnceleme notu</dt><dd>${e(b.incelemeNotu)}</dd>` : ""}</dl>
-    <div class="alt">${yon ? `<button class="btn ikincil" data-r>Reddet</button><button class="btn yesil" data-o>Onayla ve hesap aç</button>` : `<button class="btn" data-k>Kapat</button>`}</div>`, { genislik: "genis" });
+    ${b.durum === "Onaylandi" && !b.inceleyenId && b.kullaniciId ? `<div class="mesaj i">⚡ Bu başvuru e-posta doğrulamasıyla otomatik onaylandı.</div>` : ""}
+    <div class="alt">${yon ? `<button class="btn ikincil" data-r>Reddet</button><button class="btn yesil" data-o>Onayla ve hesap aç</button>`
+      : `${b.durum === "Onaylandi" && b.kullaniciId && Yetki.gorevYonetim() ? `<button class="btn ikincil" data-hk>🚫 Hesabı kapat</button>` : ""}<button class="btn" data-k>Kapat</button>`}</div>`, { genislik: "genis" });
+  $("[data-hk]", p)?.addEventListener("click", async () => {
+    const n = await sor("Hesabı kapat", "Neden (isteğe bağlı, kayda geçer)", { zorunlu: false, cokSatir: true, aciklama: `${b.adSoyad} uygulamaya artık giriş yapamayacak; başvuru "reddedildi" olarak işaretlenecek. Geçmiş kayıtları silinmez.` });
+    if (n === null) return;
+    try {
+      const s = await apiPost(`/api/basvurular/${id}/hesabi-kapat`, { not: n || null });
+      p.kapat(); balon("Hesap kapatıldı.");
+      if (s.acikGorev) bilgiKutusu("Açık görev var", `Bu kişinin ${s.acikGorev} açık görevi var. "Saha görevleri"nden başka personele atayın.`);
+      sonra?.();
+    } catch (x) { balon(x.message, "kotu"); }
+  });
   $("[data-k]", p)?.addEventListener("click", p.kapat);
   $("[data-o]", p)?.addEventListener("click", async () => {
     p.kapat();

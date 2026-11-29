@@ -448,7 +448,10 @@ async function basvuruEkrani() {
           <label class="alan"><span>Telefon *</span><input type="tel" name="telefon" autocomplete="tel" placeholder="05xx xxx xx xx" required></label>
           <label class="alan"><span>Doğum tarihi</span><input type="date" name="dogum"></label>
         </div>
-        <label class="alan"><span>E-posta</span><input type="email" name="eposta" autocomplete="email"></label>
+        <label class="alan"><span>E-posta</span><input type="email" name="eposta" autocomplete="email" placeholder="ornek@gmail.com"></label>
+        <div class="bilgi" id="epBilgi">⚡ E-postanı doğrularsan başvurun <b>anında onaylanır</b>, giriş bilgilerin e-postana gelir.
+          <button type="button" class="dugme ikincil kucuk" id="epKod" style="margin-top:8px">E-postama kod gönder</button></div>
+        <label class="alan gizli" id="epKodAlan"><span>E-postana gelen 6 haneli kod</span><input type="tel" name="epostaKodu" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="font-size:22px;font-weight:800;letter-spacing:6px;text-align:center"></label>
         <div class="iki">
           <label class="alan"><span>Kan grubu</span><select name="kan"><option value="">Bilmiyorum</option>${KAN_GRUPLARI.map(k => `<option>${k}</option>`).join("")}</select></label>
           <label class="alan"><span>Meslek</span><input type="text" name="meslek"></label>
@@ -481,6 +484,21 @@ async function basvuruEkrani() {
 
   $$(".cip").forEach(c => (c.onclick = () => c.classList.toggle("secili")));
   const f = $("#f");
+  let epostaDogrulamaId = null, kodluEposta = null;
+  $("#epKod").onclick = async () => {
+    const ep = f.eposta.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ep)) { $("#hata").innerHTML = `<div class="hata">Önce geçerli bir e-posta adresi yazın.</div>`; f.eposta.focus(); return; }
+    const b = $("#epKod"); b.disabled = true; b.textContent = "Gönderiliyor…";
+    try {
+      const r = await api("/api/basvurular/eposta-kodu", { yontem: "POST", govde: { adSoyad: f.adSoyad.value.trim(), eposta: ep } });
+      epostaDogrulamaId = r.dogrulamaId; kodluEposta = ep;
+      $("#epKodAlan").classList.remove("gizli"); f.epostaKodu.focus();
+      $("#hata").innerHTML = "";
+      balon("Kod e-postana gönderildi. Gelen kutunda yoksa Spam klasörüne bak.", "iyi");
+      b.textContent = "Kodu yeniden gönder";
+    } catch (h) { $("#hata").innerHTML = `<div class="hata">${e(h.message)}</div>`; b.textContent = "E-postama kod gönder"; }
+    b.disabled = false;
+  };
   f.onsubmit = async ev => {
     ev.preventDefault();
     const hatalar = [];
@@ -499,8 +517,19 @@ async function basvuruEkrani() {
           dogumTarihi: f.dogum.value || null, kanGrubu: f.kan.value || null, meslek: f.meslek.value.trim() || null,
           yetenekler: $$(".cip.secili").map(c => c.textContent), musaitlik: f.musait.value,
           ilce: f.ilce.value, mahalle: f.mahalle.value.trim() || null, basvuruTipi: f.tip.value, kvkkOnay: true,
+          epostaDogrulamaId: epostaDogrulamaId && kodluEposta === f.eposta.value.trim() && f.epostaKodu.value.trim() ? epostaDogrulamaId : null,
+          epostaKodu: f.epostaKodu.value.replace(/\D/g, "") || null,
         },
       });
+      if (c.otomatikOnay) {
+        localStorage.setItem("sonKullaniciAdi", c.kullaniciAdi);
+        kok.innerHTML = `<div class="basvuru-foto"><div class="yazi"><h1>Aramıza hoş geldin ❤️</h1></div></div>
+          <div class="sayfa"><div class="kart basari"><div class="simge">✓</div><h2>Başvurun onaylandı!</h2>
+          <p class="soluk">${e(c.mesaj)}</p><p>Kullanıcı adın: <b>${e(c.kullaniciAdi)}</b></p>
+          <p class="soluk kucuk">E-postandaki geçici şifreyle giriş yap; ilk girişte kendi şifreni belirleyeceksin.</p></div>
+          <a class="dugme" href="#/giris">Giriş yap</a></div>`;
+        return;
+      }
       kok.innerHTML = `<div class="basvuru-foto"><div class="yazi"><h1>Teşekkürler ❤️</h1></div></div>
         <div class="sayfa"><div class="kart basari"><div class="simge">✓</div><h2>Başvurunuz alındı</h2>
         <p class="soluk">${e(c.mesaj)}</p><p class="soluk kucuk">Onaylandığında size kullanıcı adı ve geçici şifre iletilecek; bu uygulamadan giriş yapabileceksiniz.</p></div>
