@@ -53,7 +53,9 @@ builder.Services.AddRateLimiter(o =>
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     static string Ip(HttpContext h) => h.Connection.RemoteIpAddress?.ToString() ?? "bilinmiyor";
     o.AddPolicy("giris", h => RateLimitPartition.GetFixedWindowLimiter(Ip(h),
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5) }));
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(5) }));
+    o.AddPolicy("vitrin", h => RateLimitPartition.GetFixedWindowLimiter(Ip(h),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) }));
     o.AddPolicy("basvuru", h => RateLimitPartition.GetFixedWindowLimiter(Ip(h),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromHours(1) }));
 });

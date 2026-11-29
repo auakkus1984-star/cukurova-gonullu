@@ -170,7 +170,7 @@ public static class RaporEkEndpoints
                        ".kotu h1{color:#B3122B}.s{color:#6E6466;font-size:13px}</style></head><body><header><b>TÜRK KIZILAY</b>Adana Çukurova Şubesi · Belge doğrulama</header>" +
                        govde + "</body></html>";
             return Results.Content(html, "text/html; charset=utf-8");
-        }).AllowAnonymous().RequireRateLimiting("basvuru").ExcludeFromDescription();
+        }).AllowAnonymous().RequireRateLimiting("vitrin").ExcludeFromDescription();
 
         // ======================= Yıllık faaliyet raporu =======================
         app.MapGet("/api/faaliyet-raporu", async (DateOnly baslangic, DateOnly bitis, AppDbContext db) =>

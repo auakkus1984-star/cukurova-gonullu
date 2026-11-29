@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#B3122B">
+<title>Şube Paneli · Kızılay Adana Çukurova</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+
+<div class="giris" id="girisEkran">
+  <div class="kutu">
+    <img src="/logo.png" alt="Türk Kızılay">
+    <h1>Şube Paneli</h1>
+    <p class="alt">Adana Çukurova Şubesi · yönetim girişi</p>
+    <div id="girisMesaj"></div>
+    <form id="sifreAdim">
+      <label><span>Kullanıcı adı</span><input name="ad" autocomplete="username" autocapitalize="none" required></label>
+      <label><span>Şifre</span><input name="sifre" type="password" autocomplete="current-password" required></label>
+      <button class="btn tam">Devam</button>
+    </form>
+    <form id="kodAdim" class="gizli">
+      <p style="margin:0 0 14px;font-size:14.5px"><b id="kodEposta"></b> adresine 6 haneli bir doğrulama kodu gönderdik. Kod 5 dakika geçerlidir.</p>
+      <label><span>Doğrulama kodu</span><input name="kod" class="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+      <button class="btn tam">Giriş yap</button>
+      <div style="display:flex;justify-content:space-between;margin-top:10px">
+        <button type="button" class="bag" id="geri">← Geri</button>
+        <button type="button" class="bag" id="yeniden">Kodu yeniden gönder</button>
+      </div>
+    </form>
+    <p style="text-align:center;margin:18px 0 0;font-size:13px"><a href="/" style="color:var(--s)">← Ana sayfa</a></p>
+  </div>
+</div>
+
+<div id="uygulama" class="gizli">
+  <header><div class="ic">
+    <img src="/img/logo-beyaz.png" alt="">
+    <div class="ad">Şube Paneli<small>Türk Kızılay Adana Çukurova</small></div>
+    <div class="kisi"><div class="av" id="av"></div><span id="kisiAd"></span><button id="cikis">Çıkış</button></div>
+  </div></header>
+  <nav class="sekme"><div class="ic" id="sekmeler"></div></nav>
+  <main id="icerik"></main>
+</div>
+
+<div id="pencere"></div>
+<script src="panel.js"></script>
+</body>
+</html>

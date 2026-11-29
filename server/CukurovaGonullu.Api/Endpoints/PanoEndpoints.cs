@@ -1,11 +1,15 @@
 using CukurovaGonullu.Api.Data;
 using CukurovaGonullu.Api.Models;
+using CukurovaGonullu.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace CukurovaGonullu.Api.Endpoints;
 
 public static class PanoEndpoints
 {
+    private static object? _vitrin;
+    private static DateTime _vitrinZamani;
+
     public static void Map(WebApplication app)
     {
         // Başkanın ana ekranı: masaüstü 15 saniyede bir yeniler
@@ -63,6 +67,28 @@ public static class PanoEndpoints
                 sunucuSaati = DateTime.UtcNow,
             };
         }).RequireAuthorization("Ofis").WithTags("Pano");
+
+        // Vitrin (herkese açık): yalnızca toplam rakamlar, kişisel veri yok. 10 dakikada bir hesaplanır.
+        app.MapGet("/api/vitrin", async (AppDbContext db) =>
+        {
+            if (_vitrin is { } v && DateTime.UtcNow - _vitrinZamani < TimeSpan.FromMinutes(10)) return v;
+            var yil = Turkiye.Bugun().Year;
+            var yilBasi = Turkiye.GunBaslangiciUtc(new DateOnly(yil, 1, 1));
+            var teslimatlar = db.Gorevler.Where(x => x.Durum == GorevDurumu.Tamamlandi);
+            var saatler = await RaporEkEndpoints.SiralamaAsync(db, new DateOnly(yil, 1, 1), Turkiye.Bugun());
+            _vitrin = new
+            {
+                gonullu = await db.Kullanicilar.CountAsync(x => x.Aktif && x.Rol == Rol.SahaPersoneli),
+                teslimat = await teslimatlar.CountAsync(),
+                hane = await teslimatlar.Select(x => x.HaneId).Distinct().CountAsync(),
+                buYilTeslimat = await teslimatlar.CountAsync(x => x.TamamlanmaTarihi >= yilBasi),
+                buYilSaat = Math.Round(saatler.Sum(x => x.Toplam)),
+                kanCagrisi = await db.Cagrilar.CountAsync(x => x.Tip == CagriTipi.KanBagisi),
+                yil,
+            };
+            _vitrinZamani = DateTime.UtcNow;
+            return _vitrin;
+        }).AllowAnonymous().RequireRateLimiting("vitrin").WithTags("Vitrin");
 
         app.MapGet("/saglik", () => Results.Ok(new { durum = "ayakta", saat = DateTime.UtcNow })).AllowAnonymous().ExcludeFromDescription();
     }

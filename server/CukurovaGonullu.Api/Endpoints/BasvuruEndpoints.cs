@@ -84,6 +84,7 @@ public static class BasvuruEndpoints
             var k = new Kullanici
             {
                 KullaniciAdi = aday, AdSoyad = b.AdSoyad, Telefon = b.Telefon,
+                Eposta = KullaniciEndpoints.EpostaGecerli(b.Eposta) ? b.Eposta!.Trim().ToLowerInvariant() : null,
                 Rol = Rol.SahaPersoneli, PersonelTipi = b.BasvuruTipi, SifreDegismeli = true, KanGrubu = KanUyumu.Normallestir(b.KanGrubu),
                 KartNo = await KullaniciEndpoints.YeniKartNoAsync(db),
             };
