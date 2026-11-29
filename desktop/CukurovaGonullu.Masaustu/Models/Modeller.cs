@@ -65,6 +65,8 @@ public class KullaniciBilgi
     public string KullaniciAdi { get; set; } = "";
     public string AdSoyad { get; set; } = "";
     public string? Telefon { get; set; }
+    public string? Eposta { get; set; }
+    public string EpostaMetni => string.IsNullOrWhiteSpace(Eposta) ? "⚠ yok" : Eposta;
     public string Rol { get; set; } = "";
     public string? Unvan { get; set; }
     public string PersonelTipi { get; set; } = "";
@@ -91,9 +93,15 @@ public class KullaniciBilgi
 
 public class GirisCevabi
 {
-    public string Token { get; set; } = "";
-    public KullaniciBilgi Kullanici { get; set; } = new();
+    public string? Token { get; set; }
+    public KullaniciBilgi? Kullanici { get; set; }
+    public bool DogrulamaGerekli { get; set; }
+    public Guid DogrulamaId { get; set; }
+    public string? Eposta { get; set; }
+    public string? Uyari { get; set; }
 }
+
+public record GirisSonucu(bool KodGerekli, Guid DogrulamaId, string? Eposta, string? Uyari);
 
 // ---------- Pano ----------
 public class PanoOzet

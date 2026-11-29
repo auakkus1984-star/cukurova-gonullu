@@ -29,9 +29,12 @@ public partial class GirisPenceresi : Window
         BaglantiYazisi.Text = bagli ? $"Sunucu bağlı · {host}" : $"Sunucuya ulaşılamadı · {host}";
     }
 
+    private Guid? _dogrulamaId;
+
     private async void Giris_Click(object sender, RoutedEventArgs e)
     {
         HataYazisi.Visibility = Visibility.Collapsed;
+        if (_dogrulamaId is { } did) { await KodGonderAsync(did); return; }
         if (string.IsNullOrWhiteSpace(KullaniciAdi.Text) || Sifre.Password.Length == 0)
         {
             HataGoster("Kullanıcı adı ve şifre giriniz.");
@@ -42,14 +45,18 @@ public partial class GirisPenceresi : Window
         GirisButonu.Content = "Giriş yapılıyor…";
         try
         {
-            await _api.GirisAsync(KullaniciAdi.Text.Trim(), Sifre.Password);
-            if (Hatirla.IsChecked != true)
+            var sonuc = await _api.GirisAsync(KullaniciAdi.Text.Trim(), Sifre.Password);
+            if (sonuc.KodGerekli)
             {
-                _api.Ayarlar.SonKullaniciAdi = null;
-                _api.Ayarlar.Kaydet();
+                _dogrulamaId = sonuc.DogrulamaId;
+                KodBilgisi.Text = $"Güvenliğiniz için {sonuc.Eposta} adresine 6 haneli bir kod gönderdik. Kod 5 dakika geçerli. Gelen kutusunda yoksa 'Spam / Önemsiz' klasörüne bakın.";
+                SifreAdimi.Visibility = Visibility.Collapsed;
+                KodAdimi.Visibility = Visibility.Visible;
+                Kod.Clear();
+                Kod.Focus();
+                return;
             }
-            BaglantiDurumu(true);
-            DialogResult = true;
+            Bitir(sonuc.Uyari);
         }
         catch (ApiHatasi ex)
         {
@@ -60,8 +67,62 @@ public partial class GirisPenceresi : Window
         finally
         {
             GirisButonu.IsEnabled = true;
-            GirisButonu.Content = "Giriş yap";
+            GirisButonu.Content = _dogrulamaId is null ? "Giriş yap" : "Doğrula ve gir";
         }
+    }
+
+    private async Task KodGonderAsync(Guid did)
+    {
+        var kod = Kod.Text.Trim();
+        if (kod.Length != 6 || !kod.All(char.IsDigit)) { HataGoster("E-postanıza gelen 6 haneli kodu yazın."); return; }
+        GirisButonu.IsEnabled = false;
+        try
+        {
+            await _api.DogrulaAsync(did, kod);
+            Bitir(null);
+        }
+        catch (ApiHatasi ex)
+        {
+            HataGoster(ex.Message);
+            Kod.SelectAll();
+            Kod.Focus();
+            if (ex.Message.Contains("tekrar giriş")) Geri_Click(this, new RoutedEventArgs());
+        }
+        finally { GirisButonu.IsEnabled = true; }
+    }
+
+    private void Bitir(string? uyari)
+    {
+        if (Hatirla.IsChecked != true)
+        {
+            _api.Ayarlar.SonKullaniciAdi = null;
+            _api.Ayarlar.Kaydet();
+        }
+        BaglantiDurumu(true);
+        if (!string.IsNullOrEmpty(uyari)) Ui.Bilgi(uyari);
+        DialogResult = true;
+    }
+
+    private async void KodYeniden_Click(object sender, RoutedEventArgs e)
+    {
+        if (_dogrulamaId is not { } did) return;
+        try
+        {
+            var eposta = await _api.KodYenidenAsync(did);
+            KodBilgisi.Text = $"Yeni kod {eposta} adresine gönderildi. Önceki kod artık geçersiz.";
+            HataYazisi.Visibility = Visibility.Collapsed;
+        }
+        catch (ApiHatasi ex) { HataGoster(ex.Message); }
+    }
+
+    private void Geri_Click(object sender, RoutedEventArgs e)
+    {
+        _dogrulamaId = null;
+        KodAdimi.Visibility = Visibility.Collapsed;
+        SifreAdimi.Visibility = Visibility.Visible;
+        GirisButonu.Content = "Giriş yap";
+        Sifre.Clear();
+        Sifre.Focus();
     }
 
     private bool _ilkKurulum;

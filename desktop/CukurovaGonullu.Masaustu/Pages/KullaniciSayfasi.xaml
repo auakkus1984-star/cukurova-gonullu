@@ -30,6 +30,7 @@
                     <DataGridTextColumn Header="Tip" Binding="{Binding TipMetni}" Width="110"/>
                     <DataGridTextColumn Header="Kart no" Binding="{Binding KartNo}" Width="110"/>
                     <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="130"/>
+                    <DataGridTextColumn Header="E-posta" Binding="{Binding EpostaMetni}" Width="1.2*"/>
                     <DataGridTextColumn Header="Son giriş" Binding="{Binding SonGirisMetni}" Width="130"/>
                     <DataGridTextColumn Header="Durum" Binding="{Binding AktifMetni}" Width="110"/>
                 </DataGrid.Columns>

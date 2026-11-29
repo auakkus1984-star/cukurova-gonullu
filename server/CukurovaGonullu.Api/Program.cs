@@ -61,6 +61,7 @@ builder.Services.AddRateLimiter(o =>
 // ---- Diğer servisler ----
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IslemKaydedici>();
+builder.Services.AddSingleton<EpostaServisi>();
 builder.Services.AddSingleton<MedyaDeposu>();
 builder.Services.AddHostedService<OzelGunTaslakServisi>(); // özel günlerden önce izin yazısı taslağı
 builder.Services.ConfigureHttpJsonOptions(o =>

@@ -127,6 +127,16 @@ public partial class AnaPencere : Window
             catch (Exception ex) { Ui.Hata(ex); }
         };
         menu.Items.Add(ekle);
+        var ep = new MenuItem { Header = string.IsNullOrEmpty(ben.Eposta) ? "E-posta adresimi ekle…" : $"E-posta adresim ({ben.Eposta})…" };
+        ep.Click += async (_, _) =>
+        {
+            var d = new Dialogs.MetinDiyalogu("E-posta adresim", "E-posta", ben.Eposta,
+                "Girişte güvenlik kodu bu adrese gönderilir.", zorunlu: true) { Owner = this };
+            if (d.ShowDialog() != true) return;
+            try { await ApiIstemci.Ornek.EpostamiKaydetAsync(d.Deger); Ui.Bilgi("E-posta adresiniz kaydedildi."); }
+            catch (Exception ex) { Ui.Hata(ex); }
+        };
+        menu.Items.Add(ep);
         if (ben.FotoVar)
         {
             var sil = new MenuItem { Header = "Fotoğrafımı kaldır" };

@@ -40,6 +40,9 @@
                 </StackPanel>
             </Grid>
 
+            <TextBlock Text="E-posta (giriş doğrulama kodu buraya gelir)" Style="{StaticResource Etiket}"/>
+            <TextBox x:Name="Eposta" Margin="0,0,0,12"/>
+
             <StackPanel x:Name="UnvanAlani">
                 <TextBlock Text="Göreviniz / unvanınız" Style="{StaticResource Etiket}"/>
                 <ComboBox x:Name="Unvan" DisplayMemberPath="Ad" Margin="0,0,0,12"/>

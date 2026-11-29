@@ -26,6 +26,8 @@
         <TextBox x:Name="AdSoyad" Margin="0,0,0,12"/>
         <TextBlock Text="Telefon" Style="{StaticResource Etiket}"/>
         <TextBox x:Name="Telefon" Margin="0,0,0,12"/>
+        <TextBlock Text="E-posta (giriş doğrulama kodu buraya gider)" Style="{StaticResource Etiket}"/>
+        <TextBox x:Name="Eposta" Margin="0,0,0,12"/>
         <Grid Margin="0,0,0,12">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
             <StackPanel>

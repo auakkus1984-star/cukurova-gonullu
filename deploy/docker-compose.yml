@@ -36,6 +36,11 @@ services:
       IlkYonetici__Sifre: ${ILK_YONETICI_SIFRE:-}
       Swagger__Acik: ${SWAGGER_ACIK:-false}
       Sube__BaskanAdSoyad: ${SUBE_BASKANI:-}
+      Eposta__Sunucu: ${EPOSTA_SUNUCU:-}
+      Eposta__Port: ${EPOSTA_PORT:-587}
+      Eposta__Kullanici: ${EPOSTA_KULLANICI:-}
+      Eposta__Sifre: ${EPOSTA_SIFRE:-}
+      Dogrulama__Zorunlu: ${DOGRULAMA_ZORUNLU:-false}
       ASPNETCORE_ENVIRONMENT: Production
     volumes:
       - medya:/data/medya

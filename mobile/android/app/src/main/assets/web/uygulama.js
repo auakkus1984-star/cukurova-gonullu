@@ -305,13 +305,59 @@ async function girisEkrani() {
     const d = $("#gir"); d.disabled = true; d.textContent = "Giriş yapılıyor…";
     try {
       const c = await api("/api/auth/giris", { yontem: "POST", govde: { kullaniciAdi: f.ad.value.trim(), sifre: f.sifre.value } });
-      Oturum.kaydet(c.token, c.kullanici);
-      ilkYoklama = true;
-      yokla(); kuyruguIsle();
-      git(c.kullanici.sifreDegismeli ? "#/sifre" : anaSayfa(), true);
+      if (c.dogrulamaGerekli) return kodAdimi(c);
+      oturumuAc(c);
     } catch (h) {
       $("#hata").innerHTML = `<div class="hata">${e(h.message)}</div>`;
       d.disabled = false; d.textContent = "Giriş yap";
+    }
+  };
+}
+
+function oturumuAc(c) {
+  Oturum.kaydet(c.token, c.kullanici);
+  ilkYoklama = true;
+  yokla(); kuyruguIsle();
+  if (c.uyari) setTimeout(() => balon(c.uyari), 1200);
+  git(c.kullanici.sifreDegismeli ? "#/sifre" : anaSayfa(), true);
+}
+
+/** İki adımlı giriş: e-postaya gelen 6 haneli kod */
+function kodAdimi(c) {
+  const kutu = $("#f");
+  kutu.innerHTML = `
+    <h2>Doğrulama kodu</h2>
+    <div class="bilgi" style="margin-top:8px">📧 <b>${e(c.eposta)}</b> adresine 6 haneli bir kod gönderdik. 5 dakika geçerli. Gelen kutusunda yoksa Spam klasörüne bakın.</div>
+    <div id="hata"></div>
+    <label class="alan"><span>Kod</span>
+      <input type="tel" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+        style="font-size:28px;font-weight:800;text-align:center;letter-spacing:8px"></label>
+    <button class="dugme" id="dogrula">Doğrula ve gir</button>
+    <div class="dugmeler" style="margin-top:8px">
+      <button type="button" class="dugme duz" id="yeniden">Kodu tekrar gönder</button>
+      <button type="button" class="dugme duz" id="geri">Geri dön</button>
+    </div>`;
+  const giris = kutu.kod;
+  giris.focus();
+  giris.oninput = () => { if (giris.value.replace(/\D/g, "").length === 6) kutu.requestSubmit(); };
+  $("#geri").onclick = () => girisEkrani();
+  $("#yeniden").onclick = async () => {
+    try {
+      const r = await api("/api/auth/kod-yeniden", { yontem: "POST", govde: { dogrulamaId: c.dogrulamaId } });
+      balon(`Yeni kod ${r.eposta} adresine gönderildi.`, "iyi");
+    } catch (h) { $("#hata").innerHTML = `<div class="hata">${e(h.message)}</div>`; }
+  };
+  kutu.onsubmit = async ev => {
+    ev.preventDefault();
+    const kod = giris.value.replace(/\D/g, "");
+    if (kod.length !== 6) return ($("#hata").innerHTML = `<div class="hata">E-postanıza gelen 6 haneli kodu yazın.</div>`);
+    const d = $("#dogrula"); d.disabled = true; d.textContent = "Doğrulanıyor…";
+    try {
+      oturumuAc(await api("/api/auth/dogrula", { yontem: "POST", govde: { dogrulamaId: c.dogrulamaId, kod } }));
+    } catch (h) {
+      $("#hata").innerHTML = `<div class="hata">${e(h.message)}</div>`;
+      if (/tekrar giriş/.test(h.message)) setTimeout(() => girisEkrani(), 1800);
+      d.disabled = false; d.textContent = "Doğrula ve gir"; giris.select();
     }
   };
 }
@@ -1295,6 +1341,13 @@ async function profilEkrani() {
       </div>
 
       <div class="kart">
+        <h3>E-posta adresim</h3>
+        <p class="soluk kucuk" style="margin-top:0">Girişte güvenlik kodu bu adrese gönderilir.</p>
+        <div class="satir"><input type="email" id="epostam" value="${e(k.eposta || "")}" placeholder="ornek@gmail.com" style="flex:1">
+          <button class="dugme kucuk" id="epostaKaydet">Kaydet</button></div>
+      </div>
+
+      <div class="kart">
         <h3>Profil fotoğrafım</h3>
         <p class="soluk kucuk" style="margin-top:0">Şube sizi kolayca tanısın; yüzünüzün net göründüğü bir fotoğraf seçin.</p>
         <div class="dugmeler">
@@ -1330,6 +1383,12 @@ async function profilEkrani() {
       balon("Profil fotoğrafınız kaydedildi.", "iyi");
       yonlendir();
     } catch (h) { balon(h.message, "kotu"); }
+  };
+  $("#epostaKaydet").onclick = async () => {
+    const v = $("#epostam").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)) return balon("Geçerli bir e-posta yazın.", "kotu");
+    try { Oturum.kullanici = await api("/api/auth/ben/eposta", { yontem: "PUT", govde: { eposta: v } }); balon("E-posta adresiniz kaydedildi.", "iyi"); }
+    catch (h) { balon(h.message, "kotu"); }
   };
   $("#fotoCek").onchange = fotoYukle;
   $("#fotoSec").onchange = fotoYukle;

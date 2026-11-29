@@ -132,14 +132,34 @@ public class ApiIstemci
     private static string E(string s) => Uri.EscapeDataString(s);
 
     // ---------- Giriş ----------
-    public async Task<KullaniciBilgi> GirisAsync(string kullaniciAdi, string sifre)
+    /// <summary>Şifre doğruysa ya oturum açılır ya da e-postaya kod gönderilip kod adımı istenir.</summary>
+    public async Task<GirisSonucu> GirisAsync(string kullaniciAdi, string sifre)
     {
         var c = await Gonder<GirisCevabi>("api/auth/giris", new { kullaniciAdi, sifre });
-        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", c.Token);
-        Ben = c.Kullanici;
         Ayarlar.SonKullaniciAdi = kullaniciAdi;
         Ayarlar.Kaydet();
-        return c.Kullanici;
+        if (c.DogrulamaGerekli) return new GirisSonucu(true, c.DogrulamaId, c.Eposta, null);
+        OturumAc(c);
+        return new GirisSonucu(false, Guid.Empty, null, c.Uyari);
+    }
+
+    public async Task DogrulaAsync(Guid dogrulamaId, string kod) =>
+        OturumAc(await Gonder<GirisCevabi>("api/auth/dogrula", new { dogrulamaId, kod }));
+
+    public async Task<string> KodYenidenAsync(Guid dogrulamaId) =>
+        (await Gonder<JsonElement>("api/auth/kod-yeniden", new { dogrulamaId })).GetProperty("eposta").GetString() ?? "";
+
+    private void OturumAc(GirisCevabi c)
+    {
+        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", c.Token);
+        Ben = c.Kullanici;
+    }
+
+    public async Task<KullaniciBilgi> EpostamiKaydetAsync(string eposta)
+    {
+        var k = await GonderAsync<KullaniciBilgi>(HttpMethod.Put, "api/auth/ben/eposta", new { eposta });
+        Ben = k;
+        return k;
     }
 
     public async Task<bool?> IlkKurulumMuAsync()

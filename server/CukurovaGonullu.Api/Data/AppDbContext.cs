@@ -32,6 +32,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<BagisMakbuzu> BagisMakbuzlari => Set<BagisMakbuzu>();
     public DbSet<UyeAidati> UyeAidatlari => Set<UyeAidati>();
     public DbSet<GonulluSaati> GonulluSaatleri => Set<GonulluSaati>();
+    public DbSet<DogrulamaKodu> DogrulamaKodlari => Set<DogrulamaKodu>();
     public DbSet<TesekkurBelgesi> TesekkurBelgeleri => Set<TesekkurBelgesi>();
 
     protected override void OnModelCreating(ModelBuilder b)

@@ -83,6 +83,7 @@ public partial class KayitPenceresi : Window
         {
             adSoyad = AdSoyad.Text.Trim(), kullaniciAdi = KayitliKullaniciAdi,
             telefon = string.IsNullOrWhiteSpace(Telefon.Text) ? null : Telefon.Text.Trim(),
+            eposta = string.IsNullOrWhiteSpace(Eposta.Text) ? null : Eposta.Text.Trim(),
             unvan = _ilkKurulum ? "Sistem Yöneticisi" : secim.Ad,
             istenenRol = _ilkKurulum ? "Admin" : secim.Rol,
             sifre = Sifre.Password,

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using CukurovaGonullu.Api.Data;
 using CukurovaGonullu.Api.Models;
 using CukurovaGonullu.Api.Services;
@@ -7,16 +9,22 @@ namespace CukurovaGonullu.Api.Endpoints;
 
 public record GirisIstegi(string KullaniciAdi, string Sifre);
 public record SifreDegistirIstegi(string EskiSifre, string YeniSifre);
-public record KullaniciOlusturIstegi(string KullaniciAdi, string AdSoyad, string? Telefon, Rol Rol, PersonelTipi PersonelTipi, string? KanGrubu = null);
-public record KayitIstegi(string AdSoyad, string KullaniciAdi, string? Telefon, string? Unvan, Rol IstenenRol, string Sifre, string? KurulumKodu);
+public record KullaniciOlusturIstegi(string KullaniciAdi, string AdSoyad, string? Telefon, Rol Rol, PersonelTipi PersonelTipi, string? KanGrubu = null, string? Eposta = null);
+public record KayitIstegi(string AdSoyad, string KullaniciAdi, string? Telefon, string? Unvan, Rol IstenenRol, string Sifre, string? KurulumKodu, string? Eposta = null);
 public record KullaniciOnayIstegi(Rol? Rol);
-public record KullaniciGuncelleIstegi(string AdSoyad, string? Telefon, Rol Rol, PersonelTipi PersonelTipi, bool Aktif, string? KanGrubu = null);
+public record KullaniciGuncelleIstegi(string AdSoyad, string? Telefon, Rol Rol, PersonelTipi PersonelTipi, bool Aktif, string? KanGrubu = null, string? Eposta = null);
+public record DogrulaIstegi(Guid DogrulamaId, string Kod);
+public record KodYenidenIstegi(Guid DogrulamaId);
+public record EpostaIstegi(string Eposta);
 
 public static class KullaniciEndpoints
 {
+    public static bool EpostaGecerli(string? e) =>
+        !string.IsNullOrWhiteSpace(e) && System.Text.RegularExpressions.Regex.IsMatch(e.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$");
+
     public static object Ozet(Kullanici k) => new
     {
-        k.Id, k.KullaniciAdi, k.AdSoyad, k.Telefon, k.Rol, k.Unvan, k.PersonelTipi, k.Aktif, k.OnayBekliyor, k.KartNo, k.KanGrubu, k.SifreDegismeli, k.SonGirisTarihi, k.OlusturmaTarihi,
+        k.Id, k.KullaniciAdi, k.AdSoyad, k.Telefon, k.Eposta, k.Rol, k.Unvan, k.PersonelTipi, k.Aktif, k.OnayBekliyor, k.KartNo, k.KanGrubu, k.SifreDegismeli, k.SonGirisTarihi, k.OlusturmaTarihi,
         FotoVar = k.FotoYolu != null, k.FotoTarihi
     };
 
@@ -62,7 +70,7 @@ public static class KullaniciEndpoints
 
         var auth = app.MapGroup("/api/auth").WithTags("Giriş");
 
-        auth.MapPost("/giris", async (GirisIstegi i, AppDbContext db, TokenServisi ts, IslemKaydedici log) =>
+        auth.MapPost("/giris", async (GirisIstegi i, AppDbContext db, TokenServisi ts, IslemKaydedici log, EpostaServisi eposta) =>
         {
             var ad = (i.KullaniciAdi ?? "").Trim().ToLower();
             var k = await db.Kullanicilar.FirstOrDefaultAsync(x => x.KullaniciAdi == ad);
@@ -74,10 +82,81 @@ public static class KullaniciEndpoints
                 await db.SaveChangesAsync();
                 return Results.Problem("Kullanıcı adı veya şifre hatalı.", statusCode: 401);
             }
+            // İki adımlı doğrulama: e-postaya 6 haneli kod
+            if (eposta.Hazir && !string.IsNullOrWhiteSpace(k.Eposta))
+            {
+                var kod = EpostaServisi.YeniKod();
+                var d = new DogrulamaKodu { KullaniciId = k.Id, KodOzeti = EpostaServisi.Ozet(kod), SonGecerlilik = DateTime.UtcNow.AddMinutes(5) };
+                db.DogrulamaKodlari.Add(d);
+                await db.SaveChangesAsync();
+                if (!await eposta.KodGonderAsync(k.Eposta!, k.AdSoyad, kod))
+                    return Results.Problem("Doğrulama kodu e-postayla gönderilemedi. Biraz sonra tekrar deneyin veya yöneticinize haber verin.", statusCode: 503);
+                return Results.Ok(new { dogrulamaGerekli = true, dogrulamaId = d.Id, eposta = EpostaServisi.Maskele(k.Eposta!) });
+            }
+            if (eposta.Zorunlu)
+                return Results.Problem("Hesabınızda e-posta adresi tanımlı olmadığı için doğrulama kodu gönderilemiyor. Şube yöneticinizden e-postanızı eklemesini isteyin.", statusCode: 403);
+
             k.SonGirisTarihi = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+            return Results.Ok(new
+            {
+                token = ts.Uret(k), kullanici = Ozet(k),
+                uyari = eposta.Hazir ? "Hesabınızda e-posta adresi yok. Güvenliğiniz için profilinizden e-posta ekleyin; yakında girişte doğrulama kodu zorunlu olacak." : null,
+            });
+        }).AllowAnonymous().RequireRateLimiting("giris");
+
+        auth.MapPost("/dogrula", async (DogrulaIstegi i, AppDbContext db, TokenServisi ts, IslemKaydedici log) =>
+        {
+            var d = await db.DogrulamaKodlari.FindAsync(i.DogrulamaId);
+            if (d is null || d.Kullanildi || d.SonGecerlilik < DateTime.UtcNow)
+                return Results.Problem("Kodun süresi doldu. Lütfen tekrar giriş yapın.", statusCode: 401);
+            if (d.Deneme >= 5)
+                return Results.Problem("Çok fazla hatalı deneme. Lütfen tekrar giriş yapın.", statusCode: 401);
+            if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(EpostaServisi.Ozet((i.Kod ?? "").Trim())), Encoding.UTF8.GetBytes(d.KodOzeti)))
+            {
+                d.Deneme++;
+                log.Ekle("HataliKod", "Kullanici", d.KullaniciId, $"{d.Deneme}. deneme");
+                await db.SaveChangesAsync();
+                return Results.Problem($"Kod hatalı. Kalan deneme: {5 - d.Deneme}", statusCode: 401);
+            }
+            var k = await db.Kullanicilar.FindAsync(d.KullaniciId);
+            if (k is not { Aktif: true }) return Results.Problem("Hesap kullanılamıyor.", statusCode: 401);
+            d.Kullanildi = true;
+            k.SonGirisTarihi = DateTime.UtcNow;
+            // Eski kodları temizle
+            await db.DogrulamaKodlari.Where(x => x.SonGecerlilik < DateTime.UtcNow.AddDays(-1)).ExecuteDeleteAsync();
             await db.SaveChangesAsync();
             return Results.Ok(new { token = ts.Uret(k), kullanici = Ozet(k) });
         }).AllowAnonymous().RequireRateLimiting("giris");
+
+        auth.MapPost("/kod-yeniden", async (KodYenidenIstegi i, AppDbContext db, EpostaServisi eposta) =>
+        {
+            var d = await db.DogrulamaKodlari.FindAsync(i.DogrulamaId);
+            if (d is null || d.Kullanildi) return Results.Problem("Lütfen tekrar giriş yapın.", statusCode: 401);
+            if (d.Gonderim >= 3) return Results.Problem("En fazla 3 kez kod gönderilebilir. Lütfen tekrar giriş yapın.", statusCode: 429);
+            var k = await db.Kullanicilar.FindAsync(d.KullaniciId);
+            if (k?.Eposta is null) return Results.Problem("E-posta adresi yok.", statusCode: 400);
+            var kod = EpostaServisi.YeniKod();
+            d.KodOzeti = EpostaServisi.Ozet(kod); d.SonGecerlilik = DateTime.UtcNow.AddMinutes(5); d.Deneme = 0; d.Gonderim++;
+            await db.SaveChangesAsync();
+            return await eposta.KodGonderAsync(k.Eposta, k.AdSoyad, kod)
+                ? Results.Ok(new { eposta = EpostaServisi.Maskele(k.Eposta) })
+                : Results.Problem("Kod gönderilemedi.", statusCode: 503);
+        }).AllowAnonymous().RequireRateLimiting("giris");
+
+        // Kişi kendi e-postasını ekleyebilir/değiştirebilir
+        auth.MapPut("/ben/eposta", async (EpostaIstegi i, HttpContext h, AppDbContext db, IslemKaydedici log) =>
+        {
+            if (!EpostaGecerli(i.Eposta)) return Results.Problem("Geçerli bir e-posta adresi yazın.", statusCode: 400);
+            var k = await db.Kullanicilar.FindAsync(h.User.Id());
+            if (k is null) return Results.NotFound();
+            k.Eposta = i.Eposta.Trim().ToLowerInvariant();
+            log.Ekle("EpostaDegistirdi", "Kullanici", k.Id, EpostaServisi.Maskele(k.Eposta));
+            await db.SaveChangesAsync();
+            return Results.Ok(Ozet(k));
+        }).RequireAuthorization();
+
+        auth.MapGet("/dogrulama-durumu", (EpostaServisi eposta) => new { hazir = eposta.Hazir, zorunlu = eposta.Zorunlu }).AllowAnonymous();
 
         // Giriş ekranı: hiç kullanıcı yoksa "ilk kurulum" modunda açılır
         auth.MapGet("/kurulum-durumu", async (AppDbContext db) =>
@@ -103,6 +182,7 @@ public static class KullaniciEndpoints
             var k = new Kullanici
             {
                 KullaniciAdi = ad, AdSoyad = i.AdSoyad.Trim(), Telefon = i.Telefon?.Trim(), Unvan = i.Unvan?.Trim(),
+                Eposta = EpostaGecerli(i.Eposta) ? i.Eposta!.Trim().ToLowerInvariant() : null,
                 Rol = ilk ? Rol.Admin : (i.IstenenRol == Rol.Admin ? Rol.Sekreter : i.IstenenRol),
                 PersonelTipi = i.IstenenRol == Rol.SahaPersoneli ? PersonelTipi.Gonullu : PersonelTipi.Daimi,
                 Aktif = ilk, OnayBekliyor = !ilk,
@@ -179,6 +259,7 @@ public static class KullaniciEndpoints
             var k = new Kullanici
             {
                 KullaniciAdi = ad, AdSoyad = i.AdSoyad.Trim(), Telefon = i.Telefon,
+                Eposta = EpostaGecerli(i.Eposta) ? i.Eposta!.Trim().ToLowerInvariant() : null,
                 Rol = i.Rol, PersonelTipi = i.PersonelTipi, SifreDegismeli = true, KanGrubu = KanUyumu.Normallestir(i.KanGrubu),
                 KartNo = i.Rol == Rol.SahaPersoneli ? await YeniKartNoAsync(db) : null,
             };
@@ -195,6 +276,7 @@ public static class KullaniciEndpoints
             var k = await db.Kullanicilar.FindAsync(id);
             if (k is null) return Results.NotFound();
             k.AdSoyad = i.AdSoyad.Trim(); k.Telefon = i.Telefon; k.Rol = i.Rol;
+            if (i.Eposta is not null) k.Eposta = EpostaGecerli(i.Eposta) ? i.Eposta.Trim().ToLowerInvariant() : null;
             k.PersonelTipi = i.PersonelTipi; k.Aktif = i.Aktif; if (i.Aktif) k.OnayBekliyor = false; k.KanGrubu = KanUyumu.Normallestir(i.KanGrubu);
             if (k.Rol == Rol.SahaPersoneli && k.KartNo is null) k.KartNo = await YeniKartNoAsync(db);
             log.Ekle("Guncelledi", "Kullanici", k.Id, $"rol={k.Rol} aktif={k.Aktif}");

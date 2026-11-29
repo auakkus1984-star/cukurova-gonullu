@@ -22,6 +22,7 @@ public partial class KullaniciPenceresi : Window
             KullaniciAdi.IsEnabled = false; // kullanıcı adı değiştirilemez
             AdSoyad.Text = mevcut.AdSoyad;
             Telefon.Text = mevcut.Telefon ?? "";
+            Eposta.Text = mevcut.Eposta ?? "";
             Sec(Rol, mevcut.Rol);
             Sec(Tip, mevcut.PersonelTipi);
             Aktif.IsChecked = mevcut.Aktif;
@@ -79,6 +80,8 @@ public partial class KullaniciPenceresi : Window
             return;
         }
         var telefon = string.IsNullOrWhiteSpace(Telefon.Text) ? null : Telefon.Text.Trim();
+        var eposta = Eposta.Text.Trim();
+        if (eposta.Length > 0 && (!eposta.Contains('@') || !eposta.Contains('.'))) { Ui.Bilgi("E-posta adresi geçerli görünmüyor."); return; }
         var kanGrubu = KanGrubu.SelectedIndex > 0 ? (string)KanGrubu.SelectedItem : null;
         await Ui.Calistir(KaydetButonu, async () =>
         {
@@ -87,7 +90,7 @@ public partial class KullaniciPenceresi : Window
                 var c = await ApiIstemci.Ornek.KullaniciOlusturAsync(new
                 {
                     kullaniciAdi = KullaniciAdi.Text.Trim(), adSoyad = AdSoyad.Text.Trim(), telefon,
-                    rol = Deger(Rol), personelTipi = Deger(Tip), kanGrubu
+                    rol = Deger(Rol), personelTipi = Deger(Tip), kanGrubu, eposta = eposta.Length > 0 ? eposta : null
                 });
                 var sifre = c.GetProperty("geciciSifre").GetString();
                 var ad = c.GetProperty("kullanici").GetProperty("kullaniciAdi").GetString();
@@ -99,7 +102,8 @@ public partial class KullaniciPenceresi : Window
             {
                 await ApiIstemci.Ornek.KullaniciGuncelleAsync(_mevcut.Id, new
                 {
-                    adSoyad = AdSoyad.Text.Trim(), telefon, rol = Deger(Rol), personelTipi = Deger(Tip), aktif = Aktif.IsChecked == true, kanGrubu
+                    adSoyad = AdSoyad.Text.Trim(), telefon, rol = Deger(Rol), personelTipi = Deger(Tip), aktif = Aktif.IsChecked == true, kanGrubu,
+                    eposta,
                 });
             }
             DialogResult = true;

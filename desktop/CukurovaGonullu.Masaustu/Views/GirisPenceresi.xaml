@@ -36,13 +36,27 @@
                 <TextBlock Text="Hoş geldiniz" Style="{StaticResource Baslik1}" FontSize="30"/>
                 <TextBlock Text="Şube hesabınızla giriş yapın." Style="{StaticResource Aciklama}" FontSize="14" Margin="0,4,0,24"/>
 
-                <TextBlock Text="Kullanıcı adı" Style="{StaticResource Etiket}"/>
-                <TextBox x:Name="KullaniciAdi" FontSize="15" MinHeight="44" Margin="0,0,0,16"/>
-
-                <TextBlock Text="Şifre" Style="{StaticResource Etiket}"/>
-                <PasswordBox x:Name="Sifre" FontSize="15" MinHeight="44" Margin="0,0,0,14"/>
-
-                <CheckBox x:Name="Hatirla" Content="Kullanıcı adımı hatırla" IsChecked="True" FontSize="13" Margin="0,0,0,18"/>
+                <StackPanel x:Name="SifreAdimi">
+                    <TextBlock Text="Kullanıcı adı" Style="{StaticResource Etiket}"/>
+                    <TextBox x:Name="KullaniciAdi" FontSize="15" MinHeight="44" Margin="0,0,0,16"/>
+    
+                    <TextBlock Text="Şifre" Style="{StaticResource Etiket}"/>
+                    <PasswordBox x:Name="Sifre" FontSize="15" MinHeight="44" Margin="0,0,0,14"/>
+    
+                    <CheckBox x:Name="Hatirla" Content="Kullanıcı adımı hatırla" IsChecked="True" FontSize="13" Margin="0,0,0,18"/>
+                </StackPanel>
+                <StackPanel x:Name="KodAdimi" Visibility="Collapsed">
+                    <Border Background="{StaticResource MaviAcik}" CornerRadius="8" Padding="14,10" Margin="0,0,0,16">
+                        <TextBlock x:Name="KodBilgisi" TextWrapping="Wrap" FontSize="13"/>
+                    </Border>
+                    <TextBlock Text="Doğrulama kodu" Style="{StaticResource Etiket}"/>
+                    <TextBox x:Name="Kod" FontSize="26" FontWeight="Bold" MinHeight="54" MaxLength="6" HorizontalContentAlignment="Center" Margin="0,0,0,10"/>
+                    <TextBlock FontSize="13" Margin="0,0,0,18">
+                        <Hyperlink Click="KodYeniden_Click" Foreground="{StaticResource Kirmizi}">Kodu tekrar gönder</Hyperlink>
+                        <Run Text="   ·   " Foreground="{StaticResource MetinIkinci}"/>
+                        <Hyperlink Click="Geri_Click" Foreground="{StaticResource MetinIkinci}">Geri dön</Hyperlink>
+                    </TextBlock>
+                </StackPanel>
 
                 <Button x:Name="GirisButonu" Content="Giriş yap" Style="{StaticResource AnaButon}" MinHeight="48"
                         FontSize="15" IsDefault="True" Click="Giris_Click"/>

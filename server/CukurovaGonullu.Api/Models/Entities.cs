@@ -20,6 +20,7 @@ public class Kullanici
     public string KullaniciAdi { get; set; } = "";
     public string AdSoyad { get; set; } = "";
     public string? Telefon { get; set; }
+    public string? Eposta { get; set; }      // giriş doğrulama kodu buraya gider
     public string SifreHash { get; set; } = "";
     public Rol Rol { get; set; }
     public PersonelTipi PersonelTipi { get; set; } = PersonelTipi.Daimi;
@@ -534,5 +535,18 @@ public class TesekkurBelgesi
     public int TeslimatSayisi { get; set; }
     public int CagriKatilim { get; set; }
     public Guid OlusturanId { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Girişte e-postaya gönderilen tek kullanımlık kod (yalnızca özeti saklanır).</summary>
+public class DogrulamaKodu
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid KullaniciId { get; set; }
+    public string KodOzeti { get; set; } = "";
+    public DateTime SonGecerlilik { get; set; }
+    public int Deneme { get; set; }
+    public int Gonderim { get; set; } = 1;
+    public bool Kullanildi { get; set; }
     public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
 }
