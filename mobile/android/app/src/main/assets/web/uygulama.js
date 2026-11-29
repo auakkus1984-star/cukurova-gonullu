@@ -46,6 +46,11 @@ function balon(metin, tur = "") {
 // Şube başkanımızın gönüllülere mesajı (giriş yaptıktan sonra altta kayar)
 const BASKAN_MESAJI = `🩸 İyi ki varsın <b>KAN</b> dostum, <b>SENİNLE TAMAMLANDIK…</b> Aramıza hoş geldin! ❤️ — <b>Yıldıray ÖZBEK</b>, Türk Kızılay Adana Çukurova Şube Başkanı`;
 
+const DEPO_ROLLERI = ["Admin", "Baskan", "Sekreter", "DepoSorumlusu"];
+const depoYetkili = () => DEPO_ROLLERI.includes(Oturum.kullanici?.rol);
+const sahaMi = () => Oturum.kullanici?.rol === "SahaPersoneli";
+const anaSayfa = () => (sahaMi() || !depoYetkili() ? "#/gorevler" : "#/depo");
+
 const ROLLER = { Admin: "Sistem Yöneticisi", Baskan: "Şube Başkanı", Sekreter: "Sekreter", DepoSorumlusu: "Depo Sorumlusu", SahaPersoneli: "Saha Personeli" };
 const DURUMLAR = { Atandi: "Yeni görev", Ustlenildi: "Üstlenildi", Basladi: "Teslimatta", Tamamlandi: "Tamamlandı", Iptal: "İptal" };
 const CAGRI_TIPI = { KanBagisi: "Kan bağışı", Afet: "Afet · toplanma" };
@@ -184,6 +189,11 @@ const ROTALAR = [
   [/^#\/cagrilar$/, cagrilarEkrani, "cagrilar"],
   [/^#\/bildirimler$/, bildirimlerEkrani, "bildirimler"],
   [/^#\/profil$/, profilEkrani, "profil"],
+  [/^#\/depo$/, depoEkrani, "depo"],
+  [/^#\/urun\/([\w-]+)$/, urunEkrani],
+  [/^#\/urun-yeni$/, () => urunFormEkrani(null)],
+  [/^#\/urun-duzenle\/([\w-]+)$/, urunFormEkrani],
+  [/^#\/sayim$/, sayimEkrani],
 ];
 let temizle = null;
 
@@ -199,7 +209,8 @@ async function yonlendir() {
   const acikSayfa = /^#\/(giris|basvuru)$/.test(h);
   if (!Oturum.token && !acikSayfa) return git("#/giris", true);
   if (Oturum.token && Oturum.kullanici?.sifreDegismeli && h !== "#/sifre") return git("#/sifre", true);
-  if (Oturum.token && (h === "#/" || h === "#/giris")) return git("#/gorevler", true);
+  if (Oturum.token && (h === "#/" || h === "#/giris")) return git(anaSayfa(), true);
+  if (/^#\/(depo|urun|sayim)/.test(h) && !depoYetkili()) return git(anaSayfa(), true);
 
   for (const [re, ekran, sekme] of ROTALAR) {
     const m = h.match(re);
@@ -214,7 +225,7 @@ async function yonlendir() {
     }
     return;
   }
-  git("#/gorevler", true);
+  git(anaSayfa(), true);
 }
 
 function sekmeGoster(sekme) {
@@ -225,6 +236,8 @@ function sekmeGoster(sekme) {
   if (sekme) kayan.style.bottom = nav.offsetHeight + "px";
   kok.classList.toggle("sekmesiz", !sekme);
   $$("a", nav).forEach(a => a.classList.toggle("aktif", a.dataset.sekme === sekme));
+  $("#sekmeDepo").classList.toggle("gizli", !depoYetkili());
+  $("#sekmeGorev").classList.toggle("gizli", !sahaMi() && depoYetkili());
 }
 
 function ust(baslik, sag = "", geri = false) {
@@ -272,7 +285,7 @@ async function girisEkrani() {
       Oturum.kaydet(c.token, c.kullanici);
       ilkYoklama = true;
       yokla(); kuyruguIsle();
-      git(c.kullanici.sifreDegismeli ? "#/sifre" : "#/gorevler", true);
+      git(c.kullanici.sifreDegismeli ? "#/sifre" : anaSayfa(), true);
     } catch (h) {
       $("#hata").innerHTML = `<div class="hata">${e(h.message)}</div>`;
       d.disabled = false; d.textContent = "Giriş yap";
@@ -400,7 +413,7 @@ async function sifreEkrani() {
       await api("/api/auth/sifre-degistir", { yontem: "POST", govde: { eskiSifre: f.eski.value, yeniSifre: f.yeni.value } });
       Oturum.kullanici = { ...Oturum.kullanici, sifreDegismeli: false };
       balon("Şifreniz değiştirildi.", "iyi");
-      git("#/gorevler", true);
+      git(anaSayfa(), true);
     } catch (h) {
       $("#hata").innerHTML = `<div class="hata">${e(h.message)}</div>`;
       d.disabled = false;
@@ -856,6 +869,346 @@ async function bildirimlerEkrani() {
     await Promise.all(liste.filter(b => !b.okundu).map(b => api(`/api/bildirimler/${b.id}/okundu`, { yontem: "POST" }).catch(() => {})));
     liste = await yukle(); yokla();
   };
+}
+
+// =====================================================================
+// DEPO: ürünler, barkod, giriş / çıkış / sayım
+// =====================================================================
+let barkodCoz = null;
+window.barkodGeldi = kod => {
+  const c = barkodCoz; barkodCoz = null;
+  if (c) c(kod ? String(kod).trim() : null);
+};
+function barkodOku() {
+  return new Promise(coz => {
+    if (window.Telefon && typeof window.Telefon.barkodOku === "function") {
+      barkodCoz = coz;
+      window.Telefon.barkodOku();
+    } else {
+      coz((prompt("Barkod numarasını yazın:") || "").trim() || null);
+    }
+  });
+}
+
+const sayi = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return Number.isFinite(n) ? n : NaN; };
+const kritikMi = u => u.kritikSeviye > 0 && u.stokMiktari <= u.kritikSeviye;
+function sktGun(u) {
+  if (!u.sonKullanmaTarihi) return null;
+  return Math.ceil((new Date(u.sonKullanmaTarihi + "T00:00:00") - new Date()) / 86400000);
+}
+function urunRozetleri(u) {
+  const r = [];
+  if (kritikMi(u)) r.push(`<span class="rozet r-kritik">Kritik stok</span>`);
+  const g = sktGun(u);
+  if (g !== null && g < 0) r.push(`<span class="rozet r-kritik">SKT geçti</span>`);
+  else if (g !== null && g <= 30) r.push(`<span class="rozet r-skt">SKT ${g} gün</span>`);
+  return r.join(" ");
+}
+
+async function urunler() {
+  const l = await api("/api/urunler");
+  sessionStorage.setItem("urunler", JSON.stringify(l));
+  return l;
+}
+
+/** Okunan barkodu ürüne götürür; kayıtlı değilse yeni ürün açmayı önerir. */
+async function barkodIsle(kod, hedef = "urun") {
+  if (!kod) return null;
+  try {
+    const u = await api(`/api/urunler/barkod/${encodeURIComponent(kod)}`);
+    if (hedef === "urun") git(`#/urun/${u.id}`);
+    return u;
+  } catch (h) {
+    if (h.durum !== 404) { balon(h.message, "kotu"); return null; }
+    if (confirm(`"${kod}" barkodlu ürün kayıtlı değil.\n\nYeni ürün olarak eklemek ister misiniz?`)) {
+      sessionStorage.setItem("yeniBarkod", kod);
+      git("#/urun-yeni");
+    }
+    return null;
+  }
+}
+
+async function depoEkrani() {
+  kok.innerHTML = `${ust("Depo", `<a class="sag" href="#/urun-yeni" style="text-decoration:none">+ Ürün</a>`)}
+    <div class="sayfa">
+      <div class="dugmeler">
+        <button class="dugme" id="okut">📷 Barkod okut</button>
+        <a class="dugme ikincil" href="#/sayim">🔢 Sayım yap</a>
+      </div>
+      <div class="arama"><input type="search" id="ara" placeholder="Ürün adı veya barkod" enterkeyhint="search" autocomplete="off"></div>
+      <div class="cipler" id="filtre" style="margin-bottom:12px"></div>
+      <div id="liste">${yukleniyor()}</div>
+    </div>`;
+
+  let liste = [], filtre = sessionStorage.getItem("depoFiltre") || "hepsi";
+  const ara = $("#ara");
+  ara.value = sessionStorage.getItem("depoAra") || "";
+
+  function ciz() {
+    const q = ara.value.trim().toLocaleLowerCase("tr-TR");
+    const kritik = liste.filter(kritikMi), skt = liste.filter(u => { const g = sktGun(u); return g !== null && g <= 30; });
+    $("#filtre").innerHTML = [["hepsi", "Tümü", liste.length], ["kritik", "Kritik stok", kritik.length], ["skt", "SKT yaklaşan", skt.length]]
+      .map(([k, ad, n]) => `<button class="cip ${filtre === k ? "secili" : ""}" data-f="${k}">${ad} <span class="n">${n}</span></button>`).join("");
+    $$("#filtre .cip").forEach(c => (c.onclick = () => { filtre = c.dataset.f; sessionStorage.setItem("depoFiltre", filtre); ciz(); }));
+    let g = filtre === "kritik" ? kritik : filtre === "skt" ? skt : liste;
+    if (q) g = g.filter(u => u.ad.toLocaleLowerCase("tr-TR").includes(q) || (u.barkod || "").includes(q));
+    $("#liste").innerHTML = g.length ? g.map(u => `
+      <a class="kart urun-kart" href="#/urun/${u.id}">
+        <div class="bilgi2"><div class="ad">${e(u.ad)}</div>
+          <div class="soluk kucuk">${u.barkod ? "▮▯▮ " + e(u.barkod) : "Barkodsuz"}</div>
+          <div style="margin-top:4px">${urunRozetleri(u)}</div></div>
+        <div class="stok ${kritikMi(u) ? "dusuk" : ""}"><b>${miktar(u.stokMiktari)}</b><span>${e(u.birim)}</span></div>
+      </a>`).join("")
+      : `<div class="kart bos"><div class="simge">🏬</div><h3>${liste.length ? "Eşleşen ürün yok" : "Depoda henüz ürün yok"}</h3>
+         <p class="soluk">${liste.length ? "Aramayı değiştirin ya da barkodu okutun." : "Sağ üstteki + Ürün ile ya da barkod okutarak ekleyin."}</p></div>`;
+  }
+
+  ara.oninput = () => { sessionStorage.setItem("depoAra", ara.value); ciz(); };
+  // El terminali / bluetooth okuyucu barkodu yazıp Enter'a basar
+  ara.onkeydown = async ev => {
+    if (ev.key !== "Enter") return;
+    const kod = ara.value.trim();
+    const tam = liste.find(u => u.barkod && u.barkod === kod);
+    if (tam) { ara.value = ""; sessionStorage.removeItem("depoAra"); git(`#/urun/${tam.id}`); }
+    else if (/^\d{6,}$/.test(kod)) { ara.value = ""; sessionStorage.removeItem("depoAra"); barkodIsle(kod); }
+    ara.blur();
+  };
+  $("#okut").onclick = async () => barkodIsle(await barkodOku());
+
+  liste = await urunler();
+  ciz();
+}
+
+async function urunGetir(id) {
+  const l = await urunler();
+  const u = l.find(x => x.id === id);
+  if (!u) throw new Error("Ürün bulunamadı (pasife alınmış olabilir).");
+  return u;
+}
+
+async function urunEkrani(id) {
+  kok.innerHTML = `${ust("Ürün", "", true)}<div class="sayfa">${yukleniyor()}</div>`;
+  let u = await urunGetir(id);
+  const TIP = {
+    Giris: { ad: "Stok girişi", simge: "➕", aciklama: "Depoya gelen miktar" },
+    Cikis: { ad: "Stok çıkışı", simge: "➖", aciklama: "Depodan çıkan miktar" },
+    Sayim: { ad: "Sayım", simge: "🔢", aciklama: "Rafta saydığınız gerçek miktar" },
+  };
+  let bagiscilar = null, tip = null;
+
+  kok.innerHTML = `${ust(u.ad, `<a class="sag" href="#/urun-duzenle/${id}" style="text-decoration:none">Düzenle</a>`, true)}
+    <div class="sayfa">
+      <div class="kart" id="ozet"></div>
+      <div class="uc">${Object.entries(TIP).map(([k, t]) =>
+        `<button class="dugme ${k === "Giris" ? "yesil" : k === "Cikis" ? "" : "ikincil"}" data-tip="${k}"><span>${t.simge}</span>${t.ad}</button>`).join("")}</div>
+      <form class="kart gizli" id="form" style="margin-top:14px">
+        <h3 id="formBaslik"></h3>
+        <p class="soluk kucuk" id="formAciklama" style="margin-top:0"></p>
+        <div class="sayac" style="margin-bottom:14px">
+          <button type="button" id="eksi">−</button>
+          <input type="text" inputmode="decimal" id="miktar" autocomplete="off">
+          <button type="button" id="arti">+</button>
+        </div>
+        <label class="alan gizli" id="bagisciAlan"><span>Bağışçı (isteğe bağlı)</span><select id="bagisci"><option value="">— Bağışçı yok —</option></select></label>
+        <label class="alan"><span>Açıklama</span><input type="text" id="aciklama" placeholder="ör. Belediye bağışı, kampanya dağıtımı…"></label>
+        <div id="formHata"></div>
+        <div class="dugmeler"><button type="button" class="dugme ikincil" id="vazgec">Vazgeç</button><button class="dugme" id="kaydet">Kaydet</button></div>
+      </form>
+      <div class="kart" style="margin-top:14px"><h3>Son hareketler</h3><div id="hareketler">${yukleniyor()}</div></div>
+    </div>`;
+
+  function ozetCiz() {
+    $("#ozet").innerHTML = `
+      <div class="satir ara"><div><div class="soluk kucuk">Depodaki miktar</div>
+        <div class="buyuk-stok" style="color:${kritikMi(u) ? "var(--kirmizi)" : "inherit"}">${miktar(u.stokMiktari)} <span style="font-size:18px;font-weight:600">${e(u.birim)}</span></div></div>
+        <div style="text-align:right">${urunRozetleri(u) || `<span class="rozet r-tamam">Stok yeterli</span>`}</div></div>
+      <div class="soluk kucuk" style="margin-top:10px">${u.barkod ? "Barkod: " + e(u.barkod) : "Barkod tanımlı değil"}
+        · Kritik seviye: ${miktar(u.kritikSeviye)} ${e(u.birim)}${u.sonKullanmaTarihi ? " · SKT: " + tarih(u.sonKullanmaTarihi + "T00:00:00", false) : ""}</div>`;
+  }
+  async function hareketCiz() {
+    const l = await api(`/api/urunler/${id}/hareketler`);
+    const ad = { Giris: "Giriş", Cikis: "Çıkış", Sayim: "Sayım" };
+    $("#hareketler").innerHTML = l.length ? l.slice(0, 40).map(h => `
+      <div class="hareket"><div><b>${ad[h.tip] || h.tip}</b>${h.bagisci ? " · " + e(h.bagisci) : ""}${h.gorevId ? " · teslimat" : ""}
+        <div class="soluk kucuk">${e(h.aciklama || "")} ${tarih(h.tarih)}</div></div>
+        <span class="${h.miktar >= 0 ? "arti" : "eksi"}">${h.miktar > 0 ? "+" : ""}${miktar(h.miktar)}</span></div>`).join("")
+      : `<p class="soluk" style="margin:0">Henüz hareket yok.</p>`;
+  }
+
+  async function formAc(t) {
+    tip = t;
+    $("#form").classList.remove("gizli");
+    $("#formBaslik").textContent = `${TIP[t].simge} ${TIP[t].ad}`;
+    $("#formAciklama").textContent = TIP[t].aciklama + ` (${u.birim})`;
+    $("#miktar").value = t === "Sayim" ? miktar(u.stokMiktari).replace(/\./g, "") : "1";
+    $("#aciklama").value = "";
+    $("#formHata").innerHTML = "";
+    $("#bagisciAlan").classList.toggle("gizli", t !== "Giris");
+    $("#form").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => { $("#miktar").focus(); $("#miktar").select(); }, 300);
+    if (t === "Giris" && !bagiscilar) {
+      try {
+        bagiscilar = await api("/api/bagiscilar");
+        $("#bagisci").innerHTML = `<option value="">— Bağışçı yok —</option>` + bagiscilar.map(b => `<option value="${b.id}">${e(b.ad)}</option>`).join("");
+      } catch { bagiscilar = []; }
+    }
+  }
+  $$("[data-tip]").forEach(b => (b.onclick = () => formAc(b.dataset.tip)));
+  const adim = d => { const v = sayi($("#miktar").value); $("#miktar").value = miktar(Math.max(0, (isNaN(v) ? 0 : v) + d)).replace(/\./g, ""); };
+  $("#eksi").onclick = () => adim(-1);
+  $("#arti").onclick = () => adim(1);
+  $("#vazgec").onclick = () => $("#form").classList.add("gizli");
+
+  $("#form").onsubmit = async ev => {
+    ev.preventDefault();
+    const m = sayi($("#miktar").value);
+    if (isNaN(m) || m < 0 || (tip !== "Sayim" && m === 0)) return ($("#formHata").innerHTML = `<div class="hata">Geçerli bir miktar girin.</div>`);
+    if (tip === "Cikis" && m > u.stokMiktari && !confirm(`Depoda ${miktar(u.stokMiktari)} ${u.birim} görünüyor, ${miktar(m)} çıkış yapılacak. Yine de kaydedilsin mi?`)) return;
+    const d = $("#kaydet"); d.disabled = true;
+    try {
+      u = await api(`/api/urunler/${id}/hareket`, {
+        yontem: "POST", govde: { tip, miktar: m, aciklama: $("#aciklama").value.trim() || null, bagisciId: tip === "Giris" ? ($("#bagisci").value || null) : null },
+      });
+      Telefon.titret();
+      balon(`Kaydedildi · Depoda ${miktar(u.stokMiktari)} ${u.birim}`, "iyi");
+      $("#form").classList.add("gizli");
+      ozetCiz(); hareketCiz().catch(() => {});
+    } catch (h) {
+      $("#formHata").innerHTML = `<div class="hata">${e(h.message)}</div>`;
+    } finally { d.disabled = false; }
+  };
+
+  ozetCiz();
+  await hareketCiz();
+}
+
+async function urunFormEkrani(id) {
+  const yeni = !id;
+  let u = yeni ? { ad: "", birim: "adet", barkod: sessionStorage.getItem("yeniBarkod") || "", kritikSeviye: 0, sonKullanmaTarihi: null, aktif: true } : null;
+  sessionStorage.removeItem("yeniBarkod");
+  if (!yeni) { kok.innerHTML = `${ust("Ürün", "", true)}<div class="sayfa">${yukleniyor()}</div>`; u = await urunGetir(id); }
+  const BIRIMLER = ["adet", "koli", "paket", "kutu", "çuval", "kg", "litre", "şişe", "takım", "çift"];
+
+  kok.innerHTML = `${ust(yeni ? "Yeni ürün" : "Ürünü düzenle", "", true)}
+    <form class="sayfa" id="f">
+      <div id="hata"></div>
+      <div class="kart">
+        <label class="alan"><span>Ürün adı *</span><input type="text" name="ad" value="${e(u.ad)}" placeholder="ör. Gıda kolisi, Battaniye, Un (5 kg)" required></label>
+        <div class="iki">
+          <label class="alan"><span>Birim</span><input type="text" name="birim" list="birimler" value="${e(u.birim)}"></label>
+          <label class="alan"><span>Kritik seviye</span><input type="text" inputmode="decimal" name="kritik" value="${miktar(u.kritikSeviye).replace(/\./g, "")}"></label>
+        </div>
+        <datalist id="birimler">${BIRIMLER.map(b => `<option value="${b}">`).join("")}</datalist>
+        <label class="alan"><span>Barkod</span>
+          <div class="satir"><input type="text" name="barkod" value="${e(u.barkod || "")}" inputmode="numeric" autocomplete="off" style="flex:1">
+          <button type="button" class="dugme ikincil kucuk" id="okut">📷 Okut</button></div></label>
+        <label class="alan"><span>Son kullanma tarihi (varsa)</span><input type="date" name="skt" value="${u.sonKullanmaTarihi || ""}"></label>
+        ${yeni ? `<label class="alan"><span>Şu an depodaki miktar (isteğe bağlı)</span><input type="text" inputmode="decimal" name="baslangic" placeholder="0"></label>` : ""}
+      </div>
+      <button class="dugme" id="kaydet">${yeni ? "Ürünü ekle" : "Kaydet"}</button>
+      ${yeni ? "" : `<button type="button" class="dugme duz" id="pasif" style="width:100%;margin-top:6px">Ürünü listeden kaldır (pasife al)</button>`}
+      <div class="bosluk"></div>
+    </form>`;
+
+  const f = $("#f");
+  $("#okut").onclick = async () => { const k = await barkodOku(); if (k) f.barkod.value = k; };
+  const govde = aktif => ({
+    ad: f.ad.value.trim(), birim: f.birim.value.trim() || "adet", barkod: f.barkod.value.trim() || null,
+    kritikSeviye: Math.max(0, sayi(f.kritik.value) || 0), sonKullanmaTarihi: f.skt.value || null, aktif,
+  });
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    if (f.ad.value.trim().length < 2) return ($("#hata").innerHTML = `<div class="hata">Ürün adını yazın.</div>`);
+    const d = $("#kaydet"); d.disabled = true;
+    try {
+      let k;
+      if (yeni) {
+        k = await api("/api/urunler", { yontem: "POST", govde: govde(true) });
+        const b = sayi(f.baslangic.value);
+        if (b > 0) await api(`/api/urunler/${k.id}/hareket`, { yontem: "POST", govde: { tip: "Giris", miktar: b, aciklama: "Açılış stoku", bagisciId: null } });
+      } else {
+        k = await api(`/api/urunler/${id}`, { yontem: "PUT", govde: govde(true) });
+      }
+      balon(yeni ? "Ürün eklendi." : "Ürün güncellendi.", "iyi");
+      git(`#/urun/${k.id}`, true);
+    } catch (h) {
+      $("#hata").innerHTML = `<div class="hata">${e(h.message)}</div>`;
+      window.scrollTo(0, 0);
+      d.disabled = false;
+    }
+  };
+  const p = $("#pasif");
+  if (p) p.onclick = async () => {
+    if (!confirm("Ürün listeden kaldırılsın mı? Geçmiş hareketleri silinmez.")) return;
+    try { await api(`/api/urunler/${id}`, { yontem: "PUT", govde: govde(false) }); balon("Ürün listeden kaldırıldı."); git("#/depo", true); }
+    catch (h) { balon(h.message, "kotu"); }
+  };
+  if (yeni) f.ad.focus();
+}
+
+async function sayimEkrani() {
+  const kayitlar = JSON.parse(sessionStorage.getItem("sayim") || "[]");
+  let urun = null;
+  kok.innerHTML = `${ust("Sayım", `<button class="sag" id="bitir">Bitir</button>`, true)}
+    <div class="sayfa">
+      <div class="bilgi">Ürünün barkodunu okutun, raftaki gerçek miktarı yazıp kaydedin. Sistem farkı otomatik düzeltir.</div>
+      <button class="dugme" id="okut">📷 Barkod okut</button>
+      <div class="arama"><input type="search" id="elle" placeholder="El terminali / barkodu elle yazın" enterkeyhint="go" autocomplete="off" inputmode="numeric"></div>
+      <div id="urunAlan"></div>
+      <div class="kart"><h3>Bu sayımda (${kayitlar.length})</h3><div id="sayilanlar"></div></div>
+    </div>`;
+
+  function listeCiz() {
+    $("#sayilanlar").innerHTML = kayitlar.length ? kayitlar.slice().reverse().map(k => `
+      <div class="hareket"><div><b>${e(k.ad)}</b><div class="soluk kucuk">Sistem ${miktar(k.onceki)} → Sayılan ${miktar(k.sayilan)} ${e(k.birim)}</div></div>
+      <span class="${k.sayilan - k.onceki >= 0 ? "arti" : "eksi"}">${k.sayilan - k.onceki > 0 ? "+" : ""}${miktar(k.sayilan - k.onceki)}</span></div>`).join("")
+      : `<p class="soluk" style="margin:0">Henüz ürün sayılmadı.</p>`;
+  }
+  function urunCiz() {
+    if (!urun) { $("#urunAlan").innerHTML = ""; return; }
+    $("#urunAlan").innerHTML = `
+      <form class="kart" id="sf" style="margin-top:14px">
+        <h2>${e(urun.ad)}</h2>
+        <p class="soluk" style="margin-top:0">Sistemde: <b>${miktar(urun.stokMiktari)} ${e(urun.birim)}</b></p>
+        <label class="alan"><span>Saydığınız miktar (${e(urun.birim)})</span>
+          <input type="text" inputmode="decimal" id="sayilan" autocomplete="off" style="font-size:24px;font-weight:800;text-align:center"></label>
+        <div id="sHata"></div>
+        <button class="dugme" id="skaydet">Kaydet ve sıradakine geç</button>
+      </form>`;
+    setTimeout(() => $("#sayilan").focus(), 200);
+    $("#sf").onsubmit = async ev => {
+      ev.preventDefault();
+      const m = sayi($("#sayilan").value);
+      if (isNaN(m) || m < 0) return ($("#sHata").innerHTML = `<div class="hata">Geçerli bir miktar girin.</div>`);
+      $("#skaydet").disabled = true;
+      try {
+        const once = urun.stokMiktari;
+        const yeniU = await api(`/api/urunler/${urun.id}/hareket`, { yontem: "POST", govde: { tip: "Sayim", miktar: m, aciklama: "Sayım", bagisciId: null } });
+        kayitlar.push({ ad: yeniU.ad, birim: yeniU.birim, onceki: once, sayilan: m });
+        sessionStorage.setItem("sayim", JSON.stringify(kayitlar));
+        Telefon.titret();
+        balon(`${yeniU.ad}: ${miktar(m)} ${yeniU.birim} kaydedildi`, "iyi");
+        urun = null; urunCiz(); listeCiz();
+        $("h3", $("#sayilanlar").parentElement).textContent = `Bu sayımda (${kayitlar.length})`;
+      } catch (h) {
+        $("#sHata").innerHTML = `<div class="hata">${e(h.message)}</div>`;
+        $("#skaydet").disabled = false;
+      }
+    };
+  }
+  async function bul(kod) {
+    if (!kod) return;
+    const u = await barkodIsle(kod, "sayim");
+    if (u) { urun = u; urunCiz(); }
+  }
+  $("#okut").onclick = async () => bul(await barkodOku());
+  $("#elle").onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); const k = ev.target.value.trim(); ev.target.value = ""; bul(k); } };
+  $("#bitir").onclick = () => {
+    if (kayitlar.length && !confirm(`${kayitlar.length} ürün sayıldı. Sayım listesi temizlensin mi? (Kayıtlar zaten depoya işlendi.)`)) return;
+    sessionStorage.removeItem("sayim");
+    git("#/depo", true);
+  };
+  listeCiz();
 }
 
 // =====================================================================

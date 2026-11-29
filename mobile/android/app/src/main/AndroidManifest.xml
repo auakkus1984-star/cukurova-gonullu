@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -8,7 +9,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Kamera izni bilerek İSTENMİYOR: fotoğraf/video telefonun kendi kamera uygulamasıyla çekilir. -->
+    <!-- Kamera: depo barkod okuyucusu için (fotoğraf/video telefonun kendi kamera uygulamasıyla çekilir) -->
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
@@ -33,7 +35,8 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/uygulama_adi"
         android:theme="@style/Tema"
-        android:supportsRtl="false">
+        android:supportsRtl="false"
+        android:hardwareAccelerated="true">
 
         <activity
             android:name=".AnaAktivite"
@@ -47,6 +50,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Barkod okuyucu ekranı telefonu dik tutarken de çalışsın -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="screenOrientation" />
 
         <service
             android:name=".BildirimIsi"

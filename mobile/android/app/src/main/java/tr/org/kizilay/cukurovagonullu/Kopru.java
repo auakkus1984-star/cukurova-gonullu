@@ -34,6 +34,11 @@ public class Kopru {
     }
 
     @JavascriptInterface
+    public void barkodOku() {
+        aktivite.runOnUiThread(aktivite::barkodBaslat);
+    }
+
+    @JavascriptInterface
     public String surum() { return aktivite.surum(); }
 
     @JavascriptInterface

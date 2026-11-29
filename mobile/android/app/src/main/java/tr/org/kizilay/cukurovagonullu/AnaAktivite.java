@@ -21,6 +21,11 @@ import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
+import com.google.zxing.integration.android.IntentIntegrator;
+import com.google.zxing.integration.android.IntentResult;
+
+import org.json.JSONObject;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,6 +47,7 @@ public class AnaAktivite extends Activity {
     private static final int DOSYA_SEC = 13;
     private static final int IZIN_KONUM = 21;
     private static final int IZIN_BILDIRIM = 22;
+    private static final int IZIN_KAMERA = 23;
 
     private WebView web;
     private ValueCallback<Uri[]> dosyaGeriDonus;
@@ -49,6 +55,7 @@ public class AnaAktivite extends Activity {
     private File cekilenFotoDosyasi;
     private String bekleyenKonumKaynagi;
     private GeolocationPermissions.Callback bekleyenKonumCevabi;
+    private WebChromeClient.FileChooserParams bekleyenCekim;
 
     private static final Map<String, String> TURLER = new HashMap<>();
     static {
@@ -178,40 +185,64 @@ public class AnaAktivite extends Activity {
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> geriDonus, FileChooserParams p) {
             if (dosyaGeriDonus != null) dosyaGeriDonus.onReceiveValue(null);
             dosyaGeriDonus = geriDonus;
-
-            String turler = String.join(",", p.getAcceptTypes());
-            boolean video = turler.contains("video");
-            try {
-                if (p.isCaptureEnabled() && video) {
-                    Intent i = new Intent(MediaStore.ACTION_VIDEO_CAPTURE);
-                    i.putExtra(MediaStore.EXTRA_DURATION_LIMIT, 30);
-                    i.putExtra(MediaStore.EXTRA_SIZE_LIMIT, 55L * 1024 * 1024);
-                    i.putExtra(MediaStore.EXTRA_VIDEO_QUALITY, 1);
-                    startActivityForResult(i, KAMERA_VIDEO);
-                } else if (p.isCaptureEnabled()) {
-                    File klasor = new File(getCacheDir(), "cekim");
-                    if (!klasor.exists() && !klasor.mkdirs()) throw new IOException("klasör");
-                    cekilenFotoDosyasi = new File(klasor, "foto_" + System.currentTimeMillis() + ".jpg");
-                    cekilenFoto = FileProvider.getUriForFile(AnaAktivite.this, getPackageName() + ".dosyalar", cekilenFotoDosyasi);
-                    Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-                    i.putExtra(MediaStore.EXTRA_OUTPUT, cekilenFoto);
-                    i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    startActivityForResult(i, KAMERA_FOTO);
-                } else {
-                    startActivityForResult(p.createIntent(), DOSYA_SEC);
-                }
+            if (p.isCaptureEnabled() && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                bekleyenCekim = p;
+                requestPermissions(new String[]{Manifest.permission.CAMERA}, IZIN_KAMERA);
                 return true;
-            } catch (Exception e) {
-                dosyaGeriDonus = null;
-                Toast.makeText(AnaAktivite.this, "Kamera açılamadı.", Toast.LENGTH_LONG).show();
-                return false;
             }
+            return kameraAc(p);
         }
+    }
+
+    private boolean kameraAc(WebChromeClient.FileChooserParams p) {
+        String turler = String.join(",", p.getAcceptTypes());
+        boolean video = turler.contains("video");
+        try {
+            if (p.isCaptureEnabled() && video) {
+                Intent i = new Intent(MediaStore.ACTION_VIDEO_CAPTURE);
+                i.putExtra(MediaStore.EXTRA_DURATION_LIMIT, 30);
+                i.putExtra(MediaStore.EXTRA_SIZE_LIMIT, 55L * 1024 * 1024);
+                i.putExtra(MediaStore.EXTRA_VIDEO_QUALITY, 1);
+                startActivityForResult(i, KAMERA_VIDEO);
+            } else if (p.isCaptureEnabled()) {
+                File klasor = new File(getCacheDir(), "cekim");
+                if (!klasor.exists() && !klasor.mkdirs()) throw new IOException("klasör");
+                cekilenFotoDosyasi = new File(klasor, "foto_" + System.currentTimeMillis() + ".jpg");
+                cekilenFoto = FileProvider.getUriForFile(this, getPackageName() + ".dosyalar", cekilenFotoDosyasi);
+                Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                i.putExtra(MediaStore.EXTRA_OUTPUT, cekilenFoto);
+                i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivityForResult(i, KAMERA_FOTO);
+            } else {
+                startActivityForResult(p.createIntent(), DOSYA_SEC);
+            }
+            return true;
+        } catch (Exception e) {
+            if (dosyaGeriDonus != null) dosyaGeriDonus.onReceiveValue(null);
+            dosyaGeriDonus = null;
+            Toast.makeText(this, "Kamera açılamadı.", Toast.LENGTH_LONG).show();
+            return true;
+        }
+    }
+
+    /** Depo: barkod okuyucuyu açar; sonuç window.barkodGeldi(kod) ile arayüze döner. */
+    void barkodBaslat() {
+        IntentIntegrator ii = new IntentIntegrator(this);
+        ii.setPrompt("Barkodu kırmızı çizginin üzerine getirin");
+        ii.setBeepEnabled(true);
+        ii.setOrientationLocked(false);
+        ii.initiateScan();
     }
 
     @Override
     protected void onActivityResult(int istek, int sonuc, Intent veri) {
         super.onActivityResult(istek, sonuc, veri);
+        if (istek == IntentIntegrator.REQUEST_CODE) {
+            IntentResult r = IntentIntegrator.parseActivityResult(istek, sonuc, veri);
+            String kod = r != null ? r.getContents() : null;
+            web.evaluateJavascript("window.barkodGeldi && window.barkodGeldi(" + (kod == null ? "null" : JSONObject.quote(kod)) + ")", null);
+            return;
+        }
         if (dosyaGeriDonus == null) return;
         Uri[] secilen = null;
         if (sonuc == RESULT_OK) {
@@ -235,6 +266,18 @@ public class AnaAktivite extends Activity {
     @Override
     public void onRequestPermissionsResult(int istek, String[] izinler, int[] sonuclar) {
         super.onRequestPermissionsResult(istek, izinler, sonuclar);
+        if (istek == IZIN_KAMERA && bekleyenCekim != null) {
+            WebChromeClient.FileChooserParams p = bekleyenCekim;
+            bekleyenCekim = null;
+            if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                kameraAc(p);
+            } else {
+                if (dosyaGeriDonus != null) dosyaGeriDonus.onReceiveValue(null);
+                dosyaGeriDonus = null;
+                Toast.makeText(this, "Fotoğraf çekmek için kamera izni gerekli.", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         if (istek == IZIN_KONUM && bekleyenKonumCevabi != null) {
             bekleyenKonumCevabi.invoke(bekleyenKonumKaynagi, konumIzniVar(), false);
             bekleyenKonumCevabi = null;
