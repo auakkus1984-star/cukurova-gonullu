@@ -38,17 +38,28 @@
 </div>
 
 <div id="uygulama" class="gizli">
-  <header><div class="ic">
-    <img src="/img/logo-beyaz.png" alt="">
-    <div class="ad">Şube Paneli<small>Türk Kızılay Adana Çukurova</small></div>
-    <div class="kisi"><div class="av" id="av"></div><span id="kisiAd"></span><button id="cikis">Çıkış</button></div>
-  </div></header>
-  <nav class="sekme"><div class="ic" id="sekmeler"></div></nav>
-  <main id="icerik"></main>
-  <div class="altimza"><span><b>Ay Yazılım</b> · Geleceği yazıyoruz · Her Zaman Bin Adım Önde...</span><img src="/img/ataturk-imza.png" alt="Atatürk imzası" title="Bütün ümidim gençliktedir."><i>“Bütün ümidim gençliktedir.”</i></div>
+  <aside id="menu">
+    <div class="marka"><img src="/img/logo-beyaz.png" alt=""><div>Şube Paneli<small>Adana Çukurova</small></div></div>
+    <nav id="menuListe"></nav>
+    <div class="menu-alt">
+      <div class="kisi"><div class="av" id="av"></div><div><b id="kisiAd"></b><small id="kisiRol"></small></div></div>
+      <div class="menu-baglar"><button class="bag-b" id="sifreDegistir">Şifre değiştir</button> · <button class="bag-b" id="cikis">Çıkış</button></div>
+      <div class="menu-imza"><div><b>Ay Yazılım</b> · Geleceği yazıyoruz</div><img src="/img/ataturk-imza-beyaz.png" alt="Atatürk imzası" title="Bütün ümidim gençliktedir."><i>“Bütün ümidim gençliktedir.”</i></div>
+    </div>
+  </aside>
+  <div class="ana">
+    <header class="ust-serit"><button id="menuAc" aria-label="Menü">☰</button><img src="/img/logo-beyaz.png" alt=""><b id="ustBaslik">Şube Paneli</b></header>
+    <main id="icerik"></main>
+  </div>
+  <div id="menuPerde"></div>
 </div>
 
 <div id="pencere"></div>
-<script src="panel.js"></script>
+<div id="balon"></div>
+<script src="cekirdek.js"></script>
+<script src="m-saha.js"></script>
+<script src="m-ofis.js"></script>
+<script src="m-mali.js"></script>
+<script src="baslat.js"></script>
 </body>
 </html>
