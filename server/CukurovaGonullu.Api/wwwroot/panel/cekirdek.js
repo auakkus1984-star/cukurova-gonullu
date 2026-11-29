@@ -249,7 +249,7 @@ function yazdir(baslik, govde, { yatay = false } = {}) {
   </style></head><body>
   <div class="bas"><img src="${location.origin}/logo.png"><div><b>Türk Kızılay Adana Çukurova Şubesi</b><small>${e(baslik)}</small></div></div>
   ${govde}
-  <div class="alt"><span>Çukurova Gönüllü · Ay Yazılım tarafından şubeye armağandır</span><span>${new Date().toLocaleString("tr-TR")} · ${e(oturum?.kullanici?.adSoyad || "")}</span></div>
+  <div class="alt"><span>Çukurova Gönüllü · © Ay Yazılım tarafından yapılmıştır · Tüm hakları saklıdır</span><span>${new Date().toLocaleString("tr-TR")} · ${e(oturum?.kullanici?.adSoyad || "")}</span></div>
   <script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);
   w.document.close();
 }
