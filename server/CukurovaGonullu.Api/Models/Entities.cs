@@ -476,3 +476,31 @@ public class UyeAidati
     public bool Iptal { get; set; }
     public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
 }
+
+/// <summary>Elle girilen gönüllü hizmet saati (etkinlik, stant, ofis desteği…). Teslimat ve çağrı saatleri otomatik hesaplanır.</summary>
+public class GonulluSaati
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid KullaniciId { get; set; }
+    public DateOnly Tarih { get; set; }
+    public decimal Saat { get; set; }
+    public string Tur { get; set; } = "Etkinlik";
+    public string Aciklama { get; set; } = "";
+    public Guid GirenId { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Basılan teşekkür belgesi; üzerindeki kodla internetten doğrulanır.</summary>
+public class TesekkurBelgesi
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Kod { get; set; } = "";
+    public Guid KullaniciId { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public int Yil { get; set; }
+    public decimal Saat { get; set; }
+    public int TeslimatSayisi { get; set; }
+    public int CagriKatilim { get; set; }
+    public Guid OlusturanId { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+}

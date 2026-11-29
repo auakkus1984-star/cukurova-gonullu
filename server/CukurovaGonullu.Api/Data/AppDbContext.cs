@@ -31,11 +31,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<MaliKayit> MaliKayitlar => Set<MaliKayit>();
     public DbSet<BagisMakbuzu> BagisMakbuzlari => Set<BagisMakbuzu>();
     public DbSet<UyeAidati> UyeAidatlari => Set<UyeAidati>();
+    public DbSet<GonulluSaati> GonulluSaatleri => Set<GonulluSaati>();
+    public DbSet<TesekkurBelgesi> TesekkurBelgeleri => Set<TesekkurBelgesi>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.HasSequence<int>("gorev_sira").StartsAt(1001);
         b.Entity<Ayar>().HasKey(x => x.Anahtar);
+        b.Entity<GonulluSaati>(e => { e.Property(x => x.Saat).HasPrecision(6, 2); e.HasIndex(x => new { x.KullaniciId, x.Tarih }); });
+        b.Entity<TesekkurBelgesi>(e => { e.Property(x => x.Saat).HasPrecision(8, 2); e.HasIndex(x => x.Kod).IsUnique(); });
         b.Entity<MaliHesap>(e =>
         {
             e.Property(x => x.Tur).HasConversion<string>().HasMaxLength(12);
