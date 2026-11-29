@@ -104,6 +104,31 @@ details summary{color:var(--k);font-weight:600;cursor:pointer}
 /* Doğrula */
 .dogrula{display:flex;gap:10px;max-width:520px}
 .dogrula input{text-transform:uppercase;letter-spacing:2px;font-weight:700}
+/* Faaliyetler */
+.fa-izgara{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:900px){.fa-izgara{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.fa-izgara{grid-template-columns:1fr}}
+.fa-kart{background:#fff;border:1px solid var(--c);border-radius:18px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;padding:0}
+.fa-kart:hover{box-shadow:0 10px 30px rgba(0,0,0,.08);transform:translateY(-2px);transition:.15s}
+.fa-kapak{aspect-ratio:4/3;background:var(--z) center/cover;position:relative;display:grid;place-items:center;color:var(--s)}
+.fa-kapak .say{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;font-size:12.5px;padding:3px 8px}
+.fa-kapak .oynat{width:56px;height:56px;border-radius:50%;background:rgba(179,18,43,.9);color:#fff;display:grid;place-items:center;font-size:22px}
+.fa-ic{padding:14px 16px 18px}
+.fa-ic .tarih{color:var(--k);font-weight:700;font-size:13px}
+.fa-ic h3{margin:4px 0 6px;font-size:17px;line-height:1.3}
+.fa-ic p{margin:0;color:var(--s);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.btn.ikincil{background:#fff;color:var(--k);border:1.5px solid var(--k)}
+.isik{position:fixed;inset:0;z-index:100;background:rgba(15,10,11,.94);display:flex;flex-direction:column}
+.isik[hidden]{display:none}
+.isik-sahne{flex:1;display:grid;place-items:center;padding:56px 60px 10px;min-height:0}
+.isik-sahne img,.isik-sahne video{max-width:100%;max-height:100%;border-radius:8px}
+.isik-sahne iframe{width:min(960px,100%);aspect-ratio:16/9;border:0;border-radius:8px}
+.isik-alt{color:#fff;max-width:900px;margin:0 auto;padding:10px 20px 24px;text-align:center}
+.isik-alt b{font-size:18px}.isik-alt small{display:block;color:#BDB8B3;margin:2px 0 8px}.isik-alt p{margin:0;color:#E6E2DD;white-space:pre-line;max-height:22vh;overflow:auto}
+.isik-x{position:absolute;top:10px;right:14px;background:none;border:0;color:#fff;font-size:40px;cursor:pointer;z-index:2}
+.isik-o{position:absolute;top:45%;background:rgba(255,255,255,.12);border:0;color:#fff;font-size:34px;width:48px;height:64px;border-radius:12px;cursor:pointer;z-index:2}
+.isik-o.sol{left:10px}.isik-o.sag{right:10px}
+@media(max-width:560px){.isik-sahne{padding:52px 8px 8px}.isik-o{top:auto;bottom:16px;height:44px}}
 footer{background:#1F1A1B;color:#BDB8B3;padding:34px 0;font-size:14px}
 footer .kap{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 footer a{color:#fff}
@@ -122,6 +147,7 @@ footer figcaption{font-style:italic;font-size:13px}
     <div class="ad">Adana Çukurova Şubesi<small>Gönüllü Sistemi</small></div>
     <nav>
       <a href="#rakamlar">Rakamlarla</a>
+      <a href="#faaliyetler" id="navFaaliyet" style="display:none">Faaliyetler</a>
       <a href="#uygulama">Uygulama</a>
       <a href="#dogrula">Belge doğrula</a>
       <a class="ol" href="#gonullu-ol">Gönüllü ol</a>
@@ -164,6 +190,18 @@ footer figcaption{font-style:italic;font-size:13px}
     </div>
   </div>
 </section>
+
+<section id="faaliyetler" style="display:none">
+  <div class="kap">
+    <h2>Faaliyetlerimizden</h2>
+    <p class="alt">Kermeslerimiz, ziyaretlerimiz ve buluşmalarımızdan kareler.</p>
+    <div class="fa-izgara" id="faListe"></div>
+    <div style="text-align:center;margin-top:22px"><button class="btn ikincil" id="faDaha" style="display:none">Daha fazla göster</button></div>
+  </div>
+</section>
+
+<div id="isik" class="isik" hidden><button class="isik-x" aria-label="Kapat">×</button><button class="isik-o sol" aria-label="Önceki">‹</button><button class="isik-o sag" aria-label="Sonraki">›</button>
+  <div class="isik-sahne"></div><div class="isik-alt"></div></div>
 
 <section class="gri" id="gonullu-ol">
   <div class="kap form">
@@ -351,6 +389,58 @@ $("#dogrulaForm").onsubmit = ev => {
   const k = $("#kod").value.trim().toUpperCase();
   if (k.length >= 8) location.href = "/dogrula/" + encodeURIComponent(k);
 };
+
+// ---- Faaliyetlerimizden ----
+let faSayfa = 1, faTum = [];
+const fmtGun = d => new Date(d + "T00:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+async function faYukle() {
+  const r = await fetch("/api/paylasimlar?sayfa=" + faSayfa).catch(() => null);
+  if (!r || !r.ok) return;
+  const l = await r.json();
+  if (faSayfa === 1 && !l.length) return;
+  $("#faaliyetler").style.display = ""; $("#navFaaliyet").style.display = "";
+  const bas = faTum.length; faTum.push(...l);
+  $("#faListe").insertAdjacentHTML("beforeend", l.map((p, i) => {
+    const kapak = p.medyalar.find(m => m.tip === "Foto"), video = p.medyalar.some(m => m.tip === "Video") || p.youtube;
+    const bg = kapak ? `style="background-image:url('${kapak.adres}')"` : p.youtube ? `style="background-image:url('https://i.ytimg.com/vi/${p.youtube}/hqdefault.jpg')"` : "";
+    const sayi = p.medyalar.length + (p.youtube ? 1 : 0);
+    return `<button class="fa-kart" data-i="${bas + i}"><div class="fa-kapak" ${bg}>${!kapak && video ? '<span class="oynat">▶</span>' : !kapak ? "📷" : ""}${sayi > 1 ? `<span class="say">${sayi} ${video ? "📷🎥" : "📷"}</span>` : ""}</div>
+      <div class="fa-ic"><div class="tarih">${fmtGun(p.tarih)}${p.yer ? " · " + e(p.yer) : ""}</div><h3>${e(p.baslik)}</h3>${p.metin ? `<p>${e(p.metin)}</p>` : ""}</div></button>`;
+  }).join(""));
+  document.querySelectorAll(".fa-kart").forEach(k => k.onclick = () => isikAc(faTum[+k.dataset.i]));
+  $("#faDaha").style.display = l.length === 12 ? "" : "none";
+}
+$("#faDaha").onclick = () => { faSayfa++; faYukle(); };
+faYukle();
+let isikP = null, isikI = 0;
+function isikAc(p) {
+  isikP = p; isikI = 0;
+  const ogeler = [...p.medyalar.map(m => ({ tip: m.tip, adres: m.adres })), ...(p.youtube ? [{ tip: "YouTube", kimlik: p.youtube }] : [])];
+  isikP.ogeler = ogeler;
+  $("#isik").hidden = false; document.body.style.overflow = "hidden";
+  isikCiz();
+}
+function isikCiz() {
+  const o = isikP.ogeler, x = o[isikI], sahne = $(".isik-sahne");
+  sahne.innerHTML = !x ? "" : x.tip === "Video" ? `<video src="${x.adres}" controls autoplay playsinline></video>`
+    : x.tip === "YouTube" ? `<iframe src="https://www.youtube-nocookie.com/embed/${x.kimlik}?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="YouTube"></iframe>`
+    : `<img src="${x.adres}" alt="${e(isikP.baslik)}">`;
+  $(".isik-alt").innerHTML = `<b>${e(isikP.baslik)}</b><small>${fmtGun(isikP.tarih)}${isikP.yer ? " · " + e(isikP.yer) : ""}${o.length > 1 ? ` · ${isikI + 1} / ${o.length}` : ""}</small>${isikP.metin ? `<p>${e(isikP.metin)}</p>` : ""}`;
+  document.querySelectorAll(".isik-o").forEach(b => b.style.display = o.length > 1 ? "" : "none");
+}
+const isikKapat = () => { $("#isik").hidden = true; $(".isik-sahne").innerHTML = ""; document.body.style.overflow = ""; };
+$(".isik-x").onclick = isikKapat;
+$(".isik-o.sol").onclick = () => { isikI = (isikI - 1 + isikP.ogeler.length) % isikP.ogeler.length; isikCiz(); };
+$(".isik-o.sag").onclick = () => { isikI = (isikI + 1) % isikP.ogeler.length; isikCiz(); };
+addEventListener("keydown", ev => {
+  if ($("#isik").hidden) return;
+  if (ev.key === "Escape") isikKapat();
+  if (ev.key === "ArrowLeft") $(".isik-o.sol").click();
+  if (ev.key === "ArrowRight") $(".isik-o.sag").click();
+});
+let dokunX = null;
+$(".isik-sahne").addEventListener("touchstart", ev => { dokunX = ev.touches[0].clientX; }, { passive: true });
+$(".isik-sahne").addEventListener("touchend", ev => { if (dokunX === null) return; const d = ev.changedTouches[0].clientX - dokunX; if (Math.abs(d) > 50) $(d > 0 ? ".isik-o.sol" : ".isik-o.sag").click(); dokunX = null; });
 </script>
 </body>
 </html>

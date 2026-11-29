@@ -565,3 +565,31 @@ public class DogrulamaKodu
     /// <summary>"" = giriş doğrulaması, "Sifre" = şifremi unuttum. Şifre kodu girişte kullanılamaz.</summary>
     public string Amac { get; set; } = "";
 }
+
+/// <summary>Vitrindeki "Faaliyetlerimizden" paylaşımı: kermes, ziyaret, buluşma… (fotoğraf, kısa video, not)</summary>
+public class Paylasim
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Baslik { get; set; } = "";
+    public string? Metin { get; set; }
+    public DateOnly Tarih { get; set; }
+    public string? Yer { get; set; }
+    public string? YoutubeAdresi { get; set; }
+    public bool Yayinda { get; set; }
+    public Guid OlusturanId { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+    public DateTime? YayinTarihi { get; set; }
+    public List<PaylasimMedya> Medyalar { get; set; } = new();
+}
+
+public class PaylasimMedya
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid PaylasimId { get; set; }
+    public MedyaTipi Tip { get; set; }
+    public string DosyaYolu { get; set; } = "";
+    public string IcerikTipi { get; set; } = "";
+    public long Boyut { get; set; }
+    public int Sira { get; set; }
+    public DateTime YuklemeTarihi { get; set; } = DateTime.UtcNow;
+}

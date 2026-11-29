@@ -113,7 +113,7 @@ public class MedyaDeposu(IConfiguration cfg)
         var uzanti = dosya.ContentType switch
         {
             "image/jpeg" => ".jpg", "image/png" => ".png", "image/webp" => ".webp",
-            "video/mp4" => ".mp4", "video/3gpp" => ".3gp", "video/webm" => ".webm", "application/pdf" => ".pdf",
+            "video/mp4" => ".mp4", "video/3gpp" => ".3gp", "video/webm" => ".webm", "video/quicktime" => ".mov", "application/pdf" => ".pdf",
             _ => ".bin"
         };
         var simdi = DateTime.UtcNow;

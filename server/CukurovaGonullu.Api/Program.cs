@@ -113,6 +113,7 @@ app.UseRateLimiter();
 
 KullaniciEndpoints.Map(app);
 WebPushEndpoints.Map(app);
+PaylasimEndpoints.Map(app);
 BasvuruEndpoints.Map(app);
 HaneDepoEndpoints.Map(app);
 GorevEndpoints.Map(app);

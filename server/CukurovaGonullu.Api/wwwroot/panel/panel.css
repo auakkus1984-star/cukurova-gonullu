@@ -177,3 +177,18 @@ td .alt-satir{display:block;color:var(--s);font-size:12.5px}
 .sonuc-liste div:hover,.sonuc-liste div.s{background:var(--ka)}
 .ozet-satir{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--s);margin-bottom:12px}
 .ozet-satir b{color:var(--y)}
+/* Faaliyet paylaşımları */
+.pay-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.pay-kart{background:#fff;border:1px solid var(--c);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.pay-kart:hover{box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.pay-kapak{aspect-ratio:16/10;background:var(--z) center/cover;display:grid;place-items:center;color:var(--s);font-size:14px}
+.pay-ic{padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.pay-ic small{color:var(--s)}
+.pay-ust{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.medya-izgara .mb{position:absolute;top:6px;width:28px;height:28px;border-radius:8px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.medya-izgara .mb.sil{right:6px}.medya-izgara .mb.kap{right:40px}
+.yuk-satir{display:grid;grid-template-columns:1fr 160px 140px;gap:10px;align-items:center;font-size:13.5px;padding:6px 0;border-top:1px solid var(--z)}
+.yuk-satir span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yuk-satir .cubuk{height:8px;background:var(--z);border-radius:99px;overflow:hidden}.yuk-satir .cubuk i{display:block;height:100%;width:0;background:var(--k);transition:width .2s}
+.yuk-satir.hata small{color:var(--k);grid-column:1/-1}
+@media(max-width:620px){.yuk-satir{grid-template-columns:1fr 90px}.yuk-satir small{grid-column:1/-1}}

@@ -25,6 +25,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<OzelGun> OzelGunler => Set<OzelGun>();
     public DbSet<Ayar> Ayarlar => Set<Ayar>();
     public DbSet<WebAbonelik> WebAbonelikler => Set<WebAbonelik>();
+    public DbSet<Paylasim> Paylasimlar => Set<Paylasim>();
+    public DbSet<PaylasimMedya> PaylasimMedyalari => Set<PaylasimMedya>();
     public DbSet<Evrak> Evraklar => Set<Evrak>();
     public DbSet<EvrakEki> EvrakEkleri => Set<EvrakEki>();
     public DbSet<MaliHesap> MaliHesaplar => Set<MaliHesap>();
@@ -180,6 +182,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         });
 
         b.Entity<Bildirim>(e => e.HasIndex(x => new { x.KullaniciId, x.Tarih }));
+        b.Entity<Paylasim>(e => { e.HasIndex(x => new { x.Yayinda, x.Tarih }); e.HasMany(x => x.Medyalar).WithOne().HasForeignKey(m => m.PaylasimId).OnDelete(DeleteBehavior.Cascade); });
+        b.Entity<PaylasimMedya>(e => e.Property(x => x.Tip).HasConversion<string>());
         b.Entity<WebAbonelik>(e => { e.HasIndex(x => x.Endpoint).IsUnique(); e.HasIndex(x => x.KullaniciId); });
 
         b.Entity<StokHareketi>().HasOne(x => x.Bagisci).WithMany().HasForeignKey(x => x.BagisciId).OnDelete(DeleteBehavior.SetNull);
