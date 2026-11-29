@@ -180,4 +180,15 @@ public partial class GirisPenceresi : Window
         BaglantiYazisi.Text = "Bağlantı deneniyor…";
         BaglantiDurumu(await _api.SaglikAsync());
     }
+
+    private void Unuttum_Click(object sender, RoutedEventArgs e)
+    {
+        var p = new SifreUnuttumPenceresi(KullaniciAdi.Text.Trim()) { Owner = this };
+        if (p.ShowDialog() == true)
+        {
+            KullaniciAdi.Text = p.KullaniciAdiSonuc;
+            Sifre.Clear();
+            Sifre.Focus();
+        }
+    }
 }

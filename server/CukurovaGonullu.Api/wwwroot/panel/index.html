@@ -21,6 +21,21 @@
       <label><span>Kullanıcı adı</span><input name="ad" autocomplete="username" autocapitalize="none" required></label>
       <label><span>Şifre</span><input name="sifre" type="password" autocomplete="current-password" required></label>
       <button class="btn tam">Devam</button>
+      <div style="text-align:center;margin-top:8px"><button type="button" class="bag" id="unuttum">Şifremi unuttum</button></div>
+    </form>
+    <form id="unuttumAdim" class="gizli">
+      <p style="margin:0 0 14px;font-size:14.5px">Kullanıcı adınızı yazın; hesabınızdaki e-posta adresine şifre yenileme kodu gönderelim.</p>
+      <label><span>Kullanıcı adı</span><input name="ad" autocapitalize="none"></label>
+      <button class="btn tam">Kod gönder</button>
+      <div style="margin-top:10px"><button type="button" class="bag" data-geri>← Geri</button></div>
+    </form>
+    <form id="yeniSifreAdim" class="gizli">
+      <p style="margin:0 0 14px;font-size:14.5px"><b id="ysEposta"></b> adresine 6 haneli kod gönderdik. Kod 5 dakika geçerlidir.</p>
+      <label><span>Kod</span><input name="kod" class="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <label><span>Yeni şifre (en az 8 karakter)</span><input name="s1" type="password" autocomplete="new-password"></label>
+      <label><span>Yeni şifre (tekrar)</span><input name="s2" type="password" autocomplete="new-password"></label>
+      <button class="btn tam">Şifremi yenile</button>
+      <div style="display:flex;justify-content:space-between;margin-top:10px"><button type="button" class="bag" data-geri>← Geri</button><button type="button" class="bag" id="ysYeniden">Kodu yeniden gönder</button></div>
     </form>
     <form id="kodAdim" class="gizli">
       <p style="margin:0 0 14px;font-size:14.5px"><b id="kodEposta"></b> adresine 6 haneli bir doğrulama kodu gönderdik. Kod 5 dakika geçerlidir.</p>

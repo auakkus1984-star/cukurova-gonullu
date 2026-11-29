@@ -52,7 +52,12 @@
                     <TextBlock Text="Şifre" Style="{StaticResource Etiket}"/>
                     <PasswordBox x:Name="Sifre" FontSize="15" MinHeight="44" Margin="0,0,0,14"/>
     
-                    <CheckBox x:Name="Hatirla" Content="Kullanıcı adımı hatırla" IsChecked="True" FontSize="13" Margin="0,0,0,18"/>
+                    <DockPanel Margin="0,0,0,18">
+                        <TextBlock DockPanel.Dock="Right" FontSize="13" VerticalAlignment="Center">
+                            <Hyperlink Click="Unuttum_Click" Foreground="{StaticResource Kirmizi}">Şifremi unuttum</Hyperlink>
+                        </TextBlock>
+                        <CheckBox x:Name="Hatirla" Content="Kullanıcı adımı hatırla" IsChecked="True" FontSize="13" VerticalAlignment="Center"/>
+                    </DockPanel>
                 </StackPanel>
                 <StackPanel x:Name="KodAdimi" Visibility="Collapsed">
                     <Border Background="{StaticResource MaviAcik}" CornerRadius="8" Padding="14,10" Margin="0,0,0,16">

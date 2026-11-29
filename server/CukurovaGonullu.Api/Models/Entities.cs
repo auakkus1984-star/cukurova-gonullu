@@ -562,4 +562,6 @@ public class DogrulamaKodu
     public int Gonderim { get; set; } = 1;
     public bool Kullanildi { get; set; }
     public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+    /// <summary>"" = giriş doğrulaması, "Sifre" = şifremi unuttum. Şifre kodu girişte kullanılamaz.</summary>
+    public string Amac { get; set; } = "";
 }

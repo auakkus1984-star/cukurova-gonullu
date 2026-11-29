@@ -344,6 +344,43 @@ $("#yeniden").onclick = async () => {
   try { const v = await apiPost("/api/auth/kod-yeniden", { dogrulamaId }); gmesaj("i", "Yeni kod " + v.eposta + " adresine gönderildi."); }
   catch (x) { gmesaj("h", x.message); }
 };
+// ---- Şifremi unuttum ----
+let sifreKodId = null;
+const girisAdimi = id => ["sifreAdim", "kodAdim", "unuttumAdim", "yeniSifreAdim"].forEach(x => $("#" + x).classList.toggle("gizli", x !== id));
+$("#unuttum").onclick = () => { $("#unuttumAdim").ad.value = $("#sifreAdim").ad.value.trim(); gmesaj("", ""); girisAdimi("unuttumAdim"); $("#unuttumAdim").ad.focus(); };
+$$("[data-geri]").forEach(b => b.onclick = () => { gmesaj("", ""); girisAdimi("sifreAdim"); });
+$("#unuttumAdim").onsubmit = async ev => {
+  ev.preventDefault();
+  const f = ev.target, b = $("button.btn", f), ad = f.ad.value.trim();
+  if (!ad) return gmesaj("h", "Kullanıcı adınızı yazın.");
+  b.disabled = true; gmesaj("", "");
+  try {
+    const v = await apiPost("/api/auth/sifre-unuttum", { kullaniciAdi: ad });
+    sifreKodId = v.dogrulamaId; $("#ysEposta").textContent = v.eposta;
+    $("#yeniSifreAdim").reset(); girisAdimi("yeniSifreAdim"); $("#yeniSifreAdim").kod.focus();
+  } catch (x) { gmesaj("h", x.message); }
+  b.disabled = false;
+};
+$("#ysYeniden").onclick = async () => {
+  try { const v = await apiPost("/api/auth/kod-yeniden", { dogrulamaId: sifreKodId }); gmesaj("i", "Yeni kod " + v.eposta + " adresine gönderildi."); }
+  catch (x) { gmesaj("h", x.message); }
+};
+$("#yeniSifreAdim").kod.oninput = ev => { ev.target.value = ev.target.value.replace(/\D/g, ""); };
+$("#yeniSifreAdim").onsubmit = async ev => {
+  ev.preventDefault();
+  const f = ev.target, b = $("button.btn", f);
+  if (f.kod.value.length !== 6) return gmesaj("h", "E-postanıza gelen 6 haneli kodu yazın.");
+  if (f.s1.value.length < 8) return gmesaj("h", "Yeni şifre en az 8 karakter olmalı.");
+  if (f.s1.value !== f.s2.value) return gmesaj("h", "Şifreler aynı değil.");
+  b.disabled = true;
+  try {
+    const v = await apiPost("/api/auth/sifre-yenile", { dogrulamaId: sifreKodId, kod: f.kod.value, yeniSifre: f.s1.value });
+    girisAdimi("sifreAdim"); $("#sifreAdim").ad.value = v.kullaniciAdi; $("#sifreAdim").sifre.value = ""; $("#sifreAdim").sifre.focus();
+    gmesaj("i", "Şifreniz yenilendi. Yeni şifrenizle giriş yapın.");
+  } catch (x) { gmesaj("h", x.message); }
+  b.disabled = false;
+};
+
 function girisTamam(v) {
   if (!OFIS.includes(v.kullanici.rol)) {
     gmesaj("u", "Saha personeli bu paneli kullanamaz. Görevleriniz için Çukurova Gönüllü telefon uygulamasını kullanın.");
@@ -363,7 +400,7 @@ function cikisYap(not) {
   $$("#pencere .perde").forEach(x => x.remove()); pencereYigini.length = 0;
   blobUrlOnbellek.forEach(u => URL.revokeObjectURL(u)); blobUrlOnbellek.clear();
   $("#uygulama").classList.add("gizli"); $("#girisEkran").classList.remove("gizli");
-  $("#kodAdim").classList.add("gizli"); $("#sifreAdim").classList.remove("gizli");
+  girisAdimi("sifreAdim");
   gmesaj("u", not || "");
 }
 function sifreDegistirPenceresi() {

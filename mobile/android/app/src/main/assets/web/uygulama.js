@@ -298,7 +298,7 @@ async function girisEkrani() {
   const f = $("#f");
   f.ad.value = localStorage.getItem("sonKullaniciAdi") || "";
   (f.ad.value ? f.sifre : f.ad).focus();
-  $("#unuttum").onclick = () => balon("Şifrenizi şube yöneticinizden sıfırlamasını isteyin; size geçici şifre verilecek.");
+  $("#unuttum").onclick = () => sifreUnuttum(f.ad.value.trim());
   f.onsubmit = async ev => {
     ev.preventDefault();
     $("#hata").innerHTML = "";
@@ -359,6 +359,65 @@ function kodAdimi(c) {
       if (/tekrar giriş/.test(h.message)) setTimeout(() => girisEkrani(), 1800);
       d.disabled = false; d.textContent = "Doğrula ve gir"; giris.select();
     }
+  };
+}
+
+// Şifremi unuttum: e-postaya kod → kodla yeni şifre
+function sifreUnuttum(ad) {
+  const kutu = $("#f");
+  const hata = m => { $("#hata").innerHTML = m ? `<div class="hata">${e(m)}</div>` : ""; };
+  kutu.innerHTML = `
+    <h2>Şifremi unuttum</h2>
+    <p class="soluk" style="margin:0 0 14px">Kullanıcı adınızı yazın; hesabınızdaki e-posta adresine şifre yenileme kodu gönderelim.</p>
+    <div id="hata"></div>
+    <label class="alan"><span>Kullanıcı adı</span><input type="text" name="ad" autocapitalize="none" spellcheck="false" value="${e(ad || localStorage.getItem("sonKullaniciAdi") || "")}"></label>
+    <button class="dugme" id="kodIste">Kod gönder</button>
+    <button type="button" class="dugme duz" id="geri">Geri dön</button>`;
+  $("#geri").onclick = () => girisEkrani();
+  kutu.onsubmit = async ev => {
+    ev.preventDefault(); hata("");
+    const kAd = kutu.ad.value.trim();
+    if (!kAd) return hata("Kullanıcı adınızı yazın.");
+    const d = $("#kodIste"); d.disabled = true; d.textContent = "Gönderiliyor…";
+    try { yeniSifreAdimi(await api("/api/auth/sifre-unuttum", { yontem: "POST", govde: { kullaniciAdi: kAd } })); }
+    catch (h) { hata(h.message); d.disabled = false; d.textContent = "Kod gönder"; }
+  };
+}
+function yeniSifreAdimi(c) {
+  const kutu = $("#f");
+  const hata = m => { $("#hata").innerHTML = m ? `<div class="hata">${e(m)}</div>` : ""; };
+  kutu.innerHTML = `
+    <h2>Yeni şifre</h2>
+    <div class="bilgi" style="margin-top:8px">📧 <b>${e(c.eposta)}</b> adresine 6 haneli bir kod gönderdik. 5 dakika geçerli. Gelen kutusunda yoksa Spam klasörüne bakın.</div>
+    <div id="hata"></div>
+    <label class="alan"><span>Kod</span><input type="tel" name="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="font-size:28px;font-weight:800;text-align:center;letter-spacing:8px"></label>
+    <label class="alan"><span>Yeni şifre (en az 8 karakter)</span><input type="password" name="s1" autocomplete="new-password"></label>
+    <label class="alan"><span>Yeni şifre (tekrar)</span><input type="password" name="s2" autocomplete="new-password"></label>
+    <button class="dugme" id="kaydet">Şifremi yenile</button>
+    <div class="dugmeler" style="margin-top:8px">
+      <button type="button" class="dugme duz" id="yeniden">Kodu tekrar gönder</button>
+      <button type="button" class="dugme duz" id="geri">Geri dön</button>
+    </div>`;
+  kutu.kod.focus();
+  $("#geri").onclick = () => girisEkrani();
+  $("#yeniden").onclick = async () => {
+    try { const r = await api("/api/auth/kod-yeniden", { yontem: "POST", govde: { dogrulamaId: c.dogrulamaId } }); balon(`Yeni kod ${r.eposta} adresine gönderildi.`, "iyi"); }
+    catch (h) { hata(h.message); }
+  };
+  kutu.onsubmit = async ev => {
+    ev.preventDefault(); hata("");
+    const kod = kutu.kod.value.replace(/\D/g, "");
+    if (kod.length !== 6) return hata("E-postanıza gelen 6 haneli kodu yazın.");
+    if (kutu.s1.value.length < 8) return hata("Yeni şifre en az 8 karakter olmalı.");
+    if (kutu.s1.value !== kutu.s2.value) return hata("Şifreler aynı değil.");
+    const d = $("#kaydet"); d.disabled = true; d.textContent = "Kaydediliyor…";
+    try {
+      const r = await api("/api/auth/sifre-yenile", { yontem: "POST", govde: { dogrulamaId: c.dogrulamaId, kod, yeniSifre: kutu.s1.value } });
+      localStorage.setItem("sonKullaniciAdi", r.kullaniciAdi);
+      await girisEkrani();
+      balon("Şifreniz yenilendi. Yeni şifrenizle giriş yapın.", "iyi");
+      const f = $("#f"); if (f?.ad) { f.ad.value = r.kullaniciAdi; f.sifre.focus(); }
+    } catch (h) { hata(h.message); d.disabled = false; d.textContent = "Şifremi yenile"; }
   };
 }
 

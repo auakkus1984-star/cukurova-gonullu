@@ -146,6 +146,15 @@ public class ApiIstemci
     public async Task DogrulaAsync(Guid dogrulamaId, string kod) =>
         OturumAc(await Gonder<GirisCevabi>("api/auth/dogrula", new { dogrulamaId, kod }));
 
+    public async Task<(Guid Id, string Eposta)> SifreUnuttumAsync(string kullaniciAdi)
+    {
+        var j = await Gonder<JsonElement>("api/auth/sifre-unuttum", new { kullaniciAdi });
+        return (j.GetProperty("dogrulamaId").GetGuid(), j.GetProperty("eposta").GetString() ?? "");
+    }
+
+    public async Task<string> SifreYenileAsync(Guid dogrulamaId, string kod, string yeniSifre) =>
+        (await Gonder<JsonElement>("api/auth/sifre-yenile", new { dogrulamaId, kod, yeniSifre })).GetProperty("kullaniciAdi").GetString() ?? "";
+
     public async Task<string> KodYenidenAsync(Guid dogrulamaId) =>
         (await Gonder<JsonElement>("api/auth/kod-yeniden", new { dogrulamaId })).GetProperty("eposta").GetString() ?? "";
 

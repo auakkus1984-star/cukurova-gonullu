@@ -16,6 +16,8 @@ public record KullaniciGuncelleIstegi(string AdSoyad, string? Telefon, Rol Rol, 
 public record DogrulaIstegi(Guid DogrulamaId, string Kod);
 public record KodYenidenIstegi(Guid DogrulamaId);
 public record EpostaIstegi(string Eposta);
+public record SifreUnuttumIstegi(string KullaniciAdi);
+public record SifreYenileIstegi(Guid DogrulamaId, string Kod, string YeniSifre);
 
 public static class KullaniciEndpoints
 {
@@ -108,7 +110,7 @@ public static class KullaniciEndpoints
         auth.MapPost("/dogrula", async (DogrulaIstegi i, AppDbContext db, TokenServisi ts, IslemKaydedici log) =>
         {
             var d = await db.DogrulamaKodlari.FindAsync(i.DogrulamaId);
-            if (d is null || d.Kullanildi || d.SonGecerlilik < DateTime.UtcNow)
+            if (d is null || d.Kullanildi || d.SonGecerlilik < DateTime.UtcNow || d.Amac != "")
                 return Results.Problem("Kodun süresi doldu. Lütfen tekrar giriş yapın.", statusCode: 401);
             if (d.Deneme >= 5)
                 return Results.Problem("Çok fazla hatalı deneme. Lütfen tekrar giriş yapın.", statusCode: 401);
@@ -139,9 +141,61 @@ public static class KullaniciEndpoints
             var kod = EpostaServisi.YeniKod();
             d.KodOzeti = EpostaServisi.Ozet(kod); d.SonGecerlilik = DateTime.UtcNow.AddMinutes(5); d.Deneme = 0; d.Gonderim++;
             await db.SaveChangesAsync();
-            return await eposta.KodGonderAsync(k.Eposta, k.AdSoyad, kod)
+            return await eposta.KodGonderAsync(k.Eposta, k.AdSoyad, kod, d.Amac == "Sifre")
                 ? Results.Ok(new { eposta = EpostaServisi.Maskele(k.Eposta) })
                 : Results.Problem("Kod gönderilemedi.", statusCode: 503);
+        }).AllowAnonymous().RequireRateLimiting("giris");
+
+        // ---- Şifremi unuttum: kayıtlı e-postaya kod, kodla yeni şifre ----
+        auth.MapPost("/sifre-unuttum", async (SifreUnuttumIstegi i, AppDbContext db, EpostaServisi eposta, IslemKaydedici log) =>
+        {
+            if (!eposta.Hazir)
+                return Results.Problem("E-posta gönderimi kurulu değil. Şifrenizi şube yöneticinizden sıfırlamasını isteyin.", statusCode: 503);
+            var ad = (i.KullaniciAdi ?? "").Trim().ToLower();
+            var k = ad.Length == 0 ? null : await db.Kullanicilar.FirstOrDefaultAsync(x => x.KullaniciAdi == ad && x.Aktif && !x.OnayBekliyor);
+            if (k is null)
+                return Results.Problem("Bu kullanıcı adıyla aktif bir hesap bulunamadı.", statusCode: 404);
+            if (string.IsNullOrWhiteSpace(k.Eposta))
+                return Results.Problem("Hesabınızda e-posta adresi tanımlı değil. Şifrenizi şube yöneticinizden sıfırlamasını isteyin.", statusCode: 400);
+            // Aynı kişi için 15 dakikada en fazla 3 istek
+            var sinir = DateTime.UtcNow.AddMinutes(-15);
+            if (await db.DogrulamaKodlari.CountAsync(x => x.KullaniciId == k.Id && x.Amac == "Sifre" && x.OlusturmaTarihi > sinir) >= 3)
+                return Results.Problem("Çok fazla istek yapıldı. 15 dakika sonra tekrar deneyin.", statusCode: 429);
+            var kod = EpostaServisi.YeniKod();
+            var d = new DogrulamaKodu { KullaniciId = k.Id, KodOzeti = EpostaServisi.Ozet(kod), SonGecerlilik = DateTime.UtcNow.AddMinutes(5), Amac = "Sifre" };
+            db.DogrulamaKodlari.Add(d);
+            log.Ekle("SifreKoduIstedi", "Kullanici", k.Id);
+            await db.SaveChangesAsync();
+            if (!await eposta.KodGonderAsync(k.Eposta!, k.AdSoyad, kod, sifreSifirlama: true))
+                return Results.Problem("Kod e-postayla gönderilemedi. Biraz sonra tekrar deneyin.", statusCode: 503);
+            return Results.Ok(new { dogrulamaId = d.Id, eposta = EpostaServisi.Maskele(k.Eposta!) });
+        }).AllowAnonymous().RequireRateLimiting("giris");
+
+        auth.MapPost("/sifre-yenile", async (SifreYenileIstegi i, AppDbContext db, IslemKaydedici log) =>
+        {
+            var d = await db.DogrulamaKodlari.FindAsync(i.DogrulamaId);
+            if (d is null || d.Kullanildi || d.SonGecerlilik < DateTime.UtcNow || d.Amac != "Sifre")
+                return Results.Problem("Kodun süresi doldu. Lütfen yeniden kod isteyin.", statusCode: 400);
+            if (d.Deneme >= 5)
+                return Results.Problem("Çok fazla hatalı deneme. Lütfen yeniden kod isteyin.", statusCode: 400);
+            if (!CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(EpostaServisi.Ozet((i.Kod ?? "").Trim())), Encoding.UTF8.GetBytes(d.KodOzeti)))
+            {
+                d.Deneme++;
+                log.Ekle("HataliKod", "Kullanici", d.KullaniciId, $"şifre yenileme · {d.Deneme}. deneme");
+                await db.SaveChangesAsync();
+                return Results.Problem($"Kod hatalı. Kalan deneme: {5 - d.Deneme}", statusCode: 400);
+            }
+            if ((i.YeniSifre ?? "").Length < 8) return Results.Problem("Yeni şifre en az 8 karakter olmalı.", statusCode: 400);
+            var k = await db.Kullanicilar.FindAsync(d.KullaniciId);
+            if (k is not { Aktif: true }) return Results.Problem("Hesap kullanılamıyor.", statusCode: 400);
+            k.SifreHash = Sifre.Hashle(k, i.YeniSifre!);
+            k.SifreDegismeli = false;
+            d.Kullanildi = true;
+            // Bu kişinin bekleyen diğer şifre kodlarını da geçersiz kıl
+            await db.DogrulamaKodlari.Where(x => x.KullaniciId == k.Id && x.Amac == "Sifre" && !x.Kullanildi && x.Id != d.Id).ExecuteUpdateAsync(x => x.SetProperty(y => y.Kullanildi, true));
+            log.Ekle("SifreYeniledi", "Kullanici", k.Id, "e-posta koduyla");
+            await db.SaveChangesAsync();
+            return Results.Ok(new { kullaniciAdi = k.KullaniciAdi });
         }).AllowAnonymous().RequireRateLimiting("giris");
 
         // Kişi kendi e-postasını ekleyebilir/değiştirebilir

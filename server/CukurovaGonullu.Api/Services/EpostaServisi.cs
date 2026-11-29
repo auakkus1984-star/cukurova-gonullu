@@ -33,7 +33,7 @@ public class EpostaServisi(IConfiguration cfg, ILogger<EpostaServisi> log)
         return eposta[..2] + new string('*', Math.Max(2, at - 2)) + eposta[at..];
     }
 
-    public async Task<bool> KodGonderAsync(string alici, string adSoyad, string kod)
+    public async Task<bool> KodGonderAsync(string alici, string adSoyad, string kod, bool sifreSifirlama = false)
     {
         if (!Hazir) return false;
         var html = $"""
@@ -41,9 +41,9 @@ public class EpostaServisi(IConfiguration cfg, ILogger<EpostaServisi> log)
               <div style="background:#B3122B;color:#fff;padding:16px 20px"><b style="font-size:17px">TÜRK KIZILAY</b><br>Adana Çukurova Şubesi · Çukurova Gönüllü</div>
               <div style="padding:22px 20px;color:#1F1A1B">
                 <p>Merhaba {WebUtility.HtmlEncode(adSoyad)},</p>
-                <p>Giriş doğrulama kodunuz:</p>
+                <p>{(sifreSifirlama ? "Şifre yenileme kodunuz:" : "Giriş doğrulama kodunuz:")}</p>
                 <p style="font-size:34px;font-weight:800;letter-spacing:8px;color:#B3122B;margin:8px 0">{kod}</p>
-                <p style="color:#6E6466;font-size:13px">Kod 5 dakika geçerlidir. Bu girişi siz yapmadıysanız kodu kimseyle paylaşmayın ve şifrenizi değiştirin.</p>
+                <p style="color:#6E6466;font-size:13px">Kod 5 dakika geçerlidir. {(sifreSifirlama ? "Şifre yenilemeyi siz istemediyseniz bu e-postayı dikkate almayın; şifreniz değişmez." : "Bu girişi siz yapmadıysanız kodu kimseyle paylaşmayın ve şifrenizi değiştirin.")}</p>
               </div>
             </div>
             """;
@@ -52,7 +52,7 @@ public class EpostaServisi(IConfiguration cfg, ILogger<EpostaServisi> log)
             using var smtp = new SmtpClient(Sunucu!, Port) { EnableSsl = true, Credentials = new NetworkCredential(Kullanici, Sifre), Timeout = 15000 };
             using var m = new MailMessage(new MailAddress(Kullanici!, "Kızılay Çukurova Gönüllü"), new MailAddress(alici))
             {
-                Subject = $"Giriş kodunuz: {kod}", Body = html, IsBodyHtml = true,
+                Subject = sifreSifirlama ? $"Şifre yenileme kodunuz: {kod}" : $"Giriş kodunuz: {kod}", Body = html, IsBodyHtml = true,
                 SubjectEncoding = Encoding.UTF8, BodyEncoding = Encoding.UTF8,
             };
             await smtp.SendMailAsync(m);
