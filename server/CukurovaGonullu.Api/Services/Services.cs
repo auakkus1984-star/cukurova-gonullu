@@ -217,8 +217,16 @@ public static class Baslangic
               ALTER TABLE ""Kullanicilar"" ADD COLUMN IF NOT EXISTS ""FotoTarihi"" timestamp with time zone;
               CREATE TABLE IF NOT EXISTS ""Ayarlar"" (""Anahtar"" text PRIMARY KEY, ""Deger"" text NOT NULL, ""GuncellemeTarihi"" timestamp with time zone NOT NULL);");
 
-        await EksikTablolariOlusturAsync(db, log);
-        await CukurovaGonullu.Api.Endpoints.MuhasebeEndpoints.VarsayilanlariOlusturAsync(db);
+        // Yeni modül tabloları: hata olursa sistem yine açılsın, kayda düşsün
+        try
+        {
+            await EksikTablolariOlusturAsync(db, log);
+            await CukurovaGonullu.Api.Endpoints.MuhasebeEndpoints.VarsayilanlariOlusturAsync(db);
+        }
+        catch (Exception ex)
+        {
+            log.LogError(ex, "Yeni modül tabloları hazırlanamadı: {Mesaj}", ex.Message);
+        }
 
         if (!await db.OzelGunler.AnyAsync())
         {
