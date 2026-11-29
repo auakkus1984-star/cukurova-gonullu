@@ -218,6 +218,7 @@ public static class Baslangic
               CREATE TABLE IF NOT EXISTS ""Ayarlar"" (""Anahtar"" text PRIMARY KEY, ""Deger"" text NOT NULL, ""GuncellemeTarihi"" timestamp with time zone NOT NULL);");
 
         await EksikTablolariOlusturAsync(db, log);
+        await CukurovaGonullu.Api.Endpoints.MuhasebeEndpoints.VarsayilanlariOlusturAsync(db);
 
         if (!await db.OzelGunler.AnyAsync())
         {

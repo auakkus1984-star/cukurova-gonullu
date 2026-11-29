@@ -1,0 +1,34 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.HesapPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="480" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="White">
+    <StackPanel Margin="26">
+        <TextBlock x:Name="BaslikYazisi" Style="{StaticResource Baslik2}" FontSize="20" Margin="0,0,0,16"/>
+        <TextBlock Text="Hesap adı (ör. Şube Kasası, Ziraat Bankası TL)" Style="{StaticResource Etiket}"/>
+        <TextBox x:Name="Ad" Margin="0,0,0,12"/>
+        <TextBlock Text="Tür" Style="{StaticResource Etiket}"/>
+        <ComboBox x:Name="Tur" Margin="0,0,0,12" SelectionChanged="Tur_SelectionChanged">
+            <ComboBoxItem Content="Kasa (nakit)" Tag="Kasa" IsSelected="True"/>
+            <ComboBoxItem Content="Banka hesabı" Tag="Banka"/>
+        </ComboBox>
+        <StackPanel x:Name="BankaAlani" Visibility="Collapsed">
+            <TextBlock Text="Banka" Style="{StaticResource Etiket}"/>
+            <TextBox x:Name="BankaAdi" Margin="0,0,0,12"/>
+            <TextBlock Text="IBAN" Style="{StaticResource Etiket}"/>
+            <TextBox x:Name="Iban" Margin="0,0,0,12" MaxLength="34"/>
+        </StackPanel>
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Açılış bakiyesi (₺)" Style="{StaticResource Etiket}"/><TextBox x:Name="Acilis" HorizontalContentAlignment="Right" Text="0,00"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Açılış tarihi" Style="{StaticResource Etiket}"/><DatePicker x:Name="AcilisTarihi" VerticalContentAlignment="Center"/></StackPanel>
+        </Grid>
+        <TextBlock Style="{StaticResource Aciklama}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"
+                   Text="Açılış bakiyesi: programa geçtiğiniz gün hesapta/kasada bulunan para. Sonraki her hareket bunun üzerine işlenir."/>
+        <CheckBox x:Name="Aktif" Content="Aktif" IsChecked="True" Margin="0,0,0,18"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Vazgeç" Style="{StaticResource IkinciButon}" IsCancel="True" Margin="0,0,10,0"/>
+            <Button x:Name="KaydetButonu" Content="Kaydet" Style="{StaticResource AnaButon}" IsDefault="True" Click="Kaydet_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

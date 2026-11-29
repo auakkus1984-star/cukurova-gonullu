@@ -34,6 +34,7 @@
                     <ComboBoxItem Content="Saha personeli" Tag="SahaPersoneli" IsSelected="True"/>
                     <ComboBoxItem Content="Sekreter" Tag="Sekreter"/>
                     <ComboBoxItem Content="Depo sorumlusu" Tag="DepoSorumlusu"/>
+                    <ComboBoxItem Content="Sayman" Tag="Sayman"/>
                     <ComboBoxItem Content="Başkan" Tag="Baskan"/>
                     <ComboBoxItem Content="Yönetici" Tag="Admin"/>
                 </ComboBox>

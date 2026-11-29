@@ -26,11 +26,47 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Ayar> Ayarlar => Set<Ayar>();
     public DbSet<Evrak> Evraklar => Set<Evrak>();
     public DbSet<EvrakEki> EvrakEkleri => Set<EvrakEki>();
+    public DbSet<MaliHesap> MaliHesaplar => Set<MaliHesap>();
+    public DbSet<MaliKategori> MaliKategoriler => Set<MaliKategori>();
+    public DbSet<MaliKayit> MaliKayitlar => Set<MaliKayit>();
+    public DbSet<BagisMakbuzu> BagisMakbuzlari => Set<BagisMakbuzu>();
+    public DbSet<UyeAidati> UyeAidatlari => Set<UyeAidati>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.HasSequence<int>("gorev_sira").StartsAt(1001);
         b.Entity<Ayar>().HasKey(x => x.Anahtar);
+        b.Entity<MaliHesap>(e =>
+        {
+            e.Property(x => x.Tur).HasConversion<string>().HasMaxLength(12);
+            e.Property(x => x.AcilisBakiyesi).HasPrecision(14, 2);
+        });
+        b.Entity<MaliKategori>(e => e.Property(x => x.Tur).HasConversion<string>().HasMaxLength(12));
+        b.Entity<MaliKayit>(e =>
+        {
+            e.Property(x => x.Tur).HasConversion<string>().HasMaxLength(12);
+            e.Property(x => x.Tutar).HasPrecision(14, 2);
+            e.HasOne(x => x.Hesap).WithMany().HasForeignKey(x => x.HesapId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.KarsiHesap).WithMany().HasForeignKey(x => x.KarsiHesapId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Kategori).WithMany().HasForeignKey(x => x.KategoriId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.Tarih);
+            e.HasIndex(x => x.HesapId);
+            e.HasIndex(x => x.EkstreAnahtari);
+        });
+        b.Entity<BagisMakbuzu>(e =>
+        {
+            e.Property(x => x.OdemeSekli).HasConversion<string>().HasMaxLength(12);
+            e.Property(x => x.Tutar).HasPrecision(14, 2);
+            e.HasIndex(x => new { x.Yil, x.Sira }).IsUnique();
+            e.Ignore(x => x.MakbuzNo);
+        });
+        b.Entity<UyeAidati>(e =>
+        {
+            e.Property(x => x.OdemeSekli).HasConversion<string>().HasMaxLength(12);
+            e.Property(x => x.Tutar).HasPrecision(14, 2);
+            e.HasOne(x => x.Uye).WithMany().HasForeignKey(x => x.UyeId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.UyeId, x.Yil });
+        });
         b.Entity<Evrak>(e =>
         {
             e.Property(x => x.Yon).HasConversion<string>().HasMaxLength(12);

@@ -1,0 +1,37 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.MaliKayitPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="500" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="White">
+    <StackPanel Margin="26">
+        <TextBlock x:Name="BaslikYazisi" Style="{StaticResource Baslik2}" FontSize="20" Margin="0,0,0,4"/>
+        <TextBlock x:Name="AltYazi" Style="{StaticResource Aciklama}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,14"/>
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Tarih" Style="{StaticResource Etiket}"/><DatePicker x:Name="Tarih" VerticalContentAlignment="Center"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Tutar (₺)" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="Tutar" FontSize="16" FontWeight="SemiBold" HorizontalContentAlignment="Right"/></StackPanel>
+        </Grid>
+        <TextBlock x:Name="HesapEtiketi" Text="Kasa / banka hesabı" Style="{StaticResource Etiket}"/>
+        <ComboBox x:Name="Hesap" DisplayMemberPath="Metin" Margin="0,0,0,12"/>
+        <StackPanel x:Name="KarsiHesapAlani" Visibility="Collapsed">
+            <TextBlock Text="Paranın gideceği hesap" Style="{StaticResource Etiket}"/>
+            <ComboBox x:Name="KarsiHesap" DisplayMemberPath="Metin" Margin="0,0,0,12"/>
+        </StackPanel>
+        <StackPanel x:Name="KalemAlani">
+            <TextBlock x:Name="KalemEtiketi" Text="Kalem" Style="{StaticResource Etiket}"/>
+            <ComboBox x:Name="Kalem" DisplayMemberPath="Ad" Margin="0,0,0,12"/>
+        </StackPanel>
+        <TextBlock Text="Açıklama" Style="{StaticResource Etiket}"/>
+        <TextBox x:Name="Aciklama" Margin="0,0,0,12"/>
+        <Grid Margin="0,0,0,18">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock x:Name="KarsiTarafEtiketi" Text="Kimden / kime" Style="{StaticResource Etiket}"/><TextBox x:Name="KarsiTaraf"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Belge no (fatura, dekont)" Style="{StaticResource Etiket}"/><TextBox x:Name="BelgeNo"/></StackPanel>
+        </Grid>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Vazgeç" Style="{StaticResource IkinciButon}" IsCancel="True" Margin="0,0,10,0"/>
+            <Button x:Name="KaydetButonu" Content="Kaydet" Style="{StaticResource AnaButon}" IsDefault="True" Click="Kaydet_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

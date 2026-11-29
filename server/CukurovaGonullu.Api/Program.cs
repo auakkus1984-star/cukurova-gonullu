@@ -43,7 +43,9 @@ builder.Services.AddAuthorizationBuilder()
     .AddPolicy("Yonetici", p => p.RequireRole(R(Rol.Admin, Rol.Baskan)))
     .AddPolicy("GorevYonetim", p => p.RequireRole(R(Rol.Admin, Rol.Baskan, Rol.Sekreter)))
     .AddPolicy("Depo", p => p.RequireRole(R(Rol.Admin, Rol.Baskan, Rol.Sekreter, Rol.DepoSorumlusu)))
-    .AddPolicy("Ofis", p => p.RequireRole(R(Rol.Admin, Rol.Baskan, Rol.Sekreter, Rol.DepoSorumlusu)));
+    .AddPolicy("Ofis", p => p.RequireRole(R(Rol.Admin, Rol.Baskan, Rol.Sekreter, Rol.DepoSorumlusu, Rol.Sayman)))
+    .AddPolicy("Muhasebe", p => p.RequireRole(R(Rol.Admin, Rol.Baskan, Rol.Sekreter, Rol.Sayman)))
+    .AddPolicy("MaliOnay", p => p.RequireRole(R(Rol.Admin, Rol.Baskan)));
 
 // ---- Kötüye kullanıma karşı istek sınırı ----
 builder.Services.AddRateLimiter(o =>
@@ -103,6 +105,7 @@ ToplantiEndpoints.Map(app);
 YaziEndpoints.Map(app);
 AyarEndpoints.Map(app);
 EvrakEndpoints.Map(app);
+MuhasebeEndpoints.Map(app);
 
 await Baslangic.HazirlaAsync(app.Services);
 app.Run();

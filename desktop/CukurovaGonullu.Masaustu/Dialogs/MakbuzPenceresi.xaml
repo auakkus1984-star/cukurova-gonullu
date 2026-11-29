@@ -1,0 +1,46 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.MakbuzPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Bağış makbuzu" Width="560" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="White">
+    <StackPanel Margin="26">
+        <TextBlock Text="Yeni bağış makbuzu" Style="{StaticResource Baslik2}" FontSize="20"/>
+        <TextBlock Style="{StaticResource Aciklama}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,14"
+                   Text="Makbuz numarası otomatik verilir. Kaydedince kasa/banka gelir kaydı ve bağışçı kaydı kendiliğinden oluşur."/>
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Tarih" Style="{StaticResource Etiket}"/><DatePicker x:Name="Tarih" VerticalContentAlignment="Center"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Tutar (₺)" Style="{StaticResource Etiket}"/>
+                <TextBox x:Name="Tutar" FontSize="16" FontWeight="SemiBold" HorizontalContentAlignment="Right" TextChanged="Tutar_TextChanged"/></StackPanel>
+        </Grid>
+        <TextBlock x:Name="YaziIle" Foreground="{StaticResource MetinIkinci}" FontStyle="Italic" FontSize="12" TextWrapping="Wrap" Margin="0,-6,0,10"/>
+        <TextBlock Text="Bağışçı (kişi veya kurum)" Style="{StaticResource Etiket}"/>
+        <ComboBox x:Name="Bagisci" IsEditable="True" Margin="0,0,0,6" SelectionChanged="Bagisci_SelectionChanged"/>
+        <CheckBox x:Name="KurumMu" Content="Kurum / firma" Margin="0,0,0,12"/>
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="T.C. kimlik / vergi no" Style="{StaticResource Etiket}"/><TextBox x:Name="KimlikNo" MaxLength="11"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Telefon" Style="{StaticResource Etiket}"/><TextBox x:Name="Telefon"/></StackPanel>
+        </Grid>
+        <TextBlock Text="Adres" Style="{StaticResource Etiket}"/>
+        <TextBox x:Name="Adres" Margin="0,0,0,12"/>
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Ödeme şekli" Style="{StaticResource Etiket}"/>
+                <ComboBox x:Name="Odeme">
+                    <ComboBoxItem Content="Nakit" Tag="Nakit" IsSelected="True"/>
+                    <ComboBoxItem Content="Havale / EFT" Tag="Havale"/>
+                    <ComboBoxItem Content="Kredi kartı" Tag="KrediKarti"/>
+                    <ComboBoxItem Content="Çek" Tag="Cek"/>
+                </ComboBox></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Girdiği hesap" Style="{StaticResource Etiket}"/><ComboBox x:Name="Hesap" DisplayMemberPath="Metin"/></StackPanel>
+        </Grid>
+        <TextBlock Text="Bağışın amacı / açıklama" Style="{StaticResource Etiket}"/>
+        <TextBox x:Name="Aciklama" Margin="0,0,0,8"/>
+        <CheckBox x:Name="Yazdir" Content="Kaydedince makbuzu yazdır" IsChecked="True" Margin="0,4,0,18"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Vazgeç" Style="{StaticResource IkinciButon}" IsCancel="True" Margin="0,0,10,0"/>
+            <Button x:Name="KaydetButonu" Content="Makbuzu kes" Style="{StaticResource AnaButon}" IsDefault="True" Click="Kaydet_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

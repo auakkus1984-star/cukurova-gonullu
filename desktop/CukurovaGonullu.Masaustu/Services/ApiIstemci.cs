@@ -298,6 +298,44 @@ public class ApiIstemci
         using (r) if (!r.IsSuccessStatusCode) throw await HataOkuAsync(r);
     }
 
+    // ---------- Muhasebe ----------
+    private static string Gun(DateOnly d) => d.ToString("yyyy-MM-dd");
+    public Task<MuhasebeOzet> MuhasebeOzetAsync() => Getir<MuhasebeOzet>("api/muhasebe/ozet");
+    public Task<List<MaliHesapBilgi>> MaliHesaplarAsync() => Getir<List<MaliHesapBilgi>>("api/muhasebe/hesaplar");
+    public Task<MaliHesapBilgi> MaliHesapKaydetAsync(Guid? id, object govde) =>
+        id is null ? Gonder<MaliHesapBilgi>("api/muhasebe/hesaplar", govde) : Guncelle<MaliHesapBilgi>($"api/muhasebe/hesaplar/{id}", govde);
+    public Task<List<MaliKategoriBilgi>> MaliKategorilerAsync() => Getir<List<MaliKategoriBilgi>>("api/muhasebe/kategoriler");
+    public Task<MaliKategoriBilgi> MaliKategoriKaydetAsync(Guid? id, object govde) =>
+        id is null ? Gonder<MaliKategoriBilgi>("api/muhasebe/kategoriler", govde) : Guncelle<MaliKategoriBilgi>($"api/muhasebe/kategoriler/{id}", govde);
+    public Task<List<MaliKayitBilgi>> MaliKayitlarAsync(DateOnly? bas, DateOnly? bit, Guid? hesapId, string? tur, string? ara, bool onaysiz, bool iptaller)
+    {
+        var q = new List<string>();
+        if (bas is { } b) q.Add("baslangic=" + Gun(b));
+        if (bit is { } t) q.Add("bitis=" + Gun(t));
+        if (hesapId is not null) q.Add("hesapId=" + hesapId);
+        if (!string.IsNullOrEmpty(tur)) q.Add("tur=" + tur);
+        if (!string.IsNullOrWhiteSpace(ara)) q.Add("ara=" + Uri.EscapeDataString(ara.Trim()));
+        if (onaysiz) q.Add("onaysiz=true");
+        if (iptaller) q.Add("iptaller=true");
+        return Getir<List<MaliKayitBilgi>>("api/muhasebe/kayitlar" + (q.Count > 0 ? "?" + string.Join("&", q) : ""));
+    }
+    public Task MaliKayitKaydetAsync(Guid? id, object govde) =>
+        id is null ? Gonder<JsonElement>("api/muhasebe/kayitlar", govde) : Guncelle<JsonElement>($"api/muhasebe/kayitlar/{id}", govde);
+    public Task<JsonElement> MaliKayitOnaylaAsync(IEnumerable<Guid> idler) => Gonder<JsonElement>("api/muhasebe/kayitlar/onayla", new { idler });
+    public Task MaliKayitIptalAsync(Guid id, string neden) => Gonder<bool>($"api/muhasebe/kayitlar/{id}/iptal", new { neden });
+    public Task MaliBelgeYukleAsync(Guid id, string dosya) => TaramaYukleAsync($"api/muhasebe/kayitlar/{id}/belge", dosya);
+    public Task<byte[]> MaliBelgeAsync(Guid id) => MedyaAsync($"api/muhasebe/kayitlar/{id}/belge");
+    public Task<List<MakbuzBilgi>> MakbuzlarAsync(int yil) => Getir<List<MakbuzBilgi>>($"api/muhasebe/makbuzlar?yil={yil}");
+    public Task<MakbuzBilgi> MakbuzKesAsync(object govde) => Gonder<MakbuzBilgi>("api/muhasebe/makbuzlar", govde);
+    public Task MakbuzIptalAsync(Guid id, string neden) => Gonder<bool>($"api/muhasebe/makbuzlar/{id}/iptal", new { neden });
+    public Task<List<BagisciKisa>> MaliBagiscilarAsync() => Getir<List<BagisciKisa>>("api/muhasebe/bagiscilar");
+    public Task<AidatListesi> AidatlarAsync(int yil) => Getir<AidatListesi>($"api/muhasebe/aidatlar?yil={yil}");
+    public Task AidatTutariAsync(int yil, decimal tutar) => GonderAsync<bool>(HttpMethod.Put, "api/muhasebe/aidatlar/tutar", new { yil, tutar });
+    public Task AidatTahsilAsync(object govde) => Gonder<JsonElement>("api/muhasebe/aidatlar", govde);
+    public Task AidatIptalAsync(Guid id) => Gonder<bool>($"api/muhasebe/aidatlar/{id}/iptal");
+    public Task<JsonElement> EkstreAktarAsync(object govde) => Gonder<JsonElement>("api/muhasebe/ekstre", govde);
+    public Task<MaliRapor> MaliRaporAsync(DateOnly bas, DateOnly bit) => Getir<MaliRapor>($"api/muhasebe/rapor?baslangic={Gun(bas)}&bitis={Gun(bit)}");
+
     // ---------- Gelen-giden evrak ----------
     public Task<List<EvrakOzet>> EvraklarAsync(string? yon, int? yil, string? durum, string? ara, bool bana, bool geciken)
     {

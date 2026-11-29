@@ -72,7 +72,7 @@ const depoYetkili = () => DEPO_ROLLERI.includes(Oturum.kullanici?.rol);
 const sahaMi = () => Oturum.kullanici?.rol === "SahaPersoneli";
 const anaSayfa = () => (sahaMi() || !depoYetkili() ? "#/gorevler" : "#/depo");
 
-const ROLLER = { Admin: "Sistem Yöneticisi", Baskan: "Şube Başkanı", Sekreter: "Sekreter", DepoSorumlusu: "Depo Sorumlusu", SahaPersoneli: "Saha Personeli" };
+const ROLLER = { Admin: "Sistem Yöneticisi", Baskan: "Şube Başkanı", Sekreter: "Sekreter", DepoSorumlusu: "Depo Sorumlusu", SahaPersoneli: "Saha Personeli", Sayman: "Sayman" };
 const DURUMLAR = { Atandi: "Yeni görev", Ustlenildi: "Üstlenildi", Basladi: "Teslimatta", Tamamlandi: "Tamamlandı", Iptal: "İptal" };
 const CAGRI_TIPI = { KanBagisi: "Kan bağışı", Afet: "Afet · toplanma" };
 const ILCELER = ["Aladağ", "Ceyhan", "Çukurova", "Feke", "İmamoğlu", "Karaisalı", "Karataş", "Kozan", "Pozantı", "Saimbeyli", "Sarıçam", "Seyhan", "Tufanbeyli", "Yumurtalık", "Yüreğir"];

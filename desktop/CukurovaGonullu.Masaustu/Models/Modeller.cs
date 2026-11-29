@@ -30,6 +30,10 @@ public static class Etiket
         _ => d ?? ""
     };
 
+    public static readonly System.Globalization.CultureInfo Tr = new("tr-TR");
+
+    public static string Odeme(string? o) => o switch { "Havale" => "Havale / EFT", "KrediKarti" => "Kredi kartı", "Cek" => "Çek", _ => "Nakit" };
+
     public static string Ivedilik(string? i) => i switch { "Ivedi" => "İvedi", "CokIvedi" => "Çok ivedi", _ => "Normal" };
 
     public static string Rol(string? r) => r switch
@@ -38,6 +42,7 @@ public static class Etiket
         "Baskan" => "Başkan",
         "Sekreter" => "Sekreter",
         "DepoSorumlusu" => "Depo sorumlusu",
+        "Sayman" => "Sayman",
         "SahaPersoneli" => "Saha personeli",
         _ => r ?? ""
     };
@@ -80,6 +85,8 @@ public class KullaniciBilgi
     public string SonGirisMetni => Etiket.Tarih(SonGirisTarihi);
     public bool YoneticiMi => Rol is "Admin" or "Baskan";
     public bool GorevYonetebilir => Rol is "Admin" or "Baskan" or "Sekreter";
+    public bool MuhasebeGorebilir => Rol is "Admin" or "Baskan" or "Sekreter" or "Sayman";
+    public bool SaymanMi => Rol == "Sayman";
 }
 
 public class GirisCevabi
@@ -763,4 +770,254 @@ public class EvrakSayilari
     public int SuresiYaklasan { get; set; }
     public int BuYilGelen { get; set; }
     public int BuYilGiden { get; set; }
+}
+
+// ======================= Muhasebe =======================
+public static class Para
+{
+    public static string Yaz(decimal t) => t.ToString("#,##0.00", Etiket.Tr) + " ₺";
+
+    /// <summary>"1.234,56", "1234.56", "1 234,5 ₺" gibi yazımları çözer.</summary>
+    public static bool Coz(string? metin, out decimal tutar)
+    {
+        var m = (metin ?? "").Replace("₺", "").Replace("TL", "").Replace("tl", "").Replace(" ", "").Replace("\u00a0", "").Trim();
+        var eksi = m.StartsWith('-') || (m.StartsWith('(') && m.EndsWith(')'));
+        m = m.Trim('-', '+', '(', ')');
+        var nokta = m.LastIndexOf('.');
+        var virgul = m.LastIndexOf(',');
+        if (nokta >= 0 && virgul >= 0)
+            m = nokta > virgul ? m.Replace(",", "") : m.Replace(".", "").Replace(',', '.');
+        else if (virgul >= 0)
+            m = m.Count(c => c == ',') > 1 ? m.Replace(",", "") : m.Replace(',', '.');
+        else if (nokta >= 0 && (m.Count(c => c == '.') > 1 || m.Length - nokta - 1 == 3))
+            m = m.Replace(".", "");
+        var ok = decimal.TryParse(m, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out tutar);
+        if (ok && eksi) tutar = -tutar;
+        return ok;
+    }
+
+    private static readonly string[] Birler = { "", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz" };
+    private static readonly string[] Onlar = { "", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan" };
+
+    private static string Uclu(int n)
+    {
+        var y = n / 100; var o = n / 10 % 10; var b = n % 10;
+        return (y == 0 ? "" : (y == 1 ? "" : Birler[y]) + "yüz") + Onlar[o] + Birler[b];
+    }
+
+    /// <summary>Makbuz için tutarı yazıyla: "bin iki yüz elli Türk lirası kırk kuruş".</summary>
+    public static string YaziIle(decimal tutar)
+    {
+        tutar = Math.Round(Math.Abs(tutar), 2);
+        var lira = (long)Math.Floor(tutar);
+        var kurus = (int)Math.Round((tutar - lira) * 100);
+        string Sayi(long n)
+        {
+            if (n == 0) return "sıfır";
+            string[] basamak = { "", "bin", "milyon", "milyar", "trilyon" };
+            var parcalar = new List<string>();
+            for (var i = 0; n > 0; i++, n /= 1000)
+            {
+                var u = (int)(n % 1000);
+                if (u == 0) continue;
+                parcalar.Insert(0, (i == 1 && u == 1 ? "" : Uclu(u)) + basamak[i]);
+            }
+            return string.Join("", parcalar);
+        }
+        var metin = Sayi(lira) + " Türk lirası";
+        if (kurus > 0) metin += " " + Sayi(kurus) + " kuruş";
+        return metin;
+    }
+}
+
+public class MaliHesapBilgi
+{
+    public Guid Id { get; set; }
+    public string Ad { get; set; } = "";
+    public string Tur { get; set; } = "Kasa";
+    public string? BankaAdi { get; set; }
+    public string? Iban { get; set; }
+    public decimal AcilisBakiyesi { get; set; }
+    public DateOnly AcilisTarihi { get; set; }
+    public bool Aktif { get; set; } = true;
+    public decimal Bakiye { get; set; }
+    public string TurMetni => Tur == "Banka" ? "Banka" : "Kasa";
+    public string BakiyeMetni => Para.Yaz(Bakiye);
+    public string AcilisMetni => $"{Para.Yaz(AcilisBakiyesi)} · {AcilisTarihi:dd.MM.yyyy}";
+    public string Metin => string.IsNullOrEmpty(Tur) ? Ad : $"{Ad} ({TurMetni})";
+    public string Ayrinti => Tur == "Banka" ? $"{BankaAdi} {Iban}".Trim() : "Nakit";
+    public string AktifMetni => Aktif ? "" : "Pasif";
+}
+
+public class MaliKategoriBilgi
+{
+    public Guid Id { get; set; }
+    public string Ad { get; set; } = "";
+    public string Tur { get; set; } = "Gider";
+    public bool Aktif { get; set; } = true;
+    public string TurMetni => Tur == "Gelir" ? "Gelir" : "Gider";
+    public string AktifMetni => Aktif ? "" : "Pasif";
+}
+
+public class MaliKayitBilgi
+{
+    public Guid Id { get; set; }
+    public DateOnly Tarih { get; set; }
+    public string Tur { get; set; } = "";
+    public Guid HesapId { get; set; }
+    public string Hesap { get; set; } = "";
+    public Guid? KarsiHesapId { get; set; }
+    public string? KarsiHesap { get; set; }
+    public Guid? KategoriId { get; set; }
+    public string? Kategori { get; set; }
+    public decimal Tutar { get; set; }
+    public string Aciklama { get; set; } = "";
+    public string? BelgeNo { get; set; }
+    public string? KarsiTaraf { get; set; }
+    public Guid? BagisciId { get; set; }
+    public Guid? UyeId { get; set; }
+    public Guid? MakbuzId { get; set; }
+    public Guid? AidatId { get; set; }
+    public bool Onayli { get; set; }
+    public DateTime? OnayTarihi { get; set; }
+    public bool Iptal { get; set; }
+    public string? IptalNedeni { get; set; }
+    public bool BelgeVar { get; set; }
+    public bool Otomatik { get; set; }
+
+    public string TarihMetni => Tarih.ToString("dd.MM.yyyy");
+    public string HesapMetni => Tur == "Virman" ? $"{Hesap} → {KarsiHesap}" : Hesap;
+    public string KalemMetni => Tur == "Virman" ? "Virman (hesaplar arası)" : Kategori ?? "⚠ Sınıflandırılmamış";
+    public string GirisMetni => Tur == "Gelir" ? Para.Yaz(Tutar) : "";
+    public string CikisMetni => Tur == "Gider" ? Para.Yaz(Tutar) : Tur == "Virman" ? "↔ " + Para.Yaz(Tutar) : "";
+    public string OnayMetni => Iptal ? "İptal" : Onayli ? "✓ Onaylı" : "Onay bekliyor";
+    public string BelgeMetni => (BelgeVar ? "📎 " : "") + (BelgeNo ?? "");
+    public string Durum => Iptal ? "Iptal" : Onayli ? "Onaylandi" : "Bekliyor";
+}
+
+public class MakbuzBilgi
+{
+    public Guid Id { get; set; }
+    public string MakbuzNo { get; set; } = "";
+    public int Yil { get; set; }
+    public DateOnly Tarih { get; set; }
+    public string BagisciAdi { get; set; } = "";
+    public string? KimlikNo { get; set; }
+    public string? Adres { get; set; }
+    public string? Telefon { get; set; }
+    public decimal Tutar { get; set; }
+    public string OdemeSekli { get; set; } = "Nakit";
+    public string? Aciklama { get; set; }
+    public Guid HesapId { get; set; }
+    public bool Iptal { get; set; }
+    public string? IptalNedeni { get; set; }
+    public string TarihMetni => Tarih.ToString("dd.MM.yyyy");
+    public string TutarMetni => Para.Yaz(Tutar);
+    public string OdemeMetni => Etiket.Odeme(OdemeSekli);
+    public string Durum => Iptal ? "Iptal" : "Tamamlandi";
+    public string DurumMetni => Iptal ? "İptal" : "Geçerli";
+}
+
+public class AidatOdeme
+{
+    public Guid Id { get; set; }
+    public decimal Tutar { get; set; }
+    public DateOnly OdemeTarihi { get; set; }
+    public string OdemeSekli { get; set; } = "";
+}
+
+public class AidatUye
+{
+    public Guid UyeId { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public string? UyeNo { get; set; }
+    public string? Telefon { get; set; }
+    public decimal Odenen { get; set; }
+    public decimal Kalan { get; set; }
+    public DateOnly? SonOdeme { get; set; }
+    public List<AidatOdeme> Odemeler { get; set; } = new();
+    public string OdenenMetni => Odenen > 0 ? Para.Yaz(Odenen) : "";
+    public string KalanMetni => Kalan > 0 ? Para.Yaz(Kalan) : "";
+    public string SonOdemeMetni => SonOdeme?.ToString("dd.MM.yyyy") ?? "";
+    public string Durum => Kalan <= 0 && Odenen > 0 ? "Tamamlandi" : Odenen > 0 ? "Ustlenildi" : "Bekliyor";
+    public string DurumMetni => Kalan <= 0 && Odenen > 0 ? "Ödendi" : Odenen > 0 ? "Kısmi" : "Ödenmedi";
+}
+
+public class AidatListesi
+{
+    public int Yil { get; set; }
+    public decimal Tutar { get; set; }
+    public List<AidatUye> Uyeler { get; set; } = new();
+    public decimal ToplamTahsil { get; set; }
+    public decimal Beklenen { get; set; }
+}
+
+public class MuhasebeOzet
+{
+    public List<MaliHesapBilgi> Hesaplar { get; set; } = new();
+    public decimal ToplamBakiye { get; set; }
+    public decimal BuAyGelir { get; set; }
+    public decimal BuAyGider { get; set; }
+    public int OnayBekleyen { get; set; }
+    public int KategorisizKayit { get; set; }
+    public int BuYilMakbuz { get; set; }
+}
+
+public class RaporKalem
+{
+    public string Kalem { get; set; } = "";
+    public decimal Tutar { get; set; }
+    public int Adet { get; set; }
+    public string TutarMetni => Para.Yaz(Tutar);
+}
+
+public class RaporAy
+{
+    public string Ay { get; set; } = "";
+    public decimal Gelir { get; set; }
+    public decimal Gider { get; set; }
+    public string AyMetni => DateTime.TryParse(Ay + "-01", out var t) ? t.ToString("MMMM yyyy", Etiket.Tr) : Ay;
+    public string GelirMetni => Para.Yaz(Gelir);
+    public string GiderMetni => Para.Yaz(Gider);
+    public string FarkMetni => Para.Yaz(Gelir - Gider);
+}
+
+public class RaporHesap
+{
+    public Guid Id { get; set; }
+    public string Ad { get; set; } = "";
+    public string Tur { get; set; } = "";
+    public decimal Acilis { get; set; }
+    public decimal Kapanis { get; set; }
+    public string AcilisMetni => Para.Yaz(Acilis);
+    public string KapanisMetni => Para.Yaz(Kapanis);
+}
+
+public class MaliRapor
+{
+    public DateOnly Baslangic { get; set; }
+    public DateOnly Bitis { get; set; }
+    public decimal ToplamGelir { get; set; }
+    public decimal ToplamGider { get; set; }
+    public List<RaporKalem> Gelirler { get; set; } = new();
+    public List<RaporKalem> Giderler { get; set; } = new();
+    public List<RaporAy> Aylik { get; set; } = new();
+    public List<RaporHesap> Hesaplar { get; set; } = new();
+    public int OnaysizKayit { get; set; }
+}
+
+public class BagisciKisa
+{
+    public Guid Id { get; set; }
+    public string Ad { get; set; } = "";
+    public bool KurumMu { get; set; }
+    public string? Telefon { get; set; }
+    public override string ToString() => Ad;
+}
+
+public class UyeKisa
+{
+    public Guid Id { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public override string ToString() => AdSoyad;
 }

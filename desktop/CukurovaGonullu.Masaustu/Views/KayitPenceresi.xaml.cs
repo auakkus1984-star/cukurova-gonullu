@@ -16,7 +16,7 @@ public partial class KayitPenceresi : Window
         new("Sekreter", "Sekreter"),
         new("Yönetim Kurulu Üyesi", "Sekreter"),
         new("Depo Sorumlusu", "DepoSorumlusu"),
-        new("Sayman", "DepoSorumlusu"),
+        new("Sayman", "Sayman"),
         new("Gönüllü / saha personeli", "SahaPersoneli"),
     ];
 

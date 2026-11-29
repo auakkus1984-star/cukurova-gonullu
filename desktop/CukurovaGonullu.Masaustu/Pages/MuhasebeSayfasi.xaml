@@ -1,0 +1,360 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.MuhasebeSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="Sekme" TargetType="RadioButton">
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="b" CornerRadius="18" Padding="14,7" Background="White" BorderBrush="{StaticResource Cizgi}" BorderThickness="1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{StaticResource Kirmizi}"/>
+                                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Kirmizi}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Kutu" TargetType="Border" BasedOn="{StaticResource KartKutu}">
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="MinWidth" Value="200"/>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel Margin="36,30,36,30">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="Muhasebe" Style="{StaticResource Baslik1}"/>
+                <TextBlock Text="Şube içi mali takip: kasa ve banka, gelir-gider, bağış makbuzu, üye aidatları, banka ekstresi ve raporlar. Kayıtlar silinmez, iptal edilir; başkan onaylar."
+                           Style="{StaticResource Aciklama}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
+            <RadioButton x:Name="SOzet" Style="{StaticResource Sekme}" GroupName="s" Content="Özet" IsChecked="True" Checked="Sekme_Checked"/>
+            <RadioButton x:Name="SKayit" Style="{StaticResource Sekme}" GroupName="s" Content="Kasa · banka hareketleri" Checked="Sekme_Checked"/>
+            <RadioButton x:Name="SMakbuz" Style="{StaticResource Sekme}" GroupName="s" Content="Bağış makbuzları" Checked="Sekme_Checked"/>
+            <RadioButton x:Name="SAidat" Style="{StaticResource Sekme}" GroupName="s" Content="Üye aidatları" Checked="Sekme_Checked"/>
+            <RadioButton x:Name="SEkstre" Style="{StaticResource Sekme}" GroupName="s" Content="Banka ekstresi" Checked="Sekme_Checked"/>
+            <RadioButton x:Name="SRapor" Style="{StaticResource Sekme}" GroupName="s" Content="Raporlar" Checked="Sekme_Checked"/>
+            <RadioButton x:Name="SHesap" Style="{StaticResource Sekme}" GroupName="s" Content="Hesaplar · kalemler" Checked="Sekme_Checked"/>
+        </StackPanel>
+
+        <Grid>
+            <!-- ================= ÖZET ================= -->
+            <ScrollViewer x:Name="POzet" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <WrapPanel>
+                        <Border Style="{StaticResource Kutu}"><StackPanel>
+                            <TextBlock Text="Toplam kasa + banka" Style="{StaticResource Aciklama}"/>
+                            <TextBlock x:Name="OToplam" FontSize="26" FontWeight="Bold"/></StackPanel></Border>
+                        <Border Style="{StaticResource Kutu}"><StackPanel>
+                            <TextBlock Text="Bu ay gelir" Style="{StaticResource Aciklama}"/>
+                            <TextBlock x:Name="OGelir" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Yesil}"/></StackPanel></Border>
+                        <Border Style="{StaticResource Kutu}"><StackPanel>
+                            <TextBlock Text="Bu ay gider" Style="{StaticResource Aciklama}"/>
+                            <TextBlock x:Name="OGider" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Kirmizi}"/></StackPanel></Border>
+                        <Border Style="{StaticResource Kutu}"><StackPanel>
+                            <TextBlock Text="Onay bekleyen kayıt" Style="{StaticResource Aciklama}"/>
+                            <TextBlock x:Name="OOnay" FontSize="26" FontWeight="Bold"/></StackPanel></Border>
+                    </WrapPanel>
+                    <Border x:Name="OUyari" Background="{StaticResource TuruncuAcik}" CornerRadius="10" Padding="14,10" Margin="0,0,12,12" Visibility="Collapsed">
+                        <TextBlock x:Name="OUyariYazi" Foreground="{StaticResource Turuncu}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    </Border>
+                    <TextBlock Text="Hesaplar" Style="{StaticResource Baslik2}" FontSize="16" Margin="0,4,0,8"/>
+                    <ItemsControl x:Name="OHesaplar">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="White" BorderBrush="{StaticResource Cizgi}" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,12,12" MinWidth="230">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Ad}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Ayrinti}" FontSize="11.5" Foreground="{StaticResource MetinSoluk}"/>
+                                        <TextBlock Text="{Binding BakiyeMetni}" FontSize="20" FontWeight="Bold" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button Content="+ Gelir" Style="{StaticResource AnaButon}" Margin="0,0,8,8" Click="YeniGelir_Click"/>
+                        <Button Content="+ Gider" Style="{StaticResource AnaButon}" Margin="0,0,8,8" Click="YeniGider_Click"/>
+                        <Button Content="Virman" Style="{StaticResource IkinciButon}" Margin="0,0,8,8" Click="YeniVirman_Click"/>
+                        <Button Content="Bağış makbuzu kes" Style="{StaticResource IkinciButon}" Margin="0,0,8,8" Click="YeniMakbuz_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ================= KAYITLAR ================= -->
+            <DockPanel x:Name="PKayit" Visibility="Collapsed">
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <DatePicker x:Name="KBas" Width="130" Margin="0,0,6,6" VerticalContentAlignment="Center" ToolTip="Başlangıç"/>
+                    <DatePicker x:Name="KBit" Width="130" Margin="0,0,10,6" VerticalContentAlignment="Center" ToolTip="Bitiş"/>
+                    <ComboBox x:Name="KHesap" Width="190" Margin="0,0,10,6" DisplayMemberPath="Metin"/>
+                    <ComboBox x:Name="KTur" Width="120" Margin="0,0,10,6">
+                        <ComboBoxItem Content="Tümü" Tag="" IsSelected="True"/>
+                        <ComboBoxItem Content="Gelir" Tag="Gelir"/>
+                        <ComboBoxItem Content="Gider" Tag="Gider"/>
+                        <ComboBoxItem Content="Virman" Tag="Virman"/>
+                    </ComboBox>
+                    <TextBox x:Name="KAra" Width="190" Margin="0,0,10,6" ToolTip="Açıklama, karşı taraf veya belge no"/>
+                    <CheckBox x:Name="KOnaysiz" Content="Onay bekleyenler" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                    <CheckBox x:Name="KIptal" Content="İptalleri göster" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                    <Button Content="Listele" Style="{StaticResource IkinciButon}" Margin="0,0,0,6" Click="KayitListele_Click"/>
+                </WrapPanel>
+                <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Button Content="+ Gelir" Style="{StaticResource AnaButon}" Margin="0,0,8,6" Click="YeniGelir_Click"/>
+                    <Button Content="+ Gider" Style="{StaticResource AnaButon}" Margin="0,0,8,6" Click="YeniGider_Click"/>
+                    <Button Content="Virman" Style="{StaticResource IkinciButon}" Margin="0,0,16,6" Click="YeniVirman_Click"/>
+                    <Button Content="Düzenle" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="KayitDuzenle_Click"/>
+                    <Button x:Name="OnaylaButonu" Content="✓ Seçilenleri onayla" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="Onayla_Click"/>
+                    <Button Content="İptal et" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="KayitIptal_Click"/>
+                    <Button Content="📎 Belge ekle" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="BelgeEkle_Click"/>
+                    <Button Content="Belgeyi aç" Style="{StaticResource IkinciButon}" Margin="0,0,16,6" Click="BelgeAc_Click"/>
+                    <Button Content="🖨 Kasa / banka defteri" Style="{StaticResource IkinciButon}" Margin="0,0,0,6" Click="Defter_Click"/>
+                </WrapPanel>
+                <TextBlock x:Name="KToplam" DockPanel.Dock="Bottom" FontWeight="SemiBold" Margin="2,8,0,0"/>
+                <Border Style="{StaticResource KartKutu}" Padding="10">
+                    <DataGrid x:Name="KTablo" SelectionMode="Extended" MouseDoubleClick="KayitDuzenle_Click">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Tarih" Binding="{Binding TarihMetni}" Width="85"/>
+                            <DataGridTextColumn Header="Hesap" Binding="{Binding HesapMetni}" Width="1*"/>
+                            <DataGridTextColumn Header="Kalem" Binding="{Binding KalemMetni}" Width="1*"/>
+                            <DataGridTextColumn Header="Açıklama" Binding="{Binding Aciklama}" Width="1.6*"/>
+                            <DataGridTextColumn Header="Karşı taraf" Binding="{Binding KarsiTaraf}" Width="1*"/>
+                            <DataGridTextColumn Header="Belge" Binding="{Binding BelgeMetni}" Width="100"/>
+                            <DataGridTextColumn Header="Giriş" Binding="{Binding GirisMetni}" Width="110">
+                                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Foreground" Value="{StaticResource Yesil}"/></Style></DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="Çıkış" Binding="{Binding CikisMetni}" Width="110">
+                                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Foreground" Value="{StaticResource Kirmizi}"/></Style></DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="Onay" Width="115">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Rozet}" Tag="{Binding Durum}">
+                                            <TextBlock Text="{Binding OnayMetni}" FontSize="12" FontWeight="SemiBold"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </DockPanel>
+
+            <!-- ================= MAKBUZLAR ================= -->
+            <DockPanel x:Name="PMakbuz" Visibility="Collapsed">
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <ComboBox x:Name="MYil" Width="100" Margin="0,0,10,6" SelectionChanged="MakbuzYil_Changed"/>
+                    <Button Content="+ Yeni makbuz" Style="{StaticResource AnaButon}" Margin="0,0,8,6" Click="YeniMakbuz_Click"/>
+                    <Button Content="🖨 Makbuzu yazdır" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="MakbuzYazdir_Click"/>
+                    <Button Content="İptal et" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="MakbuzIptal_Click"/>
+                    <Button Content="🖨 Makbuz listesi" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="MakbuzListe_Click"/>
+                </WrapPanel>
+                <TextBlock x:Name="MToplam" DockPanel.Dock="Bottom" FontWeight="SemiBold" Margin="2,8,0,0"/>
+                <Border Style="{StaticResource KartKutu}" Padding="10">
+                    <DataGrid x:Name="MTablo" MouseDoubleClick="MakbuzYazdir_Click">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Makbuz no" Binding="{Binding MakbuzNo}" Width="110"/>
+                            <DataGridTextColumn Header="Tarih" Binding="{Binding TarihMetni}" Width="90"/>
+                            <DataGridTextColumn Header="Bağışçı" Binding="{Binding BagisciAdi}" Width="1.4*"/>
+                            <DataGridTextColumn Header="Amaç" Binding="{Binding Aciklama}" Width="1.4*"/>
+                            <DataGridTextColumn Header="Ödeme" Binding="{Binding OdemeMetni}" Width="110"/>
+                            <DataGridTextColumn Header="Tutar" Binding="{Binding TutarMetni}" Width="120">
+                                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Right"/></Style></DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="Durum" Width="95" CellTemplate="{StaticResource DurumHucresi}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </DockPanel>
+
+            <!-- ================= AİDATLAR ================= -->
+            <DockPanel x:Name="PAidat" Visibility="Collapsed">
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <ComboBox x:Name="AYil" Width="100" Margin="0,0,14,6" SelectionChanged="AidatYil_Changed"/>
+                    <TextBlock Text="Yıllık aidat:" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                    <TextBox x:Name="ATutar" Width="110" Margin="0,0,6,6" HorizontalContentAlignment="Right"/>
+                    <Button x:Name="ATutarButonu" Content="Kaydet" Style="{StaticResource IkinciButon}" Margin="0,0,18,6" Click="AidatTutar_Click"/>
+                    <Button Content="Tahsil et" Style="{StaticResource AnaButon}" Margin="0,0,8,6" Click="AidatTahsil_Click"/>
+                    <Button Content="Son ödemeyi iptal et" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="AidatIptal_Click"/>
+                    <Button Content="🖨 Aidat listesi" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="AidatListe_Click"/>
+                </WrapPanel>
+                <TextBlock x:Name="AOzet" DockPanel.Dock="Bottom" FontWeight="SemiBold" Margin="2,8,0,0"/>
+                <Border Style="{StaticResource KartKutu}" Padding="10">
+                    <DataGrid x:Name="ATablo" MouseDoubleClick="AidatTahsil_Click">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Üye" Binding="{Binding AdSoyad}" Width="1.6*"/>
+                            <DataGridTextColumn Header="Üye no" Binding="{Binding UyeNo}" Width="100"/>
+                            <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="130"/>
+                            <DataGridTextColumn Header="Ödenen" Binding="{Binding OdenenMetni}" Width="120"/>
+                            <DataGridTextColumn Header="Kalan" Binding="{Binding KalanMetni}" Width="120"/>
+                            <DataGridTextColumn Header="Son ödeme" Binding="{Binding SonOdemeMetni}" Width="100"/>
+                            <DataGridTemplateColumn Header="Durum" Width="100" CellTemplate="{StaticResource DurumHucresi}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </DockPanel>
+
+            <!-- ================= EKSTRE ================= -->
+            <DockPanel x:Name="PEkstre" Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Style="{StaticResource Aciklama}" TextWrapping="Wrap" Margin="0,0,0,10"
+                               Text="Bankanın internet şubesinden hesap hareketlerini CSV olarak indirin (Excel ise: Dosya → Farklı kaydet → CSV). Aynı satır ikinci kez aktarılmaz. Kalemleri program anahtar kelimelerden tahmin eder; kontrol edip aktarın."/>
+                    <WrapPanel Margin="0,0,0,10">
+                        <ComboBox x:Name="EHesap" Width="220" Margin="0,0,10,6" DisplayMemberPath="Metin"/>
+                        <Button Content="CSV dosyası seç…" Style="{StaticResource AnaButon}" Margin="0,0,18,6" Click="EkstreSec_Click"/>
+                        <TextBlock Text="Tarih:" VerticalAlignment="Center" Margin="0,0,4,6"/>
+                        <ComboBox x:Name="ETarihS" Width="130" Margin="0,0,10,6" SelectionChanged="EkstreEsle_Changed"/>
+                        <TextBlock Text="Açıklama:" VerticalAlignment="Center" Margin="0,0,4,6"/>
+                        <ComboBox x:Name="EAciklamaS" Width="150" Margin="0,0,10,6" SelectionChanged="EkstreEsle_Changed"/>
+                        <TextBlock Text="Tutar:" VerticalAlignment="Center" Margin="0,0,4,6"/>
+                        <ComboBox x:Name="ETutarS" Width="130" Margin="0,0,10,6" SelectionChanged="EkstreEsle_Changed" ToolTip="Tek sütunda +/− tutar"/>
+                        <TextBlock Text="veya Borç/Alacak:" VerticalAlignment="Center" Margin="0,0,4,6"/>
+                        <ComboBox x:Name="EBorcS" Width="110" Margin="0,0,4,6" SelectionChanged="EkstreEsle_Changed" ToolTip="Çıkan para sütunu"/>
+                        <ComboBox x:Name="EAlacakS" Width="110" Margin="0,0,0,6" SelectionChanged="EkstreEsle_Changed" ToolTip="Giren para sütunu"/>
+                    </WrapPanel>
+                </StackPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Button x:Name="EAktarButonu" DockPanel.Dock="Right" Content="Seçili satırları aktar" Style="{StaticResource AnaButon}" Click="EkstreAktar_Click"/>
+                    <TextBlock x:Name="EOzet" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                </DockPanel>
+                <Border Style="{StaticResource KartKutu}" Padding="10">
+                    <DataGrid x:Name="ETablo" IsReadOnly="False" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridCheckBoxColumn Header="Aktar" Binding="{Binding Secili, UpdateSourceTrigger=PropertyChanged}" Width="55"/>
+                            <DataGridTextColumn Header="Tarih" Binding="{Binding TarihMetni}" IsReadOnly="True" Width="90"/>
+                            <DataGridTextColumn Header="Açıklama" Binding="{Binding Aciklama}" IsReadOnly="True" Width="2*"/>
+                            <DataGridTextColumn Header="Tutar" Binding="{Binding TutarMetni}" IsReadOnly="True" Width="120"/>
+                            <DataGridTemplateColumn Header="Kalem" Width="1.2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox ItemsSource="{Binding Secenekler}" SelectedItem="{Binding Kalem, UpdateSourceTrigger=PropertyChanged}" DisplayMemberPath="Ad"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </DockPanel>
+
+            <!-- ================= RAPORLAR ================= -->
+            <DockPanel x:Name="PRapor" Visibility="Collapsed">
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <ComboBox x:Name="RDonem" Width="150" Margin="0,0,10,6" SelectionChanged="RaporDonem_Changed">
+                        <ComboBoxItem Content="Bu ay" IsSelected="True"/>
+                        <ComboBoxItem Content="Geçen ay"/>
+                        <ComboBoxItem Content="Bu yıl"/>
+                        <ComboBoxItem Content="Geçen yıl"/>
+                        <ComboBoxItem Content="Özel aralık"/>
+                    </ComboBox>
+                    <DatePicker x:Name="RBas" Width="130" Margin="0,0,6,6" VerticalContentAlignment="Center"/>
+                    <DatePicker x:Name="RBit" Width="130" Margin="0,0,10,6" VerticalContentAlignment="Center"/>
+                    <Button Content="Raporu getir" Style="{StaticResource AnaButon}" Margin="0,0,8,6" Click="RaporGetir_Click"/>
+                    <Button Content="🖨 Yazdır (genel kurul · denetim)" Style="{StaticResource IkinciButon}" Margin="0,0,0,6" Click="RaporYazdir_Click"/>
+                </WrapPanel>
+                <TextBlock x:Name="RUyari" DockPanel.Dock="Top" Foreground="{StaticResource Turuncu}" FontWeight="SemiBold" Margin="0,0,0,8" Visibility="Collapsed"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <WrapPanel>
+                            <Border Style="{StaticResource Kutu}"><StackPanel><TextBlock Text="Toplam gelir" Style="{StaticResource Aciklama}"/><TextBlock x:Name="RGelir" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Yesil}"/></StackPanel></Border>
+                            <Border Style="{StaticResource Kutu}"><StackPanel><TextBlock Text="Toplam gider" Style="{StaticResource Aciklama}"/><TextBlock x:Name="RGider" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Kirmizi}"/></StackPanel></Border>
+                            <Border Style="{StaticResource Kutu}"><StackPanel><TextBlock Text="Fark" Style="{StaticResource Aciklama}"/><TextBlock x:Name="RFark" FontSize="24" FontWeight="Bold"/></StackPanel></Border>
+                        </WrapPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource KartKutu}" Padding="10"><StackPanel>
+                                <TextBlock Text="Gelir kalemleri" Style="{StaticResource Baslik2}" FontSize="15" Margin="4,0,0,6"/>
+                                <DataGrid x:Name="RGelirler" MaxHeight="300">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Kalem" Binding="{Binding Kalem}" Width="*"/>
+                                        <DataGridTextColumn Header="Adet" Binding="{Binding Adet}" Width="55"/>
+                                        <DataGridTextColumn Header="Tutar" Binding="{Binding TutarMetni}" Width="120"/>
+                                    </DataGrid.Columns>
+                                </DataGrid></StackPanel></Border>
+                            <Border Grid.Column="2" Style="{StaticResource KartKutu}" Padding="10"><StackPanel>
+                                <TextBlock Text="Gider kalemleri" Style="{StaticResource Baslik2}" FontSize="15" Margin="4,0,0,6"/>
+                                <DataGrid x:Name="RGiderler" MaxHeight="300">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Kalem" Binding="{Binding Kalem}" Width="*"/>
+                                        <DataGridTextColumn Header="Adet" Binding="{Binding Adet}" Width="55"/>
+                                        <DataGridTextColumn Header="Tutar" Binding="{Binding TutarMetni}" Width="120"/>
+                                    </DataGrid.Columns>
+                                </DataGrid></StackPanel></Border>
+                        </Grid>
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource KartKutu}" Padding="10"><StackPanel>
+                                <TextBlock Text="Hesap bakiyeleri (dönem başı → dönem sonu)" Style="{StaticResource Baslik2}" FontSize="15" Margin="4,0,0,6"/>
+                                <DataGrid x:Name="RHesaplar" MaxHeight="260">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Hesap" Binding="{Binding Ad}" Width="*"/>
+                                        <DataGridTextColumn Header="Dönem başı" Binding="{Binding AcilisMetni}" Width="120"/>
+                                        <DataGridTextColumn Header="Dönem sonu" Binding="{Binding KapanisMetni}" Width="120"/>
+                                    </DataGrid.Columns>
+                                </DataGrid></StackPanel></Border>
+                            <Border Grid.Column="2" Style="{StaticResource KartKutu}" Padding="10"><StackPanel>
+                                <TextBlock Text="Aylara göre" Style="{StaticResource Baslik2}" FontSize="15" Margin="4,0,0,6"/>
+                                <DataGrid x:Name="RAylik" MaxHeight="260">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Ay" Binding="{Binding AyMetni}" Width="*"/>
+                                        <DataGridTextColumn Header="Gelir" Binding="{Binding GelirMetni}" Width="110"/>
+                                        <DataGridTextColumn Header="Gider" Binding="{Binding GiderMetni}" Width="110"/>
+                                        <DataGridTextColumn Header="Fark" Binding="{Binding FarkMetni}" Width="110"/>
+                                    </DataGrid.Columns>
+                                </DataGrid></StackPanel></Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- ================= HESAPLAR · KALEMLER ================= -->
+            <Grid x:Name="PHesap" Visibility="Collapsed">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <DockPanel>
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button x:Name="HesapEkleButonu" Content="+ Kasa / banka hesabı" Style="{StaticResource AnaButon}" Margin="0,0,8,6" Click="HesapEkle_Click"/>
+                        <Button x:Name="HesapDuzenleButonu" Content="Düzenle" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="HesapDuzenle_Click"/>
+                    </WrapPanel>
+                    <Border Style="{StaticResource KartKutu}" Padding="10">
+                        <DataGrid x:Name="HTablo" MouseDoubleClick="HesapDuzenle_Click">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Hesap" Binding="{Binding Ad}" Width="*"/>
+                                <DataGridTextColumn Header="Tür" Binding="{Binding TurMetni}" Width="60"/>
+                                <DataGridTextColumn Header="Açılış" Binding="{Binding AcilisMetni}" Width="160"/>
+                                <DataGridTextColumn Header="Bakiye" Binding="{Binding BakiyeMetni}" Width="120"/>
+                                <DataGridTextColumn Header="" Binding="{Binding AktifMetni}" Width="50"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </DockPanel>
+                <DockPanel Grid.Column="2">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button Content="+ Gelir kalemi" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="GelirKalemi_Click"/>
+                        <Button Content="+ Gider kalemi" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="GiderKalemi_Click"/>
+                        <Button Content="Adını değiştir" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="KalemAd_Click"/>
+                        <Button Content="Aktif / pasif" Style="{StaticResource IkinciButon}" Margin="0,0,8,6" Click="KalemAktif_Click"/>
+                    </WrapPanel>
+                    <Border Style="{StaticResource KartKutu}" Padding="10">
+                        <DataGrid x:Name="KalemTablo">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Kalem" Binding="{Binding Ad}" Width="*"/>
+                                <DataGridTextColumn Header="Tür" Binding="{Binding TurMetni}" Width="70"/>
+                                <DataGridTextColumn Header="" Binding="{Binding AktifMetni}" Width="50"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </DockPanel>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,6 +1,6 @@
 namespace CukurovaGonullu.Api.Models;
 
-public enum Rol { Admin, Baskan, Sekreter, DepoSorumlusu, SahaPersoneli }
+public enum Rol { Admin, Baskan, Sekreter, DepoSorumlusu, SahaPersoneli, Sayman }
 public enum PersonelTipi { Daimi, Gonullu, DisPersonel }
 public enum BasvuruDurumu { Bekliyor, Onaylandi, Reddedildi }
 public enum GorevDurumu { Atandi, Ustlenildi, Basladi, Tamamlandi, Iptal }
@@ -376,4 +376,103 @@ public class EvrakEki
     public long Boyut { get; set; }
     public Guid YukleyenId { get; set; }
     public DateTime YuklemeTarihi { get; set; } = DateTime.UtcNow;
+}
+
+// ======================= Muhasebe (şube içi mali takip) =======================
+public enum HesapTuru { Kasa, Banka }
+public enum KayitTuru { Gelir, Gider, Virman }
+public enum OdemeSekli { Nakit, Havale, KrediKarti, Cek }
+
+/// <summary>Kasa veya banka hesabı.</summary>
+public class MaliHesap
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Ad { get; set; } = "";
+    public HesapTuru Tur { get; set; }
+    public string? BankaAdi { get; set; }
+    public string? Iban { get; set; }
+    public decimal AcilisBakiyesi { get; set; }
+    public DateOnly AcilisTarihi { get; set; }
+    public bool Aktif { get; set; } = true;
+}
+
+/// <summary>Gelir veya gider kalemi (Bağış, Üye aidatı, Kira, Elektrik…).</summary>
+public class MaliKategori
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Ad { get; set; } = "";
+    public KayitTuru Tur { get; set; }
+    public bool Aktif { get; set; } = true;
+}
+
+/// <summary>Kasa/banka hareketi. Silinmez; yanlışsa iptal edilir.</summary>
+public class MaliKayit
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public DateOnly Tarih { get; set; }
+    public KayitTuru Tur { get; set; }
+    public Guid HesapId { get; set; }
+    public MaliHesap? Hesap { get; set; }
+    public Guid? KarsiHesapId { get; set; }        // virmanda paranın gittiği hesap
+    public MaliHesap? KarsiHesap { get; set; }
+    public Guid? KategoriId { get; set; }
+    public MaliKategori? Kategori { get; set; }
+    public decimal Tutar { get; set; }             // her zaman pozitif
+    public string Aciklama { get; set; } = "";
+    public string? BelgeNo { get; set; }           // fatura / dekont / makbuz no
+    public string? KarsiTaraf { get; set; }        // kimden alındı / kime ödendi
+    public Guid? BagisciId { get; set; }
+    public Guid? UyeId { get; set; }
+    public Guid? MakbuzId { get; set; }
+    public Guid? AidatId { get; set; }
+    public string? EkstreAnahtari { get; set; }    // banka ekstresinden aktarılan satırın tekrar gelmemesi için
+    public string? BelgeYolu { get; set; }         // taranmış fatura / dekont
+    public string? BelgeTipi { get; set; }
+    public bool Onayli { get; set; }
+    public Guid? OnaylayanId { get; set; }
+    public DateTime? OnayTarihi { get; set; }
+    public bool Iptal { get; set; }
+    public string? IptalNedeni { get; set; }
+    public Guid OlusturanId { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>Numaralı bağış alındı belgesi.</summary>
+public class BagisMakbuzu
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public int Yil { get; set; }
+    public int Sira { get; set; }
+    public DateOnly Tarih { get; set; }
+    public string BagisciAdi { get; set; } = "";
+    public string? KimlikNo { get; set; }          // T.C. kimlik / vergi no
+    public string? Adres { get; set; }
+    public string? Telefon { get; set; }
+    public decimal Tutar { get; set; }
+    public OdemeSekli OdemeSekli { get; set; }
+    public string? Aciklama { get; set; }          // bağışın amacı
+    public Guid HesapId { get; set; }
+    public Guid? KayitId { get; set; }
+    public Guid? BagisciId { get; set; }
+    public bool Iptal { get; set; }
+    public string? IptalNedeni { get; set; }
+    public Guid OlusturanId { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+    public string MakbuzNo => $"BM-{Yil}/{Sira:D4}";
+}
+
+/// <summary>Üyenin bir yıla ait aidat ödemesi.</summary>
+public class UyeAidati
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid UyeId { get; set; }
+    public Uye? Uye { get; set; }
+    public int Yil { get; set; }
+    public decimal Tutar { get; set; }
+    public DateOnly OdemeTarihi { get; set; }
+    public OdemeSekli OdemeSekli { get; set; }
+    public Guid HesapId { get; set; }
+    public Guid? KayitId { get; set; }
+    public bool Iptal { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
 }
