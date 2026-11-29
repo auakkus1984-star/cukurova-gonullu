@@ -1,0 +1,71 @@
+name: Android APK
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: İmza anahtarı
+        env:
+          KS_B64: ${{ secrets.APK_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > mobile/android/imza.jks
+            echo "Kalıcı imza anahtarı kullanılıyor."
+          else
+            cp mobile/android/imza/gecici.jks mobile/android/imza.jks
+            echo "::warning::Geçici imza anahtarı kullanılıyor (APK_KEYSTORE_B64 gizli değişkeni tanımlı değil)."
+          fi
+
+      - name: APK derle
+        working-directory: mobile/android
+        env:
+          KS_SIFRE: ${{ secrets.APK_KEYSTORE_SIFRE }}
+          KS_ALIAS: ${{ secrets.APK_KEYSTORE_ALIAS }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Dosya adı
+        id: ad
+        run: |
+          SURUM="1.0.${{ github.run_number }}"
+          mkdir -p cikti
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk "cikti/CukurovaGonullu-$SURUM.apk"
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk cikti/CukurovaGonullu.apk
+          echo "surum=$SURUM" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CukurovaGonullu-APK-${{ steps.ad.outputs.surum }}
+          path: cikti/CukurovaGonullu-${{ steps.ad.outputs.surum }}.apk
+
+      - name: İndirme sayfasına koy (sabit bağlantı)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk
+          name: Çukurova Gönüllü · Android
+          make_latest: false
+          body: |
+            Türk Kızılay Adana Çukurova Şubesi · saha ve gönüllü uygulaması.
+            Son sürüm: ${{ steps.ad.outputs.surum }}
+            Telefona kurmak için **CukurovaGonullu.apk** dosyasını indirin.
+          files: cikti/CukurovaGonullu.apk

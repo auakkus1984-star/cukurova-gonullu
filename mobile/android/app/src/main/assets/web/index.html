@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#B3122B">
+  <title>Çukurova Gönüllü</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <div id="acilis">
+    <div class="foto"></div>
+    <div class="perde"></div>
+    <div class="icerik">
+      <img src="img/logo-beyaz.png" alt="Türk Kızılay">
+      <h1>Adana Çukurova Şubesi</h1>
+      <p>Gönüllü ve Saha Yönetim Sistemi</p>
+      <div class="alan">kizilaycukurovagonullu.com.tr</div>
+    </div>
+  </div>
+
+  <div id="kuyrukSeridi" class="kuyruk gizli"></div>
+  <main id="uygulama"></main>
+
+  <nav class="sekmeler gizli" id="sekmeler">
+    <a href="#/gorevler" data-sekme="gorevler"><span class="s">📦</span>Görevler</a>
+    <a href="#/cagrilar" data-sekme="cagrilar"><span class="s">🩸</span>Çağrılar<span class="sayi gizli" id="cagriSayi"></span></a>
+    <a href="#/bildirimler" data-sekme="bildirimler"><span class="s">🔔</span>Bildirimler<span class="sayi gizli" id="bildirimSayi"></span></a>
+    <a href="#/profil" data-sekme="profil"><span class="s">👤</span>Profil</a>
+  </nav>
+
+  <div id="balon"></div>
+
+  <script src="kuyruk.js"></script>
+  <script src="uygulama.js"></script>
+</body>
+</html>

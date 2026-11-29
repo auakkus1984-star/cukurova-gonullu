@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/kirmizi</item>
+        <item name="android:colorPrimaryDark">@color/koyu_kirmizi</item>
+        <item name="android:colorAccent">@color/kirmizi</item>
+        <item name="android:statusBarColor">@color/koyu_kirmizi</item>
+        <item name="android:navigationBarColor">@color/beyaz</item>
+        <item name="android:windowBackground">@color/kirmizi</item>
+    </style>
+</resources>

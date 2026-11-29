@@ -1,0 +1,51 @@
+plugins {
+    id "com.android.application"
+}
+
+def calismaNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+
+android {
+    namespace "tr.org.kizilay.cukurovagonullu"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "tr.org.kizilay.cukurovagonullu"
+        minSdk 24
+        targetSdk 34
+        versionCode calismaNo
+        versionName "1.0." + calismaNo
+    }
+
+    signingConfigs {
+        imza {
+            storeFile rootProject.file("imza.jks")
+            storePassword System.getenv("KS_SIFRE") ?: "cukurova-gecici"
+            keyAlias System.getenv("KS_ALIAS") ?: "cukurova"
+            keyPassword System.getenv("KS_SIFRE") ?: "cukurova-gecici"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.imza
+        }
+        debug {
+            signingConfig signingConfigs.imza
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:1.13.1"
+}
