@@ -1,0 +1,68 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.FaaliyetRaporuSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:CukurovaGonullu.Masaustu.Controls">
+    <DockPanel Margin="36,30,36,30">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <ComboBox x:Name="Donem" Width="140" Margin="0,0,8,0" SelectionChanged="Donem_Changed"/>
+                <DatePicker x:Name="Bas" Width="125" Margin="0,0,6,0" VerticalContentAlignment="Center"/>
+                <DatePicker x:Name="Bit" Width="125" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
+                <Button Content="Hazırla" Style="{StaticResource IkinciButon}" Margin="0,0,8,0" Click="Hazirla_Click"/>
+                <Button Content="🖨 Raporu yazdır" Style="{StaticResource AnaButon}" Click="Yazdir_Click"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Faaliyet Raporu" Style="{StaticResource Baslik1}"/>
+                <TextBlock Text="Bütün modüllerden otomatik derlenir: genel kurul, yönetim kurulu ve denetim için hazır." Style="{StaticResource Aciklama}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="Icerik">
+                <TextBlock x:Name="Bilgi" Style="{StaticResource Aciklama}" Text="Dönemi seçip 'Hazırla'ya basın."/>
+                <StackPanel x:Name="Kutular"/>
+                <Grid x:Name="Grafikler" Visibility="Collapsed" Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource KartKutu}" Padding="14">
+                        <StackPanel>
+                            <TextBlock Text="Aylara göre teslimat" Style="{StaticResource Baslik2}" FontSize="15" Margin="0,0,0,8"/>
+                            <c:CubukGrafik x:Name="TeslimatGrafigi" Height="230"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource KartKutu}" Padding="14">
+                        <StackPanel>
+                            <TextBlock Text="Aylara göre gelir · gider" Style="{StaticResource Baslik2}" FontSize="15" Margin="0,0,0,8"/>
+                            <c:CubukGrafik x:Name="MaliGrafik" Height="230"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <Grid x:Name="Tablolar" Visibility="Collapsed" Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource KartKutu}" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="En çok hizmet veren gönüllüler" Style="{StaticResource Baslik2}" FontSize="15" Margin="4,0,0,6"/>
+                            <DataGrid x:Name="Emektar">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Gönüllü" Binding="{Binding AdSoyad}" Width="*"/>
+                                    <DataGridTextColumn Header="Teslimat" Binding="{Binding TeslimatSayisi}" Width="70"/>
+                                    <DataGridTextColumn Header="Çağrı" Binding="{Binding CagriKatilim}" Width="60"/>
+                                    <DataGridTextColumn Header="Saat" Binding="{Binding Toplam, StringFormat=0.##}" Width="60"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource KartKutu}" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="En çok dağıtılan yardımlar" Style="{StaticResource Baslik2}" FontSize="15" Margin="4,0,0,6"/>
+                            <DataGrid x:Name="Dagitilan">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Ürün" Binding="{Binding Ad}" Width="*"/>
+                                    <DataGridTextColumn Header="Miktar" Binding="{Binding MiktarMetni}" Width="140"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

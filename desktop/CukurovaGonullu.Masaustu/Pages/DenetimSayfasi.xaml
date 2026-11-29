@@ -1,0 +1,39 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.DenetimSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="36,30,36,30">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <TextBlock Text="Denetim İzi" Style="{StaticResource Baslik1}"/>
+            <TextBlock Text="Sistemde kim, ne zaman, neyi yaptı: kayıt açma, değişiklik, iptal, onay, kimlik bilgisi görüntüleme, giriş denemeleri. Kayıtlar değiştirilemez."
+                       Style="{StaticResource Aciklama}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <DatePicker x:Name="Bas" Width="130" Margin="0,0,6,6" VerticalContentAlignment="Center" ToolTip="Başlangıç"/>
+            <DatePicker x:Name="Bit" Width="130" Margin="0,0,10,6" VerticalContentAlignment="Center" ToolTip="Bitiş"/>
+            <ComboBox x:Name="Kisi" Width="190" Margin="0,0,10,6"/>
+            <ComboBox x:Name="Modul" Width="190" Margin="0,0,10,6" DisplayMemberPath="Ad"/>
+            <TextBox x:Name="Ara" Width="200" Margin="0,0,10,6" ToolTip="İşlem, ayrıntı veya kayıt no içinde ara (Enter)" KeyDown="Ara_KeyDown"/>
+            <Button Content="Listele" Style="{StaticResource AnaButon}" Margin="0,0,8,6" Click="Listele_Click"/>
+            <Button Content="🖨 Yazdır" Style="{StaticResource IkinciButon}" Margin="0,0,0,6" Click="Yazdir_Click"/>
+        </WrapPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="Onceki" Content="‹ Önceki" Style="{StaticResource IkinciButon}" Margin="0,0,8,0" Click="Onceki_Click"/>
+                <Button x:Name="Sonraki" Content="Sonraki ›" Style="{StaticResource IkinciButon}" Click="Sonraki_Click"/>
+            </StackPanel>
+            <TextBlock x:Name="Ozet" VerticalAlignment="Center" FontWeight="SemiBold"/>
+        </DockPanel>
+        <Border Style="{StaticResource KartKutu}" Padding="10">
+            <DataGrid x:Name="Tablo">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Tarih · saat" Binding="{Binding TarihMetni}" Width="140"/>
+                    <DataGridTextColumn Header="Kişi" Binding="{Binding Kullanici}" Width="150"/>
+                    <DataGridTextColumn Header="İşlem" Binding="{Binding IslemMetni}" Width="150"/>
+                    <DataGridTextColumn Header="Modül" Binding="{Binding ModulMetni}" Width="150"/>
+                    <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Detay}" Width="*"/>
+                    <DataGridTextColumn Header="IP" Binding="{Binding IpAdresi}" Width="110"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</UserControl>

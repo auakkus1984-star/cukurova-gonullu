@@ -72,6 +72,9 @@
                     <RadioButton x:Name="MenuYazi" Style="{StaticResource MenuButon}" GroupName="m" Tag="Yazi" Checked="Menu_Checked" Content="Resmî Yazılar"/>
                     <RadioButton x:Name="MenuEvrak" Style="{StaticResource MenuButon}" GroupName="m" Tag="Evrak" Checked="Menu_Checked" Content="Gelen · Giden Evrak"/>
                     <RadioButton x:Name="MenuMuhasebe" Style="{StaticResource MenuButon}" GroupName="m" Tag="Muhasebe" Checked="Menu_Checked" Content="Muhasebe"/>
+                    <RadioButton x:Name="MenuSaat" Style="{StaticResource MenuButon}" GroupName="m" Tag="Saat" Checked="Menu_Checked" Content="Gönüllü Saatleri"/>
+                    <RadioButton x:Name="MenuFaaliyet" Style="{StaticResource MenuButon}" GroupName="m" Tag="Faaliyet" Checked="Menu_Checked" Content="Faaliyet Raporu"/>
+                    <RadioButton x:Name="MenuDenetim" Style="{StaticResource MenuButon}" GroupName="m" Tag="Denetim" Checked="Menu_Checked" Content="Denetim İzi"/>
                     <RadioButton x:Name="MenuKullanici" Style="{StaticResource MenuButon}" GroupName="m" Tag="Kullanici" Checked="Menu_Checked" Content="Kullanıcılar"/>
 
                 </StackPanel>

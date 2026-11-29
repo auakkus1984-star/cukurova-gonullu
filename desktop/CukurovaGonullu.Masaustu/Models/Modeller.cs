@@ -1021,3 +1021,186 @@ public class UyeKisa
     public string AdSoyad { get; set; } = "";
     public override string ToString() => AdSoyad;
 }
+
+public class SeriNoktasi
+{
+    public string Etiket { get; set; } = "";
+    public DateOnly Baslangic { get; set; }
+    public DateOnly Bitis { get; set; }
+    public decimal Gelir { get; set; }
+    public decimal Gider { get; set; }
+    public string DonemMetni => Baslangic.Year == Bitis.Year && Baslangic.Month == 1 && Bitis.Month == 12 && Bitis.Day == 31
+        ? Baslangic.Year.ToString() : $"{Baslangic:dd.MM.yyyy} – {Bitis:dd.MM.yyyy}";
+    public string GelirMetni => Para.Yaz(Gelir);
+    public string GiderMetni => Para.Yaz(Gider);
+    public string FarkMetni => Para.Yaz(Gelir - Gider);
+}
+
+// ---------------- Denetim izi ----------------
+public class IslemKaydiBilgi
+{
+    public long Id { get; set; }
+    public DateTime Tarih { get; set; }
+    public string Islem { get; set; } = "";
+    public string Varlik { get; set; } = "";
+    public string? VarlikId { get; set; }
+    public string? Detay { get; set; }
+    public string? IpAdresi { get; set; }
+    public Guid? KullaniciId { get; set; }
+    public string Kullanici { get; set; } = "";
+    public string TarihMetni => Tarih.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss");
+    public string IslemMetni => DenetimEtiket.Islem(Islem);
+    public string ModulMetni => DenetimEtiket.Modul(Varlik);
+}
+
+public class IslemKaydiSayfasi
+{
+    public int Toplam { get; set; }
+    public int Sayfa { get; set; }
+    public List<IslemKaydiBilgi> Kayitlar { get; set; } = new();
+}
+
+public class KisiSecenek
+{
+    public Guid Id { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public override string ToString() => AdSoyad;
+}
+
+public class DenetimSecenekleri
+{
+    public List<string> Varliklar { get; set; } = new();
+    public List<KisiSecenek> Kullanicilar { get; set; } = new();
+}
+
+public static class DenetimEtiket
+{
+    public static string Modul(string v) => v switch
+    {
+        "Kullanici" => "Kullanıcı", "GonulluBasvuru" or "Basvuru" => "Gönüllü başvurusu", "Hane" => "İhtiyaç sahibi",
+        "Urun" => "Depo · ürün", "StokHareketi" => "Depo · hareket", "Gorev" => "Saha görevi", "Cagri" => "Çağrı",
+        "Bagisci" => "Bağışçı", "Uye" => "Üye", "Toplanti" => "Toplantı", "ResmiYazi" => "Resmî yazı", "OzelGun" => "Özel gün",
+        "Evrak" => "Evrak", "MaliKayit" => "Muhasebe · kayıt", "MaliHesap" => "Muhasebe · hesap", "BagisMakbuzu" => "Bağış makbuzu",
+        "UyeAidati" => "Üye aidatı", "Ayar" => "Ayar", "GonulluSaati" => "Gönüllü saati", "TesekkurBelgesi" => "Teşekkür belgesi",
+        _ => v,
+    };
+
+    public static string Islem(string i) => i switch
+    {
+        "Olusturdu" => "Oluşturdu", "Guncelledi" => "Güncelledi", "Sildi" => "Sildi", "Goruntuledi" => "Görüntüledi",
+        "Onayladi" => "Onayladı", "Reddetti" => "Reddetti", "IptalEtti" => "İptal etti", "GirisYapti" => "Giriş yaptı",
+        "BasarisizGiris" => "⚠ Başarısız giriş", "AcilisDegisti" => "Açılış bakiyesi değişti", "AidatTutari" => "Aidat tutarı",
+        "BelgeEkledi" => "Belge ekledi", "CagriActi" => "Çağrı açtı", "CagriKapatti" => "Çağrı kapattı", "DurumDegisti" => "Durum değişti",
+        "HesapOnayladi" => "Hesap onayladı", "KatilimKaydetti" => "Katılım kaydetti", "KayitReddetti" => "Kayıt reddetti",
+        "SaatEkledi" => "Saat ekledi", "SaatSildi" => "Saat sildi", "Tamamladi" => "Tamamladı", "TaramaEkledi" => "Tarama ekledi",
+        "YenidenActi" => "Yeniden açtı", "YenidenAtadi" => "Yeniden atadı", "SifreDegistirdi" => "Şifre değiştirdi", "SifreSifirladi" => "Şifre sıfırladı",
+        "HavaleEtti" => "Havale etti", "Kapatti" => "Kapattı", "MakbuzKesti" => "Makbuz kesti", "MakbuzIptal" => "Makbuz iptal",
+        "AidatTahsil" => "Aidat tahsil", "AidatIptal" => "Aidat iptal", "EkstreAktardi" => "Ekstre aktardı", "BelgeVerdi" => "Belge verdi",
+        "FotoGuncelledi" => "Fotoğraf güncelledi", "EkYukledi" => "Ek yükledi", "EkSildi" => "Ek sildi", "EkActi" => "Ek açtı",
+        _ => i,
+    };
+}
+
+// ---------------- Gönüllü saatleri ----------------
+public class SaatSatiri
+{
+    public int Sira { get; set; }
+    public Guid KullaniciId { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public string? KartNo { get; set; }
+    public int TeslimatSayisi { get; set; }
+    public decimal TeslimatSaat { get; set; }
+    public int CagriKatilim { get; set; }
+    public decimal CagriSaat { get; set; }
+    public decimal ManuelSaat { get; set; }
+    public decimal Toplam { get; set; }
+    public string SiraMetni => Sira switch { 1 => "🥇", 2 => "🥈", 3 => "🥉", _ => Sira.ToString() };
+    public string ToplamMetni => Toplam.ToString("0.##", Etiket.Tr) + " saat";
+    public string TeslimatMetni => TeslimatSayisi > 0 ? $"{TeslimatSayisi} · {TeslimatSaat.ToString("0.##", Etiket.Tr)} sa" : "";
+    public string CagriMetni => CagriKatilim > 0 ? $"{CagriKatilim} · {CagriSaat.ToString("0.##", Etiket.Tr)} sa" : "";
+    public string ManuelMetni => ManuelSaat > 0 ? ManuelSaat.ToString("0.##", Etiket.Tr) + " sa" : "";
+}
+
+public class SaatAyrinti
+{
+    public DateTime Tarih { get; set; }
+    public string Tur { get; set; } = "";
+    public string Aciklama { get; set; } = "";
+    public decimal Saat { get; set; }
+    public bool Otomatik { get; set; }
+    public Guid? ManuelId { get; set; }
+    public string TarihMetni => Tarih.ToLocalTime().ToString("dd.MM.yyyy");
+    public string SaatMetni => Saat.ToString("0.##", Etiket.Tr);
+    public string KaynakMetni => Otomatik ? "Otomatik" : "Elle";
+}
+
+public class TesekkurBelgesiBilgi
+{
+    public string Kod { get; set; } = "";
+    public string AdSoyad { get; set; } = "";
+    public int Yil { get; set; }
+    public decimal Saat { get; set; }
+    public int TeslimatSayisi { get; set; }
+    public int CagriKatilim { get; set; }
+    public DateTime OlusturmaTarihi { get; set; }
+    public string Baskan { get; set; } = "";
+    public string DogrulamaAdresi { get; set; } = "";
+}
+
+// ---------------- Faaliyet raporu ----------------
+public class FaaliyetRaporu
+{
+    public DateOnly Baslangic { get; set; }
+    public DateOnly Bitis { get; set; }
+    public FrGonullu Gonullu { get; set; } = new();
+    public FrSaha Saha { get; set; } = new();
+    public FrDepo Depo { get; set; } = new();
+    public FrCagri Cagri { get; set; } = new();
+    public FrMali Mali { get; set; } = new();
+    public FrKurumsal Kurumsal { get; set; } = new();
+    public List<FrAy> Aylar { get; set; } = new();
+}
+public class FrGonullu
+{
+    public int AktifSaha { get; set; }
+    public int Yeni { get; set; }
+    public int Basvuru { get; set; }
+    public int BasvuruOnay { get; set; }
+    public decimal ToplamSaat { get; set; }
+    public int HizmetVeren { get; set; }
+    public List<FrEmektar> EnEmektar { get; set; } = new();
+}
+public class FrEmektar
+{
+    public string AdSoyad { get; set; } = "";
+    public decimal Toplam { get; set; }
+    public int TeslimatSayisi { get; set; }
+    public int CagriKatilim { get; set; }
+}
+public class FrSaha
+{
+    public int Teslimat { get; set; }
+    public int Hane { get; set; }
+    public int Kisi { get; set; }
+    public List<FrUrun> Dagitilan { get; set; } = new();
+}
+public class FrUrun
+{
+    public string Ad { get; set; } = "";
+    public string Birim { get; set; } = "";
+    public decimal Miktar { get; set; }
+    public string MiktarMetni => Miktar.ToString("#,##0.##", Etiket.Tr) + " " + Birim;
+}
+public class FrDepo { public int Giris { get; set; } public int Cikis { get; set; } public int Sayim { get; set; } public int AyniBagis { get; set; } public int YeniBagisci { get; set; } }
+public class FrCagri { public int Kan { get; set; } public int Afet { get; set; } public int Geliyorum { get; set; } public int Vardim { get; set; } }
+public class FrMali { public decimal Gelir { get; set; } public decimal Gider { get; set; } public int MakbuzAdet { get; set; } public decimal MakbuzToplam { get; set; } public decimal Aidat { get; set; } }
+public class FrToplantiTuru { public string Tur { get; set; } = ""; public int Adet { get; set; } }
+public class FrKurumsal
+{
+    public int Toplanti { get; set; }
+    public List<FrToplantiTuru> ToplantiTurleri { get; set; } = new();
+    public int ResmiYazi { get; set; }
+    public int GelenEvrak { get; set; }
+    public int GidenEvrak { get; set; }
+}
+public class FrAy { public string Etiket { get; set; } = ""; public int Teslimat { get; set; } public decimal Gelir { get; set; } public decimal Gider { get; set; } }

@@ -1,6 +1,7 @@
 <UserControl x:Class="CukurovaGonullu.Masaustu.Pages.MuhasebeSayfasi"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:CukurovaGonullu.Masaustu.Controls">
     <UserControl.Resources>
         <Style x:Key="Sekme" TargetType="RadioButton">
             <Setter Property="Margin" Value="0,0,6,0"/>
@@ -40,6 +41,7 @@
 
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
             <RadioButton x:Name="SOzet" Style="{StaticResource Sekme}" GroupName="s" Content="Özet" IsChecked="True" Checked="Sekme_Checked"/>
+            <RadioButton x:Name="SGrafik" Style="{StaticResource Sekme}" GroupName="s" Content="📊 Grafikler" Checked="Sekme_Checked"/>
             <RadioButton x:Name="SKayit" Style="{StaticResource Sekme}" GroupName="s" Content="Kasa · banka hareketleri" Checked="Sekme_Checked"/>
             <RadioButton x:Name="SMakbuz" Style="{StaticResource Sekme}" GroupName="s" Content="Bağış makbuzları" Checked="Sekme_Checked"/>
             <RadioButton x:Name="SAidat" Style="{StaticResource Sekme}" GroupName="s" Content="Üye aidatları" Checked="Sekme_Checked"/>
@@ -92,6 +94,30 @@
                     </WrapPanel>
                 </StackPanel>
             </ScrollViewer>
+
+            <!-- ================= GRAFİKLER ================= -->
+            <DockPanel x:Name="PGrafik" Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                    <RadioButton x:Name="GHafta" Style="{StaticResource Sekme}" GroupName="g" Content="Haftalık (12 hafta)" Checked="Periyot_Checked"/>
+                    <RadioButton x:Name="GAy" Style="{StaticResource Sekme}" GroupName="g" Content="Aylık (12 ay)" IsChecked="True" Checked="Periyot_Checked"/>
+                    <RadioButton x:Name="GYil" Style="{StaticResource Sekme}" GroupName="g" Content="Yıllık (5 yıl)" Checked="Periyot_Checked"/>
+                </StackPanel>
+                <TextBlock x:Name="GOzet" DockPanel.Dock="Top" FontWeight="SemiBold" Margin="2,0,0,10"/>
+                <Border DockPanel.Dock="Bottom" Style="{StaticResource KartKutu}" Padding="10" Margin="0,12,0,0" MaxHeight="230">
+                    <DataGrid x:Name="GTablo">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Dönem" Binding="{Binding Etiket}" Width="110"/>
+                            <DataGridTextColumn Header="Tarih aralığı" Binding="{Binding DonemMetni}" Width="*"/>
+                            <DataGridTextColumn Header="Gelir" Binding="{Binding GelirMetni}" Width="130"/>
+                            <DataGridTextColumn Header="Gider" Binding="{Binding GiderMetni}" Width="130"/>
+                            <DataGridTextColumn Header="Fark" Binding="{Binding FarkMetni}" Width="130"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+                <Border Style="{StaticResource KartKutu}" Padding="14">
+                    <c:CubukGrafik x:Name="Grafik" MinHeight="240"/>
+                </Border>
+            </DockPanel>
 
             <!-- ================= KAYITLAR ================= -->
             <DockPanel x:Name="PKayit" Visibility="Collapsed">

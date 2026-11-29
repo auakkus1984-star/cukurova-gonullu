@@ -73,6 +73,7 @@ public partial class MuhasebeSayfasi : UserControl, IYenilenebilir
     private async Task AktifSekmeyiYenileAsync()
     {
         if (SOzet.IsChecked == true) await OzetAsync();
+        else if (SGrafik.IsChecked == true) await GrafikAsync();
         else if (SKayit.IsChecked == true) await KayitlarAsync();
         else if (SMakbuz.IsChecked == true) await MakbuzlarAsync();
         else if (SAidat.IsChecked == true) await AidatlarAsync();
@@ -83,7 +84,7 @@ public partial class MuhasebeSayfasi : UserControl, IYenilenebilir
     private async void Sekme_Checked(object sender, RoutedEventArgs e)
     {
         if (!_hazir) return;
-        POzet.Visibility = Gor(SOzet); PKayit.Visibility = Gor(SKayit); PMakbuz.Visibility = Gor(SMakbuz);
+        POzet.Visibility = Gor(SOzet); PGrafik.Visibility = Gor(SGrafik); PKayit.Visibility = Gor(SKayit); PMakbuz.Visibility = Gor(SMakbuz);
         PAidat.Visibility = Gor(SAidat); PEkstre.Visibility = Gor(SEkstre); PRapor.Visibility = Gor(SRapor); PHesap.Visibility = Gor(SHesap);
         try { await AktifSekmeyiYenileAsync(); } catch (Exception ex) { Ui.Hata(ex); }
     }
@@ -116,6 +117,27 @@ public partial class MuhasebeSayfasi : UserControl, IYenilenebilir
         if (o.KategorisizKayit > 0) uyari.Add($"{o.KategorisizKayit} kaydın kalemi seçilmemiş (raporda 'sınıflandırılmamış' görünür)");
         OUyariYazi.Text = string.Join("  ·  ", uyari);
         OUyari.Visibility = uyari.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ------------------------------------------------------------------ grafikler
+    private async Task GrafikAsync()
+    {
+        var periyot = GHafta.IsChecked == true ? "hafta" : GYil.IsChecked == true ? "yil" : "ay";
+        var seri = await _api.MaliSeriAsync(periyot);
+        Grafik.Ayarla(seri.Select(x => x.Etiket).ToList(), new()
+        {
+            new("Gelir", Controls.CubukGrafik.Gelir, seri.Select(x => (double)x.Gelir).ToList()),
+            new("Gider", Controls.CubukGrafik.Gider, seri.Select(x => (double)x.Gider).ToList()),
+        }, Controls.CubukGrafik.KisaPara);
+        GTablo.ItemsSource = seri.AsEnumerable().Reverse().ToList();
+        var g = seri.Sum(x => x.Gelir); var d = seri.Sum(x => x.Gider);
+        var ad = periyot == "hafta" ? "Son 12 hafta" : periyot == "yil" ? "Son 5 yıl" : "Son 12 ay";
+        GOzet.Text = $"{ad}: gelir {Para.Yaz(g)} · gider {Para.Yaz(d)} · fark {Para.Yaz(g - d)}   (çubukların üzerine gelince ayrıntı görünür)";
+    }
+
+    private async void Periyot_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_hazir && SGrafik.IsChecked == true) await Calistir(GrafikAsync);
     }
 
     // ------------------------------------------------------------------ kayıtlar

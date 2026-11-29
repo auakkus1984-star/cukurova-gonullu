@@ -1,0 +1,34 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.SaatPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gönüllü saati ekle" Width="460" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="White">
+    <StackPanel Margin="26">
+        <TextBlock Text="Gönüllü saati ekle" Style="{StaticResource Baslik2}" FontSize="20"/>
+        <TextBlock Style="{StaticResource Aciklama}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,14"
+                   Text="Teslimat ve çağrı saatleri zaten otomatik sayılıyor; buraya onların dışındaki işleri girin."/>
+        <TextBlock Text="Gönüllü" Style="{StaticResource Etiket}"/>
+        <ComboBox x:Name="Kisi" DisplayMemberPath="AdSoyad" IsEditable="True" IsTextSearchEnabled="True" Margin="0,0,0,12"/>
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Tarih" Style="{StaticResource Etiket}"/><DatePicker x:Name="Tarih" VerticalContentAlignment="Center"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Süre (saat)" Style="{StaticResource Etiket}"/><TextBox x:Name="Saat" Text="2" HorizontalContentAlignment="Right"/></StackPanel>
+        </Grid>
+        <TextBlock Text="Tür" Style="{StaticResource Etiket}"/>
+        <ComboBox x:Name="Tur" IsEditable="True" Margin="0,0,0,12">
+            <ComboBoxItem Content="Etkinlik" IsSelected="True"/>
+            <ComboBoxItem Content="Kan bağışı kampanyası"/>
+            <ComboBoxItem Content="Stant"/>
+            <ComboBoxItem Content="Depo düzenleme"/>
+            <ComboBoxItem Content="Ofis desteği"/>
+            <ComboBoxItem Content="Eğitim"/>
+            <ComboBoxItem Content="Afet / acil durum"/>
+        </ComboBox>
+        <TextBlock Text="Ne yapıldı?" Style="{StaticResource Etiket}"/>
+        <TextBox x:Name="Aciklama" Margin="0,0,0,18"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Vazgeç" Style="{StaticResource IkinciButon}" IsCancel="True" Margin="0,0,10,0"/>
+            <Button x:Name="KaydetButonu" Content="Kaydet" Style="{StaticResource AnaButon}" IsDefault="True" Click="Kaydet_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,40 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.GonulluSaatiSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="36,30,36,30">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <ComboBox x:Name="Yil" Width="100" Margin="0,0,10,0" SelectionChanged="Yil_Changed"/>
+                <Button Content="+ Saat ekle" Style="{StaticResource IkinciButon}" Margin="0,0,10,0" Click="SaatEkle_Click"/>
+                <Button Content="🏅 Teşekkür belgesi" Style="{StaticResource AnaButon}" Click="Belge_Click"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Gönüllü Saatleri" Style="{StaticResource Baslik1}"/>
+                <TextBlock Style="{StaticResource Aciklama}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="Teslimatlar (başla–bitir arası süre) ve 'Vardım' denen çağrılar (kan 1 saat, afet 3 saat) otomatik sayılır; etkinlik, stant, ofis desteği gibi işler elle eklenir."/>
+            </StackPanel>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Ayrıntı" Style="{StaticResource IkinciButon}" Margin="0,0,8,0" Click="Ayrinti_Click"/>
+                <Button Content="🖨 Liste" Style="{StaticResource IkinciButon}" Click="Liste_Click"/>
+            </StackPanel>
+            <TextBlock x:Name="Ozet" VerticalAlignment="Center" FontWeight="SemiBold"/>
+        </DockPanel>
+        <Border Style="{StaticResource KartKutu}" Padding="10">
+            <DataGrid x:Name="Tablo" MouseDoubleClick="Ayrinti_Click">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="" Binding="{Binding SiraMetni}" Width="44"/>
+                    <DataGridTextColumn Header="Gönüllü" Binding="{Binding AdSoyad}" Width="*"/>
+                    <DataGridTextColumn Header="Kart no" Binding="{Binding KartNo}" Width="110"/>
+                    <DataGridTextColumn Header="Teslimat" Binding="{Binding TeslimatMetni}" Width="120"/>
+                    <DataGridTextColumn Header="Çağrı" Binding="{Binding CagriMetni}" Width="110"/>
+                    <DataGridTextColumn Header="Elle" Binding="{Binding ManuelMetni}" Width="90"/>
+                    <DataGridTextColumn Header="Toplam" Binding="{Binding ToplamMetni}" Width="110">
+                        <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="FontWeight" Value="Bold"/></Style></DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </DockPanel>
+</UserControl>

@@ -33,6 +33,9 @@ public partial class AnaPencere : Window
         MenuYazi.Visibility = gy;
         MenuEvrak.Visibility = gy;
         MenuMuhasebe.Visibility = ben.MuhasebeGorebilir ? Visibility.Visible : Visibility.Collapsed;
+        MenuFaaliyet.Visibility = ben.MuhasebeGorebilir ? Visibility.Visible : Visibility.Collapsed;
+        MenuSaat.Visibility = ben.SaymanMi ? Visibility.Collapsed : Visibility.Visible;
+        MenuDenetim.Visibility = ben.YoneticiMi ? Visibility.Visible : Visibility.Collapsed;
         if (ben.SaymanMi)
         {
             // Sayman yalnızca pano, muhasebe ve şeffaflık raporunu görür
@@ -87,6 +90,9 @@ public partial class AnaPencere : Window
                 "Yazi" => new YaziSayfasi(),
                 "Evrak" => new EvrakSayfasi(),
                 "Muhasebe" => new MuhasebeSayfasi(),
+                "Saat" => new GonulluSaatiSayfasi(),
+                "Faaliyet" => new FaaliyetRaporuSayfasi(),
+                "Denetim" => new DenetimSayfasi(),
                 _ => new PanoSayfasi(this),
             };
             _sayfalar[ad] = sayfa;
