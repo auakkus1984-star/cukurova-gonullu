@@ -233,6 +233,19 @@ public class Bildirim
     public Guid? IlgiliId { get; set; }
     public bool Okundu { get; set; }
     public DateTime Tarih { get; set; } = DateTime.UtcNow;
+    /// <summary>iPhone/web uygulamasına anlık bildirim olarak gönderildi mi?</summary>
+    public bool WebIletildi { get; set; }
+}
+
+/// <summary>iPhone / tarayıcı uygulamasının anlık bildirim (Web Push) aboneliği.</summary>
+public class WebAbonelik
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid KullaniciId { get; set; }
+    public string Endpoint { get; set; } = "";
+    public string P256dh { get; set; } = "";
+    public string Auth { get; set; } = "";
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
 }
 
 /// <summary>Şube üyesi / kurul üyesi (hazırun listeleri için).</summary>

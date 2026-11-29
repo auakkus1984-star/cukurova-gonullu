@@ -1362,6 +1362,7 @@ async function profilEkrani() {
         <button class="dugme ikincil" id="gonder">Şimdi göndermeyi dene</button></div>` : ""}
 
       <div class="kart">
+        ${window.WebBildirim && window.WebBildirim.durum() !== "granted" ? `<button class="dugme ikincil" id="webBildirimAc">🔔 Bildirimleri aç</button><div class="bosluk"></div>` : ""}
         <a class="dugme ikincil" href="#/sifre">🔑 Şifremi değiştir</a>
         <div class="bosluk"></div>
         <button class="dugme duz" id="cikis">Çıkış yap</button>
@@ -1405,6 +1406,12 @@ async function profilEkrani() {
     const s = await kuyruguIsle();
     if (s.sorun) balon(s.sorun, "kotu");
     yonlendir();
+  };
+  const wb = $("#webBildirimAc");
+  if (wb) wb.onclick = async () => {
+    if (window.WebBildirim.durum() === "yok") { alert("iPhone'da bildirim için önce Safari'de Paylaş → Ana Ekrana Ekle ile uygulamayı ekleyin ve oradan açın (iOS 16.4 ve üstü)."); return; }
+    if (await window.WebBildirim.ac()) { balon("Bildirimler açıldı 🔔"); wb.remove(); }
+    else alert("Bildirim izni verilmedi. Ayarlar → Bildirimler bölümünden açabilirsiniz.");
   };
   $("#cikis").onclick = async () => {
     if (bekleyen.length && !confirm("Telefonda gönderilmemiş kayıtlar var. Çıkış yaparsanız internet gelince gönderilemezler. Yine de çıkılsın mı?")) return;

@@ -65,6 +65,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IslemKaydedici>();
 builder.Services.AddSingleton<EpostaServisi>();
 builder.Services.AddSingleton<MedyaDeposu>();
+builder.Services.AddSingleton<WebPushServisi>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<WebPushServisi>()); // iPhone/web anlık bildirimleri
 builder.Services.AddHostedService<OzelGunTaslakServisi>(); // özel günlerden önce izin yazısı taslağı
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
@@ -110,6 +112,7 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 KullaniciEndpoints.Map(app);
+WebPushEndpoints.Map(app);
 BasvuruEndpoints.Map(app);
 HaneDepoEndpoints.Map(app);
 GorevEndpoints.Map(app);
