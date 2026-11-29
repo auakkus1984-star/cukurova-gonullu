@@ -12,7 +12,7 @@ public partial class GirisPenceresi : Window
     public GirisPenceresi(bool sunucuBagli)
     {
         InitializeComponent();
-        AltYazi.Text = $"Raks&Ay Yazılım tarafından şubeye armağandır · Sürüm {Surum.Metin}";
+        AltYazi.Text = $"Ay Yazılım tarafından şubeye armağandır · Sürüm {Surum.Metin}";
         KullaniciAdi.Text = _api.Ayarlar.SonKullaniciAdi ?? "";
         BaglantiDurumu(sunucuBagli);
         Loaded += async (_, _) =>

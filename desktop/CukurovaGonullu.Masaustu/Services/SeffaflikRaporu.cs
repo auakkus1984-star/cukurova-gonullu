@@ -101,7 +101,7 @@ public static class SeffaflikRaporu
         ic.Children.Add(new Border { Height = 1, Background = Ui.Renk("#E6E2DD"), Margin = new Thickness(0, 26, 0, 10) });
         ic.Children.Add(Yazi("Bu rapor Çukurova Gönüllü sistemindeki kayıtlardan otomatik oluşturulmuştur. İhtiyaç sahiplerinin kişisel bilgileri raporda yer almaz.",
             10.5, color: gri));
-        ic.Children.Add(Yazi($"Çukurova Gönüllü · Raks&Ay Yazılım tarafından şubeye armağandır · Oluşturma: {DateTime.Now:dd.MM.yyyy HH:mm}",
+        ic.Children.Add(Yazi($"Çukurova Gönüllü · Ay Yazılım tarafından şubeye armağandır · Oluşturma: {DateTime.Now:dd.MM.yyyy HH:mm}",
             10, color: gri, margin: new Thickness(0, 4, 0, 0)));
 
         return new Border { Width = A4Gen, Height = A4Yuk, Background = Brushes.White, Child = kok };

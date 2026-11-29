@@ -1,7 +1,7 @@
 # Çukurova Gönüllü (1. aşama)
 
 Kızılay Adana Çukurova Şubesi için gönüllü, saha teslimatı ve depo sistemi.
-Raks&Ay Yazılım tarafından şubeye armağandır.
+Ay Yazılım tarafından şubeye armağandır.
 
 Sunucu, masaüstü programı ve (sırada) APK. Masaüstü ve APK sunucuya HTTPS üzerinden bağlanır.
 

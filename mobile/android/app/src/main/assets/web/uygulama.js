@@ -1,4 +1,4 @@
-/* Çukurova Gönüllü — Android uygulaması arayüzü (Raks&Ay Yazılım) */
+/* Çukurova Gönüllü — Android uygulaması arayüzü (Ay Yazılım) */
 "use strict";
 
 const $ = (s, k = document) => k.querySelector(s);
@@ -293,7 +293,7 @@ async function girisEkrani() {
       <div class="resim"></div>
       <div class="yazi"><b>Sen de gönüllü ol</b><br><span class="soluk">Başvuru formunu doldur, şubemiz seninle iletişime geçsin.</span></div>
     </a>
-    <div class="altbilgi">kizilaycukurovagonullu.com.tr<br>Raks&amp;Ay Yazılım tarafından şubeye armağandır · Sürüm ${e(Telefon.surum())}<div class="imza"><div><b>Ay Yazılım</b> · Geleceği yazıyoruz</div><i>Her Zaman Bin Adım Önde...</i><img src="img/ataturk-imza.png" alt="Atatürk imzası"><i>“Bütün ümidim gençliktedir.”</i></div></div>`;
+    <div class="altbilgi">kizilaycukurovagonullu.com.tr<br>Ay Yazılım tarafından şubeye armağandır · Sürüm ${e(Telefon.surum())}<div class="imza"><div><b>Ay Yazılım</b> · Geleceği yazıyoruz</div><i>Her Zaman Bin Adım Önde...</i><img src="img/ataturk-imza.png" alt="Atatürk imzası"><i>“Bütün ümidim gençliktedir.”</i></div></div>`;
 
   const f = $("#f");
   f.ad.value = localStorage.getItem("sonKullaniciAdi") || "";
@@ -1366,7 +1366,7 @@ async function profilEkrani() {
         <div class="bosluk"></div>
         <button class="dugme duz" id="cikis">Çıkış yap</button>
       </div>
-      <div class="altbilgi">kizilaycukurovagonullu.com.tr<br>Raks&amp;Ay Yazılım tarafından şubeye armağandır<br>Sürüm ${e(Telefon.surum())}<div class="imza"><div><b>Ay Yazılım</b> · Geleceği yazıyoruz</div><i>Her Zaman Bin Adım Önde...</i><img src="img/ataturk-imza.png" alt="Atatürk imzası"><i>“Bütün ümidim gençliktedir.”</i></div></div>
+      <div class="altbilgi">kizilaycukurovagonullu.com.tr<br>Ay Yazılım tarafından şubeye armağandır<br>Sürüm ${e(Telefon.surum())}<div class="imza"><div><b>Ay Yazılım</b> · Geleceği yazıyoruz</div><i>Her Zaman Bin Adım Önde...</i><img src="img/ataturk-imza.png" alt="Atatürk imzası"><i>“Bütün ümidim gençliktedir.”</i></div></div>
     </div>`;
   fotoAdresi(k).then(url => {
     const a = $("#avatar");
