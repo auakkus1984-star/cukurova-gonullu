@@ -593,3 +593,44 @@ public class PaylasimMedya
     public int Sira { get; set; }
     public DateTime YuklemeTarihi { get; set; } = DateTime.UtcNow;
 }
+
+/// <summary>Vitrinde başkan ve kurullar ("Yönetim kadromuz").</summary>
+public class KadroUyesi
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string AdSoyad { get; set; } = "";
+    public string Gorev { get; set; } = "";
+    public string Kurul { get; set; } = "YonetimKurulu"; // Baskan, YonetimKurulu, DenetimKurulu, DivanKurulu, Diger
+    public string? Mesaj { get; set; }                  // başkanın mesajı vb.
+    public int Sira { get; set; }
+    public string? FotoYolu { get; set; }
+    public bool Aktif { get; set; } = true;
+}
+
+/// <summary>Tarihçe zaman çizelgesi maddesi.</summary>
+public class TarihceOlayi
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public int Yil { get; set; }
+    public string Baslik { get; set; } = "";
+    public string? Metin { get; set; }
+    public int Sira { get; set; }
+}
+
+/// <summary>"Önerileriniz bizim için çok önemli" kutusundan gelen mesaj.</summary>
+public class IletisimMesaji
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string? AdSoyad { get; set; }
+    public string? Eposta { get; set; }
+    public string? Telefon { get; set; }
+    public string Konu { get; set; } = "Oneri";        // Oneri, Tesekkur, Sikayet, IsBirligi, Diger
+    public string Metin { get; set; } = "";
+    public bool Isimsiz { get; set; }
+    public string Durum { get; set; } = "Yeni";        // Yeni, Okundu, Cevaplandi, Arsiv
+    public string? Cevap { get; set; }
+    public Guid? CevaplayanId { get; set; }
+    public DateTime? CevapTarihi { get; set; }
+    public string? IpAdresi { get; set; }
+    public DateTime Tarih { get; set; } = DateTime.UtcNow;
+}

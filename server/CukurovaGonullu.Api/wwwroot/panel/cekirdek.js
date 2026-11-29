@@ -424,6 +424,7 @@ async function rozetleriGuncelle() {
   const r = {};
   try { if (!Yetki.sayman()) { const b = await apiGet("/api/basvurular?durum=Bekliyor"); r.basvurular = b.length || 0; } } catch { }
   try { if (Yetki.gorevYonetim()) { const s = await apiGet("/api/evraklar/ozet"); r.evrak = (s.banaHavale || 0) + (s.geciken || 0); } } catch { }
+  try { if (Yetki.gorevYonetim()) { const s = await apiGet("/api/mesajlar/sayi"); r.mesajlar = s.yeni || 0; } } catch { }
   menuCiz(r);
 }
 function kabukBaslat() {

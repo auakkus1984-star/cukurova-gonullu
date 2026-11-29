@@ -56,6 +56,8 @@ builder.Services.AddRateLimiter(o =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(5) }));
     o.AddPolicy("vitrin", h => RateLimitPartition.GetFixedWindowLimiter(Ip(h),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) }));
+    o.AddPolicy("mesaj", h => RateLimitPartition.GetFixedWindowLimiter(Ip(h),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromHours(1) }));
     o.AddPolicy("basvuru", h => RateLimitPartition.GetFixedWindowLimiter(Ip(h),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromHours(1) }));
 });
@@ -114,6 +116,7 @@ app.UseRateLimiter();
 KullaniciEndpoints.Map(app);
 WebPushEndpoints.Map(app);
 PaylasimEndpoints.Map(app);
+KurumsalEndpoints.Map(app);
 BasvuruEndpoints.Map(app);
 HaneDepoEndpoints.Map(app);
 GorevEndpoints.Map(app);
