@@ -95,5 +95,4 @@ public class EpostaServisi(IConfiguration cfg, ILogger<EpostaServisi> log)
 
     /// <summary>Yönetime kısa bilgi e-postası.</summary>
     public Task<bool> BilgiGonderAsync(string alici, string konu, string icerikHtml) => GonderAsync(alici, konu, Kabuk(icerikHtml));
-    }
 }
