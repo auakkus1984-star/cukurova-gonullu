@@ -298,6 +298,30 @@ public class ApiIstemci
         using (r) if (!r.IsSuccessStatusCode) throw await HataOkuAsync(r);
     }
 
+    // ---------- Gelen-giden evrak ----------
+    public Task<List<EvrakOzet>> EvraklarAsync(string? yon, int? yil, string? durum, string? ara, bool bana, bool geciken)
+    {
+        var q = new List<string>();
+        if (!string.IsNullOrEmpty(yon)) q.Add("yon=" + yon);
+        if (yil is not null) q.Add("yil=" + yil);
+        if (!string.IsNullOrEmpty(durum)) q.Add("durum=" + durum);
+        if (!string.IsNullOrWhiteSpace(ara)) q.Add("ara=" + Uri.EscapeDataString(ara.Trim()));
+        if (bana) q.Add("bana=true");
+        if (geciken) q.Add("geciken=true");
+        return Getir<List<EvrakOzet>>("api/evraklar" + (q.Count > 0 ? "?" + string.Join("&", q) : ""));
+    }
+    public Task<EvrakSayilari> EvrakSayilariAsync() => Getir<EvrakSayilari>("api/evraklar/ozet");
+    public Task<EvrakDetay> EvrakAsync(Guid id) => Getir<EvrakDetay>($"api/evraklar/{id}");
+    public Task<EvrakBilgi> EvrakKaydetAsync(Guid? id, object govde) =>
+        id is null ? Gonder<EvrakBilgi>("api/evraklar", govde) : Guncelle<EvrakBilgi>($"api/evraklar/{id}", govde);
+    public Task HavaleEtAsync(Guid id, Guid kullaniciId, string? not) => Gonder<JsonElement>($"api/evraklar/{id}/havale", new { kullaniciId, not });
+    public Task EvrakKapatAsync(Guid id, string? not) => Gonder<JsonElement>($"api/evraklar/{id}/kapat", new { not });
+    public Task EvrakYenidenAcAsync(Guid id) => Gonder<JsonElement>($"api/evraklar/{id}/yeniden-ac");
+    public Task EvrakEkYukleAsync(Guid id, string dosyaYolu) => TaramaYukleAsync($"api/evraklar/{id}/ek", dosyaYolu);
+    public Task<byte[]> EvrakEkiAsync(Guid ekId) => MedyaAsync($"api/evraklar/ek/{ekId}");
+    public Task EvrakEkSilAsync(Guid ekId) => GonderAsync<bool>(HttpMethod.Delete, $"api/evraklar/ek/{ekId}");
+    public Task<List<HavaleKisisi>> HavaleKisileriAsync() => Getir<List<HavaleKisisi>>("api/evraklar/havale-kisileri");
+
     public Task<KayanYaziAyari> KayanYaziAsync() => Getir<KayanYaziAyari>("api/ayarlar/kayan-yazi");
     public Task<KayanYaziAyari> KayanYaziKaydetAsync(string metin, bool aktif) =>
         GonderAsync<KayanYaziAyari>(HttpMethod.Put, "api/ayarlar/kayan-yazi", new { metin, aktif });

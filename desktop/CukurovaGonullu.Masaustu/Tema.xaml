@@ -220,6 +220,8 @@
             <Trigger Property="Tag" Value="Taslak"><Setter Property="Background" Value="#ECEAE7"/></Trigger>
             <Trigger Property="Tag" Value="ImzaBekliyor"><Setter Property="Background" Value="{StaticResource TuruncuAcik}"/></Trigger>
             <Trigger Property="Tag" Value="IzinVerildi"><Setter Property="Background" Value="{StaticResource YesilAcik}"/></Trigger>
+            <Trigger Property="Tag" Value="Havalede"><Setter Property="Background" Value="{StaticResource TuruncuAcik}"/></Trigger>
+            <Trigger Property="Tag" Value="Cevaplandi"><Setter Property="Background" Value="{StaticResource YesilAcik}"/></Trigger>
         </Style.Triggers>
     </Style>
 

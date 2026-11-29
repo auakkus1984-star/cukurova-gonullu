@@ -70,12 +70,10 @@
                     <RadioButton x:Name="MenuToplanti" Style="{StaticResource MenuButon}" GroupName="m" Tag="Toplanti" Checked="Menu_Checked" Content="Toplantılar · Hazırun"/>
                     <RadioButton x:Name="MenuUye" Style="{StaticResource MenuButon}" GroupName="m" Tag="Uye" Checked="Menu_Checked" Content="Üyeler ve Kurullar"/>
                     <RadioButton x:Name="MenuYazi" Style="{StaticResource MenuButon}" GroupName="m" Tag="Yazi" Checked="Menu_Checked" Content="Resmî Yazılar"/>
+                    <RadioButton x:Name="MenuEvrak" Style="{StaticResource MenuButon}" GroupName="m" Tag="Evrak" Checked="Menu_Checked" Content="Gelen · Giden Evrak"/>
                     <RadioButton x:Name="MenuKullanici" Style="{StaticResource MenuButon}" GroupName="m" Tag="Kullanici" Checked="Menu_Checked" Content="Kullanıcılar"/>
 
                     <TextBlock Text="YAKINDA" Foreground="#8A8682" FontSize="10.5" FontWeight="SemiBold" Margin="12,18,0,6"/>
-                    <RadioButton Style="{StaticResource MenuButon}" IsEnabled="False">
-                        <DockPanel><TextBlock DockPanel.Dock="Right" Text="2. aşama" FontSize="11"/><TextBlock Text="Gelen-giden evrak"/></DockPanel>
-                    </RadioButton>
                     <RadioButton Style="{StaticResource MenuButon}" IsEnabled="False">
                         <DockPanel><TextBlock DockPanel.Dock="Right" Text="3. aşama" FontSize="11"/><TextBlock Text="Muhasebe"/></DockPanel>
                     </RadioButton>

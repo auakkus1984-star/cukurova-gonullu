@@ -1,0 +1,116 @@
+<Window x:Class="CukurovaGonullu.Masaustu.Dialogs.EvrakPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="980" Height="700" MinWidth="820" MinHeight="560" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="{StaticResource Zemin}">
+    <DockPanel Margin="22">
+        <!-- Başlık -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <Border x:Name="DurumRozeti" DockPanel.Dock="Right" Style="{StaticResource Rozet}" VerticalAlignment="Center" Visibility="Collapsed">
+                <TextBlock x:Name="DurumYazisi" FontSize="12" FontWeight="SemiBold"/>
+            </Border>
+            <StackPanel>
+                <TextBlock x:Name="BaslikYazisi" Style="{StaticResource Baslik2}" FontSize="20"/>
+                <TextBlock x:Name="AltBaslik" Style="{StaticResource Aciklama}" FontSize="12"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Alt düğmeler -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button x:Name="CevapButonu" Content="↗ Cevap yazısını kaydet" Style="{StaticResource IkinciButon}" Margin="0,0,8,0" Click="Cevap_Click" Visibility="Collapsed"/>
+                <Button x:Name="KapatButonu" Content="Evrakı kapat" Style="{StaticResource IkinciButon}" Margin="0,0,8,0" Click="Kapat_Click" Visibility="Collapsed"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Kapat" Style="{StaticResource IkinciButon}" IsCancel="True" Margin="0,0,10,0"/>
+                <Button x:Name="KaydetButonu" Content="Kaydet" Style="{StaticResource AnaButon}" IsDefault="True" Click="Kaydet_Click"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.15*"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Sol: evrak bilgileri -->
+            <Border Style="{StaticResource KartKutu}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock x:Name="KurumEtiketi" Text="Gönderen kurum" Style="{StaticResource Etiket}"/>
+                        <ComboBox x:Name="Kurum" IsEditable="True" Margin="0,0,0,10"/>
+                        <TextBlock Text="Konu" Style="{StaticResource Etiket}"/>
+                        <TextBox x:Name="Konu" Margin="0,0,0,10"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="Evrak tarihi" Style="{StaticResource Etiket}"/><DatePicker x:Name="BelgeTarihi" VerticalContentAlignment="Center"/></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock x:Name="SayiEtiketi" Text="Evrakın sayısı" Style="{StaticResource Etiket}"/><TextBox x:Name="BelgeSayisi"/></StackPanel>
+                        </Grid>
+                        <TextBlock Text="Özet / açıklama" Style="{StaticResource Etiket}"/>
+                        <TextBox x:Name="Ozet" AcceptsReturn="True" TextWrapping="Wrap" Height="70" VerticalContentAlignment="Top" Margin="0,0,0,10"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="İvedilik" Style="{StaticResource Etiket}"/>
+                                <ComboBox x:Name="Ivedilik">
+                                    <ComboBoxItem Content="Normal" Tag="Normal" IsSelected="True"/>
+                                    <ComboBoxItem Content="İvedi" Tag="Ivedi"/>
+                                    <ComboBoxItem Content="Çok ivedi" Tag="CokIvedi"/>
+                                </ComboBox></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Text="Geliş / gönderiliş" Style="{StaticResource Etiket}"/>
+                                <ComboBox x:Name="TeslimSekli" IsEditable="True"/></StackPanel>
+                            <StackPanel Grid.Column="4"><TextBlock Text="Dosya kodu" Style="{StaticResource Etiket}"/><TextBox x:Name="DosyaKodu"/></StackPanel>
+                        </Grid>
+                        <CheckBox x:Name="Gizli" Content="🔒 Gizli (yalnızca başkan, yönetici ve havale edilen görür)" Margin="0,2,0,10"/>
+                        <StackPanel x:Name="CevapAlani">
+                            <CheckBox x:Name="CevapGerekli" Content="Cevap verilmesi gerekiyor" Click="CevapGerekli_Click" Margin="0,0,0,6"/>
+                            <StackPanel x:Name="SonCevapAlani" Orientation="Horizontal" Visibility="Collapsed" Margin="22,0,0,6">
+                                <TextBlock Text="Son cevap tarihi" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <DatePicker x:Name="SonCevap" Width="150" VerticalContentAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock x:Name="IlgiliYazisi" Foreground="{StaticResource Mavi}" FontSize="12.5" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Sağ: havale, ekler, bağlantılar -->
+            <Grid Grid.Column="2">
+                <TextBlock x:Name="KayitOnce" Style="{StaticResource Aciklama}" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center"
+                           TextAlignment="Center" Margin="20" Text="Evrakı kaydedince kayıt numarası verilir; ardından taranmış ekleri yükleyip havale edebilirsiniz."/>
+                <ScrollViewer x:Name="SagPanel" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel>
+                        <Border Style="{StaticResource KartKutu}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Havale" Style="{StaticResource Baslik2}" FontSize="15" Margin="0,0,0,8"/>
+                                <TextBlock x:Name="HavaleBilgisi" TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource MetinIkinci}" Margin="0,0,0,8"/>
+                                <ComboBox x:Name="HavaleKisi" DisplayMemberPath="Metin" Margin="0,0,0,6"/>
+                                <TextBox x:Name="HavaleNotu" Margin="0,0,0,8" ToolTip="Havale notu (ör. Gereği için, bilgi için)"/>
+                                <Button x:Name="HavaleButonu" Content="Havale et" Style="{StaticResource AnaButon}" HorizontalAlignment="Left" Click="Havale_Click"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource KartKutu}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" x:Name="EkEkleButonu" Content="+ Tarama ekle" Style="{StaticResource IkinciButon}" Click="EkEkle_Click"/>
+                                    <TextBlock Text="Ekler · taramalar" Style="{StaticResource Baslik2}" FontSize="15" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <ListBox x:Name="Ekler" DisplayMemberPath="Metin" MinHeight="70" MaxHeight="190" MouseDoubleClick="EkAc_Click"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Button Content="Aç" Style="{StaticResource IkinciButon}" Margin="0,0,8,0" Click="EkAc_Click"/>
+                                    <Button x:Name="EkSilButonu" Content="Sil" Style="{StaticResource IkinciButon}" Click="EkSil_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="BaglantiKutusu" Style="{StaticResource KartKutu}" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="Bağlı evraklar" Style="{StaticResource Baslik2}" FontSize="15" Margin="0,0,0,8"/>
+                                <ListBox x:Name="Baglantilar" DisplayMemberPath="Metin" MaxHeight="140" MouseDoubleClick="Baglanti_DoubleClick"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

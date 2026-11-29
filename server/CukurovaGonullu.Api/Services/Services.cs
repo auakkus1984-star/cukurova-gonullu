@@ -163,6 +163,36 @@ public static class IlkKurulum
 
 public static class Baslangic
 {
+    /// <summary>
+    /// Sonradan eklenen modüllerin tablolarını mevcut veritabanına ekler (EnsureCreated var olan veritabanına dokunmaz).
+    /// EF'in kendi oluşturma betiğinden yalnızca eksik tablolara ait CREATE TABLE / CREATE INDEX komutları çalıştırılır.
+    /// </summary>
+    private static async Task EksikTablolariOlusturAsync(AppDbContext db, ILogger log)
+    {
+        var mevcut = (await db.Database.SqlQueryRaw<string>(
+                @"SELECT table_name AS ""Value"" FROM information_schema.tables WHERE table_schema = 'public'").ToListAsync())
+            .ToHashSet(StringComparer.Ordinal);
+        var betik = db.Database.GenerateCreateScript();
+        var eksik = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var komut in System.Text.RegularExpressions.Regex.Split(betik, @";\s*\r?\n"))
+        {
+            var k = komut.Trim();
+            if (k.Length == 0) continue;
+            var tablo = System.Text.RegularExpressions.Regex.Match(k, @"^CREATE TABLE ""(\w+)""");
+            if (tablo.Success)
+            {
+                if (mevcut.Contains(tablo.Groups[1].Value)) continue;
+                eksik.Add(tablo.Groups[1].Value);
+                await db.Database.ExecuteSqlRawAsync(k);
+                log.LogInformation("Yeni tablo oluşturuldu: {Tablo}", tablo.Groups[1].Value);
+                continue;
+            }
+            var indeks = System.Text.RegularExpressions.Regex.Match(k, @"^CREATE (UNIQUE )?INDEX .* ON ""(\w+)""");
+            if (indeks.Success && eksik.Contains(indeks.Groups[2].Value))
+                await db.Database.ExecuteSqlRawAsync(k);
+        }
+    }
+
     /// <summary>Veritabanını oluşturur, ilk yönetici hesabını açar.</summary>
     public static async Task HazirlaAsync(IServiceProvider sp)
     {
@@ -186,6 +216,8 @@ public static class Baslangic
             @"ALTER TABLE ""Kullanicilar"" ADD COLUMN IF NOT EXISTS ""FotoYolu"" text;
               ALTER TABLE ""Kullanicilar"" ADD COLUMN IF NOT EXISTS ""FotoTarihi"" timestamp with time zone;
               CREATE TABLE IF NOT EXISTS ""Ayarlar"" (""Anahtar"" text PRIMARY KEY, ""Deger"" text NOT NULL, ""GuncellemeTarihi"" timestamp with time zone NOT NULL);");
+
+        await EksikTablolariOlusturAsync(db, log);
 
         if (!await db.OzelGunler.AnyAsync())
         {

@@ -24,8 +24,13 @@ public static class Etiket
         "ImzaBekliyor" => "İmzada",
         "Gonderildi" => "Gönderildi",
         "IzinVerildi" => "İzin verildi",
+        "Kayitli" => "Kayıtlı",
+        "Havalede" => "Havalede",
+        "Cevaplandi" => "Cevaplandı",
         _ => d ?? ""
     };
+
+    public static string Ivedilik(string? i) => i switch { "Ivedi" => "İvedi", "CokIvedi" => "Çok ivedi", _ => "Normal" };
 
     public static string Rol(string? r) => r switch
     {
@@ -655,4 +660,107 @@ public class KayanYaziAyari
 {
     public string Metin { get; set; } = "";
     public bool Aktif { get; set; }
+}
+
+// ---------------- Gelen-giden evrak ----------------
+public class EvrakOzet
+{
+    public Guid Id { get; set; }
+    public string KayitNo { get; set; } = "";
+    public string Yon { get; set; } = "";
+    public DateTime KayitTarihi { get; set; }
+    public DateOnly? BelgeTarihi { get; set; }
+    public string? BelgeSayisi { get; set; }
+    public string Kurum { get; set; } = "";
+    public string Konu { get; set; } = "";
+    public string Ivedilik { get; set; } = "Normal";
+    public bool Gizli { get; set; }
+    public bool CevapGerekli { get; set; }
+    public DateOnly? SonCevapTarihi { get; set; }
+    public string Durum { get; set; } = "";
+    public string? HavaleEdilen { get; set; }
+    public string? DosyaKodu { get; set; }
+    public int EkSayisi { get; set; }
+    public bool Geciken { get; set; }
+
+    public string YonMetni => Yon == "Gelen" ? "↘ Gelen" : "↗ Giden";
+    public string TarihMetni => KayitTarihi.ToLocalTime().ToString("dd.MM.yyyy");
+    public string DurumMetni => Etiket.Durum(Durum);
+    public string IvedilikMetni => Etiket.Ivedilik(Ivedilik);
+    public string SonCevapMetni => !CevapGerekli ? "" : (Geciken ? "⚠ " : "") + SonCevapTarihi?.ToString("dd.MM.yyyy");
+    public string EkMetni => EkSayisi > 0 ? $"📎 {EkSayisi}" : "";
+    public string BelgeMetni => string.Join(" · ", new[] { BelgeTarihi?.ToString("dd.MM.yyyy"), BelgeSayisi }.Where(x => !string.IsNullOrEmpty(x)));
+}
+
+public class EvrakEkiBilgi
+{
+    public Guid Id { get; set; }
+    public string Ad { get; set; } = "";
+    public string IcerikTipi { get; set; } = "";
+    public long Boyut { get; set; }
+    public DateTime YuklemeTarihi { get; set; }
+    public string Metin => $"{Ad}  ({Boyut / 1024.0:0} KB · {YuklemeTarihi.ToLocalTime():dd.MM.yyyy})";
+}
+
+public class EvrakBilgi
+{
+    public Guid Id { get; set; }
+    public string KayitNo { get; set; } = "";
+    public string Yon { get; set; } = "Gelen";
+    public DateTime KayitTarihi { get; set; }
+    public DateOnly? BelgeTarihi { get; set; }
+    public string? BelgeSayisi { get; set; }
+    public string Kurum { get; set; } = "";
+    public string Konu { get; set; } = "";
+    public string? Ozet { get; set; }
+    public string? DosyaKodu { get; set; }
+    public string? TeslimSekli { get; set; }
+    public string Ivedilik { get; set; } = "Normal";
+    public bool Gizli { get; set; }
+    public bool CevapGerekli { get; set; }
+    public DateOnly? SonCevapTarihi { get; set; }
+    public string Durum { get; set; } = "Kayitli";
+    public Guid? HavaleEdilenId { get; set; }
+    public string? HavaleEdilen { get; set; }
+    public string? HavaleNotu { get; set; }
+    public DateTime? HavaleTarihi { get; set; }
+    public Guid? IlgiliEvrakId { get; set; }
+    public Guid? ResmiYaziId { get; set; }
+    public string? KapanisNotu { get; set; }
+    public List<EvrakEkiBilgi> Ekler { get; set; } = new();
+}
+
+public class EvrakBaglanti
+{
+    public Guid Id { get; set; }
+    public string KayitNo { get; set; } = "";
+    public string Konu { get; set; } = "";
+    public string Kurum { get; set; } = "";
+    public string Metin => $"{KayitNo} · {Kurum} · {Konu}";
+}
+
+public class EvrakDetay
+{
+    public EvrakBilgi Evrak { get; set; } = new();
+    public EvrakBaglanti? Ilgili { get; set; }
+    public List<EvrakBaglanti> Cevaplar { get; set; } = new();
+}
+
+public class HavaleKisisi
+{
+    public Guid Id { get; set; }
+    public string AdSoyad { get; set; } = "";
+    public string Rol { get; set; } = "";
+    public string? Unvan { get; set; }
+    public string Metin => $"{AdSoyad} · {(string.IsNullOrWhiteSpace(Unvan) ? Etiket.Rol(Rol) : Unvan)}";
+}
+
+public class EvrakSayilari
+{
+    public int BanaHavale { get; set; }
+    public int CevapBekleyen { get; set; }
+    public int Geciken { get; set; }
+    public int SuresiYaklasan { get; set; }
+    public int BuYilGelen { get; set; }
+    public int BuYilGiden { get; set; }
 }

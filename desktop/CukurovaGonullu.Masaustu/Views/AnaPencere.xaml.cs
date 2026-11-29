@@ -31,6 +31,7 @@ public partial class AnaPencere : Window
         MenuToplanti.Visibility = gy;
         MenuUye.Visibility = gy;
         MenuYazi.Visibility = gy;
+        MenuEvrak.Visibility = gy;
 
         Loaded += async (_, _) =>
         {
@@ -78,6 +79,7 @@ public partial class AnaPencere : Window
                 "Toplanti" => new ToplantiSayfasi(),
                 "Uye" => new UyeSayfasi(),
                 "Yazi" => new YaziSayfasi(),
+                "Evrak" => new EvrakSayfasi(),
                 _ => new PanoSayfasi(this),
             };
             _sayfalar[ad] = sayfa;

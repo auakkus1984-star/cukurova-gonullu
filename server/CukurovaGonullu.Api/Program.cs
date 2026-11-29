@@ -102,6 +102,7 @@ BagisciRaporEndpoints.Map(app);
 ToplantiEndpoints.Map(app);
 YaziEndpoints.Map(app);
 AyarEndpoints.Map(app);
+EvrakEndpoints.Map(app);
 
 await Baslangic.HazirlaAsync(app.Services);
 app.Run();

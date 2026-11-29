@@ -1,0 +1,65 @@
+<UserControl x:Class="CukurovaGonullu.Masaustu.Pages.EvrakSayfasi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="36,30,36,30">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="🖨 Kayıt defteri" Style="{StaticResource IkinciButon}" Margin="0,0,10,0" Click="Defter_Click"/>
+                <Button Content="+ Giden evrak" Style="{StaticResource IkinciButon}" Margin="0,0,10,0" Click="YeniGiden_Click"/>
+                <Button Content="+ Gelen evrak" Style="{StaticResource AnaButon}" Click="YeniGelen_Click"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Gelen · Giden Evrak" Style="{StaticResource Baslik1}"/>
+                <TextBlock Text="Şubeye gelen ve şubeden çıkan resmî evrakın kayıt defteri: sayı, havale, cevap süresi ve taranmış ekleri."
+                           Style="{StaticResource Aciklama}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Uyarı şeridi -->
+        <Border x:Name="UyariSeridi" DockPanel.Dock="Top" Background="{StaticResource KirmiziAcik}" CornerRadius="10"
+                Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
+            <TextBlock x:Name="UyariYazisi" Foreground="{StaticResource KirmiziKoyu}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Süzgeçler -->
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <ComboBox x:Name="YonSecici" Width="130" Margin="0,0,10,6" SelectionChanged="Suzgec_Changed">
+                <ComboBoxItem Content="Tümü" Tag="" IsSelected="True"/>
+                <ComboBoxItem Content="Gelen" Tag="Gelen"/>
+                <ComboBoxItem Content="Giden" Tag="Giden"/>
+            </ComboBox>
+            <ComboBox x:Name="DurumSecici" Width="150" Margin="0,0,10,6" SelectionChanged="Suzgec_Changed">
+                <ComboBoxItem Content="Her durum" Tag="" IsSelected="True"/>
+                <ComboBoxItem Content="Kayıtlı" Tag="Kayitli"/>
+                <ComboBoxItem Content="Havalede" Tag="Havalede"/>
+                <ComboBoxItem Content="Cevaplandı" Tag="Cevaplandi"/>
+                <ComboBoxItem Content="Kapandı" Tag="Kapandi"/>
+            </ComboBox>
+            <ComboBox x:Name="YilSecici" Width="100" Margin="0,0,10,6" SelectionChanged="Suzgec_Changed"/>
+            <TextBox x:Name="Arama" Width="240" Margin="0,0,10,6" ToolTip="Kurum, konu, sayı veya özette ara (Enter)" KeyDown="Arama_KeyDown"/>
+            <CheckBox x:Name="Bana" Content="Bana havale edilenler" VerticalAlignment="Center" Margin="0,0,14,6" Click="Suzgec_Changed"/>
+            <CheckBox x:Name="Geciken" Content="Cevabı gecikenler" VerticalAlignment="Center" Margin="0,0,0,6" Click="Suzgec_Changed"/>
+        </WrapPanel>
+
+        <Border Style="{StaticResource KartKutu}" Padding="10">
+            <Grid>
+                <DataGrid x:Name="Tablo" MouseDoubleClick="Tablo_DoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Kayıt no" Binding="{Binding KayitNo}" Width="115"/>
+                        <DataGridTextColumn Header="Tarih" Binding="{Binding TarihMetni}" Width="85"/>
+                        <DataGridTextColumn Header="" Binding="{Binding YonMetni}" Width="70"/>
+                        <DataGridTextColumn Header="Kurum" Binding="{Binding Kurum}" Width="1.2*"/>
+                        <DataGridTextColumn Header="Konu" Binding="{Binding Konu}" Width="1.6*"/>
+                        <DataGridTextColumn Header="Belge tarih · sayı" Binding="{Binding BelgeMetni}" Width="140"/>
+                        <DataGridTextColumn Header="Havale" Binding="{Binding HavaleEdilen}" Width="120"/>
+                        <DataGridTextColumn Header="Son cevap" Binding="{Binding SonCevapMetni}" Width="95"/>
+                        <DataGridTextColumn Header="" Binding="{Binding EkMetni}" Width="45"/>
+                        <DataGridTemplateColumn Header="Durum" Width="105" CellTemplate="{StaticResource DurumHucresi}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="BosYazisi" Text="Kayıt yok. Sağ üstten gelen veya giden evrak ekleyin." Style="{StaticResource Aciklama}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

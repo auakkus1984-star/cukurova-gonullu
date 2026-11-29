@@ -329,3 +329,51 @@ public class Ayar
     public string Deger { get; set; } = "";
     public DateTime GuncellemeTarihi { get; set; } = DateTime.UtcNow;
 }
+
+public enum EvrakYonu { Gelen, Giden }
+public enum EvrakDurumu { Kayitli, Havalede, Cevaplandi, Kapandi }
+public enum Ivedilik { Normal, Ivedi, CokIvedi }
+
+/// <summary>Gelen-giden evrak kayıt defteri.</summary>
+public class Evrak
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public EvrakYonu Yon { get; set; }
+    public int Yil { get; set; }
+    public int Sira { get; set; }
+    public DateTime KayitTarihi { get; set; } = DateTime.UtcNow;
+    public DateOnly? BelgeTarihi { get; set; }      // evrakın üzerindeki tarih
+    public string? BelgeSayisi { get; set; }        // karşı kurumun sayısı / bizim giden sayımız
+    public string Kurum { get; set; } = "";         // gelende gönderen, gidende alıcı
+    public string Konu { get; set; } = "";
+    public string? Ozet { get; set; }
+    public string? DosyaKodu { get; set; }          // standart dosya planı kodu
+    public string? TeslimSekli { get; set; }        // Elden, Posta, KEP, E-posta, Kargo
+    public Ivedilik Ivedilik { get; set; } = Ivedilik.Normal;
+    public bool Gizli { get; set; }
+    public bool CevapGerekli { get; set; }
+    public DateOnly? SonCevapTarihi { get; set; }
+    public EvrakDurumu Durum { get; set; } = EvrakDurumu.Kayitli;
+    public Guid? HavaleEdilenId { get; set; }
+    public Kullanici? HavaleEdilen { get; set; }
+    public string? HavaleNotu { get; set; }
+    public DateTime? HavaleTarihi { get; set; }
+    public Guid? IlgiliEvrakId { get; set; }        // gidende: cevap verilen gelen evrak
+    public Guid? ResmiYaziId { get; set; }
+    public string? KapanisNotu { get; set; }
+    public Guid? OlusturanId { get; set; }
+    public List<EvrakEki> Ekler { get; set; } = new();
+    public string KayitNo => $"{(Yon == EvrakYonu.Gelen ? "GLN" : "GDN")}-{Yil}/{Sira:D4}";
+}
+
+public class EvrakEki
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid EvrakId { get; set; }
+    public string Ad { get; set; } = "";
+    public string DosyaYolu { get; set; } = "";
+    public string IcerikTipi { get; set; } = "";
+    public long Boyut { get; set; }
+    public Guid YukleyenId { get; set; }
+    public DateTime YuklemeTarihi { get; set; } = DateTime.UtcNow;
+}

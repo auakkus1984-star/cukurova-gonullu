@@ -24,11 +24,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ResmiYazi> ResmiYazilar => Set<ResmiYazi>();
     public DbSet<OzelGun> OzelGunler => Set<OzelGun>();
     public DbSet<Ayar> Ayarlar => Set<Ayar>();
+    public DbSet<Evrak> Evraklar => Set<Evrak>();
+    public DbSet<EvrakEki> EvrakEkleri => Set<EvrakEki>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.HasSequence<int>("gorev_sira").StartsAt(1001);
         b.Entity<Ayar>().HasKey(x => x.Anahtar);
+        b.Entity<Evrak>(e =>
+        {
+            e.Property(x => x.Yon).HasConversion<string>().HasMaxLength(12);
+            e.Property(x => x.Durum).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.Ivedilik).HasConversion<string>().HasMaxLength(12);
+            e.HasIndex(x => new { x.Yon, x.Yil, x.Sira }).IsUnique();
+            e.HasIndex(x => x.IlgiliEvrakId);
+            e.HasIndex(x => x.HavaleEdilenId);
+            e.HasOne(x => x.HavaleEdilen).WithMany().HasForeignKey(x => x.HavaleEdilenId).OnDelete(DeleteBehavior.SetNull);
+            e.HasMany(x => x.Ekler).WithOne().HasForeignKey(x => x.EvrakId).OnDelete(DeleteBehavior.Cascade);
+            e.Ignore(x => x.KayitNo);
+        });
 
         b.Entity<Uye>(e => e.HasIndex(x => x.AdSoyad));
         b.Entity<Toplanti>(e =>
