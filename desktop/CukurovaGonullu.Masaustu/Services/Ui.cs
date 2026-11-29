@@ -117,6 +117,33 @@ public static class Ui
         return cikis.ToArray();
     }
 
+    /// <summary>Vesikalık için: döndürmeyi düzeltir, en uzun kenarı 800 px olacak şekilde küçültür (kırpmaz).</summary>
+    public static byte[] VesikalikJpeg(byte[] veri)
+    {
+        BitmapSource kaynak;
+        int donus = 0;
+        using (var ms = new System.IO.MemoryStream(veri))
+        {
+            var kare = BitmapFrame.Create(ms, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+            kaynak = kare;
+            try
+            {
+                if (kare.Metadata is BitmapMetadata md && md.ContainsQuery("System.Photo.Orientation")
+                    && md.GetQuery("System.Photo.Orientation") is ushort o)
+                    donus = o switch { 3 => 180, 6 => 90, 8 => 270, _ => 0 };
+            }
+            catch { /* bilgi yoksa döndürme */ }
+        }
+        if (donus != 0) kaynak = new TransformedBitmap(kaynak, new RotateTransform(donus));
+        var olcek = Math.Min(1.0, 800.0 / Math.Max(kaynak.PixelWidth, kaynak.PixelHeight));
+        if (olcek < 1) kaynak = new TransformedBitmap(kaynak, new ScaleTransform(olcek, olcek));
+        var enc = new JpegBitmapEncoder { QualityLevel = 88 };
+        enc.Frames.Add(BitmapFrame.Create(kaynak));
+        using var cikis = new System.IO.MemoryStream();
+        enc.Save(cikis);
+        return cikis.ToArray();
+    }
+
     public static ImageSource Resim(byte[] veri)
     {
         var b = new BitmapImage();

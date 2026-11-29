@@ -4,6 +4,7 @@
     <DockPanel Margin="36,30,36,30">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
             <Button DockPanel.Dock="Right" Content="+ Yeni üye" Style="{StaticResource AnaButon}" VerticalAlignment="Center" Click="Yeni_Click"/>
+            <Button DockPanel.Dock="Right" Content="🖨 Boş üye formu" Style="{StaticResource IkinciButon}" VerticalAlignment="Center" Margin="0,0,10,0" Click="BosForm_Click"/>
             <StackPanel>
                 <TextBlock Text="Üyeler ve Kurullar" Style="{StaticResource Baslik1}"/>
                 <TextBlock Text="Şube üyeleri ve hangi kurullarda olduklarını girin; hazırun listeleri buradan kendiliğinden dolar."
@@ -13,7 +14,8 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
             <Button DockPanel.Dock="Right" Content="Düzenle" Style="{StaticResource IkinciButon}" Click="Duzenle_Click"/>
             <StackPanel Orientation="Horizontal">
-                <TextBox x:Name="Arama" Width="300" TextChanged="Arama_Changed" ToolTip="Ad soyad"/>
+                <TextBox x:Name="Arama" Width="300" TextChanged="Arama_Changed" ToolTip="Ad soyad veya üye no"/>
+                <CheckBox x:Name="Ayrilanlar" Content="Ayrılan üyeler" VerticalAlignment="Center" Margin="16,0,0,0" Click="Ayrilanlar_Click"/>
                 <TextBlock x:Name="SayiYazisi" Style="{StaticResource Aciklama}" VerticalAlignment="Center" Margin="16,0,0,0"/>
             </StackPanel>
         </DockPanel>
@@ -25,6 +27,7 @@
                     <DataGridTextColumn Header="Unvan" Binding="{Binding Unvan}" Width="*"/>
                     <DataGridTextColumn Header="Kurullar" Binding="{Binding KurullarMetni}" Width="2.2*"/>
                     <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="130"/>
+                    <DataGridTextColumn Header="Üyelik (YK kararı)" Binding="{Binding UyelikMetni}" Width="150"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

@@ -167,6 +167,43 @@ public static class Baslangic
     /// Sonradan eklenen modüllerin tablolarını mevcut veritabanına ekler (EnsureCreated var olan veritabanına dokunmaz).
     /// EF'in kendi oluşturma betiğinden yalnızca eksik tablolara ait CREATE TABLE / CREATE INDEX komutları çalıştırılır.
     /// </summary>
+    /// <summary>
+    /// Var olan tablolara sonradan eklenen alanları (sütunları) ekler. Boş bırakılabilen alanlar boş,
+    /// zorunlu alanlar türüne uygun varsayılan değerle (false, 0, '') eklenir. Mevcut veri değişmez.
+    /// </summary>
+    private static async Task EksikSutunlariEkleAsync(AppDbContext db, ILogger log)
+    {
+        var mevcut = (await db.Database.SqlQueryRaw<string>(
+                @"SELECT table_name || '.' || column_name AS ""Value"" FROM information_schema.columns WHERE table_schema = 'public'").ToListAsync())
+            .ToHashSet(StringComparer.Ordinal);
+        var tablolar = mevcut.Select(x => x[..x.IndexOf('.')]).ToHashSet(StringComparer.Ordinal);
+        foreach (var et in db.Model.GetEntityTypes())
+        {
+            var tablo = et.GetTableName();
+            if (tablo is null || !tablolar.Contains(tablo)) continue;
+            var so = Microsoft.EntityFrameworkCore.Metadata.StoreObjectIdentifier.Table(tablo, et.GetSchema());
+            foreach (var p in et.GetProperties())
+            {
+                var kolon = p.GetColumnName(so);
+                if (kolon is null || mevcut.Contains($"{tablo}.{kolon}")) continue;
+                var tip = p.GetColumnType();
+                var bos = p.IsColumnNullable(so);
+                var varsayilan = bos ? "" : " NOT NULL DEFAULT " + (tip switch
+                {
+                    "boolean" => "false",
+                    "uuid" => "'00000000-0000-0000-0000-000000000000'",
+                    "date" => "CURRENT_DATE",
+                    _ when tip.StartsWith("timestamp") => "now()",
+                    _ when tip.EndsWith("[]") => "ARRAY[]::" + tip,
+                    _ when tip.StartsWith("numeric") || tip is "integer" or "bigint" or "smallint" or "real" or "double precision" => "0",
+                    _ => "''",
+                });
+                await db.Database.ExecuteSqlRawAsync($"ALTER TABLE \"{tablo}\" ADD COLUMN IF NOT EXISTS \"{kolon}\" {tip}{varsayilan}");
+                log.LogInformation("Yeni alan eklendi: {Tablo}.{Kolon}", tablo, kolon);
+            }
+        }
+    }
+
     private static async Task EksikTablolariOlusturAsync(AppDbContext db, ILogger log)
     {
         var mevcut = (await db.Database.SqlQueryRaw<string>(
@@ -221,6 +258,7 @@ public static class Baslangic
         try
         {
             await EksikTablolariOlusturAsync(db, log);
+            await EksikSutunlariEkleAsync(db, log);
             await CukurovaGonullu.Api.Endpoints.MuhasebeEndpoints.VarsayilanlariOlusturAsync(db);
         }
         catch (Exception ex)

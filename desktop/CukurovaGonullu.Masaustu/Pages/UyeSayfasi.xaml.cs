@@ -16,17 +16,21 @@ public partial class UyeSayfasi : UserControl, IYenilenebilir
 
     public async Task YenileAsync()
     {
-        _hepsi = await ApiIstemci.Ornek.UyelerAsync();
+        _hepsi = await ApiIstemci.Ornek.UyelerAsync(ayrilanlar: Ayrilanlar.IsChecked == true);
         Filtrele();
     }
 
     private void Filtrele()
     {
         var a = Arama.Text.Trim();
-        var liste = a.Length == 0 ? _hepsi : _hepsi.Where(u => u.AdSoyad.Contains(a, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        var liste = a.Length == 0 ? _hepsi : _hepsi.Where(u => u.AdSoyad.Contains(a, StringComparison.CurrentCultureIgnoreCase) || (u.UyeNo ?? "").Contains(a, StringComparison.CurrentCultureIgnoreCase)).ToList();
         Tablo.ItemsSource = liste;
         SayiYazisi.Text = $"{liste.Count} üye";
     }
+
+    private async void Ayrilanlar_Click(object sender, RoutedEventArgs e) => await Yenile();
+
+    private void BosForm_Click(object sender, RoutedEventArgs e) => UyeFormuCiktisi.Yazdir(null, null);
 
     private void Arama_Changed(object sender, TextChangedEventArgs e) => Filtrele();
 

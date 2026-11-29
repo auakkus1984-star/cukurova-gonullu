@@ -253,11 +253,42 @@ public class ApiIstemci
     public Task<AylikRapor> AylikRaporAsync(int yil, int ay) => Getir<AylikRapor>($"api/raporlar/aylik?yil={yil}&ay={ay}");
 
     // ---------- Üyeler ve toplantılar ----------
-    public Task<List<Uye>> UyelerAsync(string? ara = null) =>
-        Getir<List<Uye>>("api/uyeler" + (string.IsNullOrWhiteSpace(ara) ? "" : $"?ara={E(ara)}"));
+    public Task<List<Uye>> UyelerAsync(string? ara = null, bool ayrilanlar = false) =>
+        Getir<List<Uye>>("api/uyeler?" + (ayrilanlar ? "ayrilanlar=true&" : "") + (string.IsNullOrWhiteSpace(ara) ? "" : $"ara={E(ara)}"));
+    public Task<Uye> UyeAsync(Guid id) => Getir<Uye>($"api/uyeler/{id}");
     public Task<Uye> UyeKaydetAsync(Uye u) => u.Id == Guid.Empty
         ? Gonder<Uye>("api/uyeler", UyeGovde(u)) : Guncelle<Uye>($"api/uyeler/{u.Id}", UyeGovde(u));
-    private static object UyeGovde(Uye u) => new { u.AdSoyad, u.UyeNo, u.Unvan, u.Kurullar, u.Telefon, u.Eposta, u.Aktif };
+    private static object UyeGovde(Uye u) => new
+    {
+        u.AdSoyad, u.UyeNo, u.Unvan, u.Kurullar, u.Telefon, u.Eposta, u.Aktif, Ayrintili = true,
+        u.TcKimlikNo, u.BabaAdi, u.AnaAdi, u.DogumYeri, u.DogumTarihi, u.Cinsiyet, u.MedeniHal, u.KanGrubu,
+        u.NufusIl, u.NufusIlce, u.NufusMahalleKoy, u.CiltNo, u.AileSiraNo, u.SiraNo, u.Meslek, u.OgrenimDurumu, u.IsYeri,
+        u.IkametAdresi, u.IsAdresi, u.TavsiyeEden1, u.TavsiyeEden2, u.EngelBeyani, u.KvkkOnay,
+        u.BasvuruTarihi, u.KararTarihi, u.KararNo, u.AyrilmaTarihi, u.AyrilmaNedeni, u.Notlar,
+    };
+    public async Task<Uye> UyeFotoYukleAsync(Guid id, byte[] jpeg)
+    {
+        using var icerik = new MultipartFormDataContent();
+        var dosya = new ByteArrayContent(jpeg);
+        dosya.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+        icerik.Add(dosya, "dosya", "uye.jpg");
+        HttpResponseMessage r;
+        try { r = await _http.PostAsync($"api/uyeler/{id}/foto", icerik); }
+        catch (HttpRequestException) { throw new ApiHatasi("Sunucuya ulaşılamadı."); }
+        using (r)
+        {
+            if (!r.IsSuccessStatusCode) throw await HataOkuAsync(r);
+            return (await r.Content.ReadFromJsonAsync<Uye>(Json))!;
+        }
+    }
+    public Task<Uye> UyeFotoSilAsync(Guid id) => GonderAsync<Uye>(HttpMethod.Delete, $"api/uyeler/{id}/foto");
+    public async Task<byte[]?> UyeFotoAsync(Guid id)
+    {
+        using var r = await _http.GetAsync($"api/uyeler/{id}/foto");
+        if (r.StatusCode == HttpStatusCode.NotFound) return null;
+        if (!r.IsSuccessStatusCode) throw await HataOkuAsync(r);
+        return await r.Content.ReadAsByteArrayAsync();
+    }
     public Task<List<Katilimci>> HazirunOnerisiAsync(string tur) => Getir<List<Katilimci>>($"api/uyeler/hazirun-onerisi?tur={tur}");
 
     public Task<List<ToplantiOzet>> ToplantilarAsync() => Getir<List<ToplantiOzet>>("api/toplantilar");

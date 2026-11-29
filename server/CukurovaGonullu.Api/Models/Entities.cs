@@ -246,6 +246,38 @@ public class Uye
     public string? Eposta { get; set; }
     public bool Aktif { get; set; } = true;
     public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+
+    // ---- Üye giriş bildirgesi (Dernekler mevzuatı) ----
+    public string? TcKimlikNo { get; set; }
+    public string? BabaAdi { get; set; }
+    public string? AnaAdi { get; set; }
+    public string? DogumYeri { get; set; }
+    public DateOnly? DogumTarihi { get; set; }
+    public string? Cinsiyet { get; set; }
+    public string? MedeniHal { get; set; }
+    public string? KanGrubu { get; set; }
+    public string? NufusIl { get; set; }
+    public string? NufusIlce { get; set; }
+    public string? NufusMahalleKoy { get; set; }
+    public string? CiltNo { get; set; }
+    public string? AileSiraNo { get; set; }
+    public string? SiraNo { get; set; }
+    public string? Meslek { get; set; }
+    public string? OgrenimDurumu { get; set; }
+    public string? IsYeri { get; set; }
+    public string? IkametAdresi { get; set; }
+    public string? IsAdresi { get; set; }
+    public string? TavsiyeEden1 { get; set; }
+    public string? TavsiyeEden2 { get; set; }
+    public bool EngelBeyani { get; set; }          // "üyeliğime engel yasal bir durum yoktur"
+    public bool KvkkOnay { get; set; }
+    public DateOnly? BasvuruTarihi { get; set; }
+    public DateOnly? KararTarihi { get; set; }     // Yönetim Kurulu kabul kararı
+    public string? KararNo { get; set; }
+    public DateOnly? AyrilmaTarihi { get; set; }
+    public string? AyrilmaNedeni { get; set; }
+    public string? Notlar { get; set; }
+    public string? FotoYolu { get; set; }
 }
 
 public class Toplanti
