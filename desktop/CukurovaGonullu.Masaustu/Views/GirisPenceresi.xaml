@@ -19,6 +19,15 @@
                            HorizontalAlignment="Center" Margin="0,6,0,18"/>
                 <TextBlock Text="kizilaycukurovagonullu.com.tr" FontSize="14" FontWeight="SemiBold"
                            Foreground="{StaticResource Kirmizi}" HorizontalAlignment="Center"/>
+                <Border Height="1" Background="#EFE3E4" Width="260" Margin="0,30,0,18"/>
+                <TextBlock HorizontalAlignment="Center" FontSize="14">
+                    <Run Text="Ay Yazılım" FontWeight="Bold"/><Run Text=" · Geleceği yazıyoruz" Foreground="{StaticResource MetinIkinci}"/>
+                </TextBlock>
+                <TextBlock Text="Her Zaman Bin Adım Önde..." FontSize="12.5" FontStyle="Italic" Foreground="{StaticResource MetinIkinci}"
+                           HorizontalAlignment="Center" Margin="0,2,0,14"/>
+                <Image Source="{StaticResource ImzaResmi}" Height="46" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <TextBlock Text="“Bütün ümidim gençliktedir.”" FontSize="12.5" FontStyle="Italic" Foreground="{StaticResource MetinIkinci}"
+                           HorizontalAlignment="Center" Margin="0,6,0,0"/>
             </StackPanel>
         </Border>
 

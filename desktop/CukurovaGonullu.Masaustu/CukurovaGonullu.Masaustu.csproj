@@ -18,6 +18,8 @@
 
   <ItemGroup>
     <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\ataturk-imza.png" />
+    <Resource Include="Assets\ataturk-imza-beyaz.png" />
     <Resource Include="Assets\ikon.ico" />
   </ItemGroup>
 

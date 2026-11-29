@@ -46,6 +46,12 @@
                     </StackPanel>
                     <TextBlock Text="Raks&amp;Ay Yazılım tarafından şubeye armağandır" Foreground="#8A8682" FontSize="10.5"
                                TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    <TextBlock Foreground="#BDB8B3" FontSize="10.5" TextWrapping="Wrap" Margin="0,8,0,0">
+                        <Run Text="Ay Yazılım" FontWeight="SemiBold"/><Run Text=" · Geleceği yazıyoruz · Her Zaman Bin Adım Önde..."/>
+                    </TextBlock>
+                    <Image Source="{StaticResource ImzaBeyaz}" Height="26" HorizontalAlignment="Left" Margin="0,8,0,0" Opacity="0.85"
+                           RenderOptions.BitmapScalingMode="HighQuality" ToolTip="Bütün ümidim gençliktedir."/>
+                    <TextBlock Text="“Bütün ümidim gençliktedir.”" Foreground="#8A8682" FontSize="10" FontStyle="Italic" Margin="0,3,0,0"/>
                 </StackPanel>
             </Border>
 

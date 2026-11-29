@@ -23,7 +23,7 @@
             </StackPanel>
             <DockPanel VerticalAlignment="Bottom" Margin="20,0,20,12">
                 <TextBlock x:Name="SurumYazisi" DockPanel.Dock="Right" FontSize="11" Foreground="#6F6A66"/>
-                <TextBlock Text="Raks&amp;Ay Yazılım tarafından şubeye armağandır" FontSize="11" Foreground="#6F6A66"/>
+                <StackPanel Orientation="Horizontal"><TextBlock Text="Ay Yazılım · Geleceği yazıyoruz" FontSize="11" Foreground="#6F6A66" VerticalAlignment="Center"/><Image Source="{StaticResource ImzaResmi}" Height="18" Margin="10,0,0,0" Opacity="0.8" RenderOptions.BitmapScalingMode="HighQuality"/></StackPanel>
             </DockPanel>
         </Grid>
     </Border>

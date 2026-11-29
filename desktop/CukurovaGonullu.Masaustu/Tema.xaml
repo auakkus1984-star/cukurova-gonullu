@@ -234,4 +234,6 @@
 
     <!-- Logo -->
     <BitmapImage x:Key="LogoResmi" UriSource="pack://application:,,,/Assets/logo.png"/>
+    <BitmapImage x:Key="ImzaResmi" UriSource="pack://application:,,,/Assets/ataturk-imza.png"/>
+    <BitmapImage x:Key="ImzaBeyaz" UriSource="pack://application:,,,/Assets/ataturk-imza-beyaz.png"/>
 </ResourceDictionary>
