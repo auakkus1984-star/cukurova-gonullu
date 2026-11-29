@@ -413,7 +413,8 @@ function gorevOnbellek(id, x) {
 async function gorevlerEkrani() {
   const k = Oturum.kullanici || {};
   kok.innerHTML = `${ust("Görevlerim", `<button class="sag" id="yenile">Yenile</button>`)}
-    <div class="sayfa"><p class="soluk" style="margin:0 0 12px">Merhaba ${e((k.adSoyad || "").split(" ")[0])} 👋 · ${tarih(new Date(), false)}</p>
+    <div class="sayfa"><a class="selam" href="#/profil"><span class="avatar kucuk" id="selamAvatar">${e(basharf(k.adSoyad))}</span>
+      <span class="soluk">Merhaba ${e((k.adSoyad || "").split(" ")[0])} 👋 · ${tarih(new Date(), false)}</span></a>
     <div id="liste">${yukleniyor()}</div></div>`;
 
   async function yukle() {
@@ -441,6 +442,10 @@ async function gorevlerEkrani() {
         <div class="soluk kucuk" style="margin-top:6px">${g.kalemler.map(x => `${e(x.ad)} ${miktar(x.miktar)} ${e(x.birim)}`).join(" · ")}</div>
       </a>`).join("");
   }
+  fotoAdresi(k).then(url => {
+    const a = $("#selamAvatar");
+    if (url && a) { a.textContent = ""; a.style.backgroundImage = `url('${url}')`; }
+  });
   $("#yenile").onclick = () => { $("#liste").innerHTML = yukleniyor(); yukle().catch(h => ($("#liste").innerHTML = `<div class="hata">${e(h.message)}</div>`)); };
   await yukle();
   const t = setInterval(() => yukle().catch(() => {}), 60000);
@@ -850,6 +855,44 @@ async function bildirimlerEkrani() {
 // =====================================================================
 // PROFİL
 // =====================================================================
+const fotoOnbellek = new Map();
+async function fotoAdresi(k) {
+  if (!k || !k.fotoVar) return null;
+  const anahtar = k.id + "|" + (k.fotoTarihi || "");
+  if (fotoOnbellek.has(anahtar)) return fotoOnbellek.get(anahtar);
+  try {
+    const c = await fetch(`/api/kullanicilar/${k.id}/foto`, { headers: { Authorization: "Bearer " + Oturum.token } });
+    if (!c.ok) return null;
+    const url = URL.createObjectURL(await c.blob());
+    fotoOnbellek.set(anahtar, url);
+    return url;
+  } catch { return null; }
+}
+
+function basharf(ad) {
+  const p = String(ad || "").trim().split(/\s+/).filter(Boolean);
+  return p.length ? (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")).toLocaleUpperCase("tr-TR") : "?";
+}
+
+/** Ortadan kare kırpıp 600 px JPEG yapar. */
+function kareKirp(dosya, boyut = 600) {
+  return new Promise((coz, red) => {
+    const url = URL.createObjectURL(dosya);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(img.naturalWidth, img.naturalHeight);
+      const o = Math.min(boyut, k);
+      const c = document.createElement("canvas");
+      c.width = c.height = o;
+      c.getContext("2d").drawImage(img, (img.naturalWidth - k) / 2, (img.naturalHeight - k) / 2, k, k, 0, 0, o, o);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => (b ? coz(b) : red(new Error("Fotoğraf işlenemedi."))), "image/jpeg", 0.86);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); red(new Error("Fotoğraf okunamadı.")); };
+    img.src = url;
+  });
+}
+
 async function profilEkrani() {
   let k = Oturum.kullanici || {};
   try { k = await api("/api/auth/ben"); Oturum.kullanici = k; } catch { /* çevrimdışı: kayıtlı bilgi */ }
@@ -859,6 +902,7 @@ async function profilEkrani() {
       <div class="kimlik">
         <img src="img/logo-beyaz.png" alt="">
         <div class="kucuk" style="opacity:.85">Türk Kızılay · Adana Çukurova Şubesi</div>
+        <div class="avatar" id="avatar">${e(basharf(k.adSoyad))}</div>
         <div class="ad">${e(k.adSoyad)}</div>
         <div class="unvan">${e(k.unvan || ROLLER[k.rol] || "")}</div>
         <div class="alt">
@@ -866,6 +910,16 @@ async function profilEkrani() {
           <div>Kan grubu<b>${e(k.kanGrubu || "—")}</b></div>
           <div>Kullanıcı<b>${e(k.kullaniciAdi)}</b></div>
         </div>
+      </div>
+
+      <div class="kart">
+        <h3>Profil fotoğrafım</h3>
+        <p class="soluk kucuk" style="margin-top:0">Şube sizi kolayca tanısın; yüzünüzün net göründüğü bir fotoğraf seçin.</p>
+        <div class="dugmeler">
+          <label class="dugme ikincil kucuk" style="width:100%">📷 Çek<input type="file" accept="image/*" capture="user" hidden id="fotoCek"></label>
+          <label class="dugme ikincil kucuk" style="width:100%">🖼️ Galeriden<input type="file" accept="image/*" hidden id="fotoSec"></label>
+        </div>
+        ${k.fotoVar ? `<button class="dugme duz" id="fotoSil" style="width:100%;margin-top:4px">Fotoğrafı kaldır</button>` : ""}
       </div>
 
       ${bekleyen.length ? `<div class="kart"><h3>📤 Gönderilmeyi bekleyenler</h3>
@@ -879,6 +933,31 @@ async function profilEkrani() {
       </div>
       <div class="altbilgi">kizilaycukurovagonullu.com.tr<br>Raks&amp;Ay Yazılım tarafından şubeye armağandır<br>Sürüm ${e(Telefon.surum())}</div>
     </div>`;
+  fotoAdresi(k).then(url => {
+    const a = $("#avatar");
+    if (url && a) { a.textContent = ""; a.style.backgroundImage = `url('${url}')`; }
+  });
+  const fotoYukle = async ev => {
+    const d = ev.target.files[0]; ev.target.value = "";
+    if (!d) return;
+    try {
+      balon("Fotoğraf yükleniyor…");
+      const f = new FormData();
+      f.append("dosya", await kareKirp(d), "profil.jpg");
+      Oturum.kullanici = await api("/api/auth/ben/foto", { yontem: "POST", form: f });
+      balon("Profil fotoğrafınız kaydedildi.", "iyi");
+      yonlendir();
+    } catch (h) { balon(h.message, "kotu"); }
+  };
+  $("#fotoCek").onchange = fotoYukle;
+  $("#fotoSec").onchange = fotoYukle;
+  const fs = $("#fotoSil");
+  if (fs) fs.onclick = async () => {
+    if (!confirm("Profil fotoğrafınız kaldırılsın mı?")) return;
+    try { Oturum.kullanici = await api("/api/auth/ben/foto", { yontem: "DELETE" }); yonlendir(); }
+    catch (h) { balon(h.message, "kotu"); }
+  };
+
   const g = $("#gonder");
   if (g) g.onclick = async () => {
     g.disabled = true; g.textContent = "Gönderiliyor…";

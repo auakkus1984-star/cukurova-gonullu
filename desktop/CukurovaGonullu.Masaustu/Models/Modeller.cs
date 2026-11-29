@@ -65,6 +65,8 @@ public class KullaniciBilgi
     public string? KanGrubu { get; set; }
     public bool SifreDegismeli { get; set; }
     public DateTime? SonGirisTarihi { get; set; }
+    public bool FotoVar { get; set; }
+    public DateTime? FotoTarihi { get; set; }
 
     public string RolMetni => Etiket.Rol(Rol);
     public string TipMetni => Etiket.Tip(PersonelTipi);

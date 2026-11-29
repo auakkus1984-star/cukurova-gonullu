@@ -125,6 +125,27 @@ public class MedyaDeposu(IConfiguration cfg)
         return goreli;
     }
 
+    public static readonly string[] ProfilTurleri = ["image/jpeg", "image/png", "image/webp"];
+    public const long ProfilMaxBayt = 5 * 1024 * 1024;
+
+    /// <summary>Profil fotoğrafını kaydeder; eskisi varsa siler.</summary>
+    public async Task<string> ProfilKaydetAsync(Guid kullaniciId, IFormFile dosya, string? eskiYol, CancellationToken ct)
+    {
+        var uzanti = dosya.ContentType switch { "image/png" => ".png", "image/webp" => ".webp", _ => ".jpg" };
+        var goreli = Path.Combine("profil", $"{kullaniciId:N}_{DateTime.UtcNow.Ticks}{uzanti}");
+        var tam = Path.Combine(_kok, goreli);
+        Directory.CreateDirectory(Path.GetDirectoryName(tam)!);
+        await using (var fs = File.Create(tam)) await dosya.CopyToAsync(fs, ct);
+        Sil(eskiYol);
+        return goreli;
+    }
+
+    public void Sil(string? goreli)
+    {
+        if (string.IsNullOrEmpty(goreli)) return;
+        try { var t = TamYol(goreli); if (File.Exists(t)) File.Delete(t); } catch { /* yok say */ }
+    }
+
     public string TamYol(string goreli)
     {
         var tam = Path.GetFullPath(Path.Combine(_kok, goreli));
@@ -159,6 +180,11 @@ public static class Baslangic
                 await Task.Delay(TimeSpan.FromSeconds(3));
             }
         }
+
+        // Sonradan eklenen alanlar (EnsureCreated mevcut tabloyu güncellemez)
+        await db.Database.ExecuteSqlRawAsync(
+            @"ALTER TABLE ""Kullanicilar"" ADD COLUMN IF NOT EXISTS ""FotoYolu"" text;
+              ALTER TABLE ""Kullanicilar"" ADD COLUMN IF NOT EXISTS ""FotoTarihi"" timestamp with time zone;");
 
         if (!await db.OzelGunler.AnyAsync())
         {

@@ -298,6 +298,42 @@ public class ApiIstemci
         using (r) if (!r.IsSuccessStatusCode) throw await HataOkuAsync(r);
     }
 
+    /// <summary>Profil fotoğrafı yükler. kullaniciId boşsa kendi fotoğrafı.</summary>
+    public async Task<KullaniciBilgi> FotoYukleAsync(Guid? kullaniciId, byte[] jpeg)
+    {
+        using var icerik = new MultipartFormDataContent();
+        var dosya = new ByteArrayContent(jpeg);
+        dosya.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+        icerik.Add(dosya, "dosya", "profil.jpg");
+        var yol = kullaniciId is null ? "api/auth/ben/foto" : $"api/kullanicilar/{kullaniciId}/foto";
+        HttpResponseMessage r;
+        try { r = await _http.PostAsync(yol, icerik); }
+        catch (HttpRequestException) { throw new ApiHatasi("Sunucuya ulaşılamadı."); }
+        using (r)
+        {
+            if (!r.IsSuccessStatusCode) throw await HataOkuAsync(r);
+            var k = (await r.Content.ReadFromJsonAsync<KullaniciBilgi>(Json))!;
+            if (kullaniciId is null || kullaniciId == Ben?.Id) Ben = k;
+            return k;
+        }
+    }
+
+    public async Task<KullaniciBilgi> FotoSilAsync(Guid? kullaniciId)
+    {
+        var k = await GonderAsync<KullaniciBilgi>(HttpMethod.Delete, kullaniciId is null ? "api/auth/ben/foto" : $"api/kullanicilar/{kullaniciId}/foto");
+        if (kullaniciId is null || kullaniciId == Ben?.Id) Ben = k;
+        return k;
+    }
+
+    /// <summary>Profil fotoğrafını indirir; yoksa null.</summary>
+    public async Task<byte[]?> FotoAsync(Guid kullaniciId)
+    {
+        using var r = await _http.GetAsync($"api/kullanicilar/{kullaniciId}/foto");
+        if (r.StatusCode == HttpStatusCode.NotFound) return null;
+        if (!r.IsSuccessStatusCode) throw await HataOkuAsync(r);
+        return await r.Content.ReadAsByteArrayAsync();
+    }
+
     /// <summary>Fotoğraf, imza veya videoyu indirir (yetkili istek).</summary>
     public async Task<byte[]> MedyaAsync(string adres)
     {

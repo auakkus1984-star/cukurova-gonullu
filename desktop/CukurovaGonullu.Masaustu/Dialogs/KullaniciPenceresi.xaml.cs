@@ -7,7 +7,7 @@ namespace CukurovaGonullu.Masaustu.Dialogs;
 
 public partial class KullaniciPenceresi : Window
 {
-    private readonly KullaniciBilgi? _mevcut;
+    private KullaniciBilgi? _mevcut;
 
     public KullaniciPenceresi(KullaniciBilgi? mevcut)
     {
@@ -26,6 +26,8 @@ public partial class KullaniciPenceresi : Window
             Sec(Tip, mevcut.PersonelTipi);
             Aktif.IsChecked = mevcut.Aktif;
             if (mevcut.KanGrubu is not null) KanGrubu.SelectedItem = mevcut.KanGrubu;
+            FotoAlani.Visibility = Visibility.Visible;
+            _ = FotoGosterAsync();
         }
         else Aktif.Visibility = Visibility.Collapsed;
         if (mevcut is { OnayBekliyor: true })
@@ -34,6 +36,34 @@ public partial class KullaniciPenceresi : Window
             Aktif.Content = "Kaydı onayla ve hesabı aç";
         }
         Loaded += (_, _) => (mevcut is null ? KullaniciAdi : AdSoyad).Focus();
+    }
+
+    private async Task FotoGosterAsync()
+    {
+        await Ui.AvatarGosterAsync(Foto, FotoHarf, _mevcut!);
+        FotoEkleButonu.Content = _mevcut!.FotoVar ? "Değiştir" : "Fotoğraf ekle";
+        FotoSilButonu.Visibility = _mevcut.FotoVar ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void FotoEkle_Click(object sender, RoutedEventArgs e)
+    {
+        var jpeg = Ui.FotoSec();
+        if (jpeg is null) return;
+        await Ui.Calistir(FotoEkleButonu, async () =>
+        {
+            _mevcut = await ApiIstemci.Ornek.FotoYukleAsync(_mevcut!.Id, jpeg);
+            await FotoGosterAsync();
+        });
+    }
+
+    private async void FotoSil_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Ui.Onay("Profil fotoğrafı kaldırılsın mı?")) return;
+        await Ui.Calistir(FotoSilButonu, async () =>
+        {
+            _mevcut = await ApiIstemci.Ornek.FotoSilAsync(_mevcut!.Id);
+            await FotoGosterAsync();
+        });
     }
 
     private static void Sec(ComboBox c, string deger) =>

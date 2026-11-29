@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using CukurovaGonullu.Masaustu.Pages;
 using CukurovaGonullu.Masaustu.Services;
 
@@ -31,7 +32,11 @@ public partial class AnaPencere : Window
         MenuUye.Visibility = gy;
         MenuYazi.Visibility = gy;
 
-        Loaded += (_, _) => MenuPano.IsChecked = true;
+        Loaded += async (_, _) =>
+        {
+            MenuPano.IsChecked = true;
+            await Ui.AvatarGosterAsync(Avatar, AvatarHarf, ApiIstemci.Ornek.Ben!);
+        };
         Closed += (_, _) =>
         {
             if (!_cikisYapiliyor) Application.Current.Shutdown();
@@ -88,6 +93,40 @@ public partial class AnaPencere : Window
             try { await y.YenileAsync(); }
             catch (Exception ex) { Ui.Hata(ex); }
         }
+    }
+
+    private void Avatar_Click(object sender, MouseButtonEventArgs e)
+    {
+        var ben = ApiIstemci.Ornek.Ben!;
+        var menu = new ContextMenu { PlacementTarget = AvatarKutu };
+        var ekle = new MenuItem { Header = ben.FotoVar ? "Fotoğrafımı değiştir…" : "Fotoğraf ekle…" };
+        ekle.Click += async (_, _) =>
+        {
+            var jpeg = Ui.FotoSec();
+            if (jpeg is null) return;
+            try
+            {
+                await ApiIstemci.Ornek.FotoYukleAsync(null, jpeg);
+                await Ui.AvatarGosterAsync(Avatar, AvatarHarf, ApiIstemci.Ornek.Ben!);
+            }
+            catch (Exception ex) { Ui.Hata(ex); }
+        };
+        menu.Items.Add(ekle);
+        if (ben.FotoVar)
+        {
+            var sil = new MenuItem { Header = "Fotoğrafımı kaldır" };
+            sil.Click += async (_, _) =>
+            {
+                try
+                {
+                    await ApiIstemci.Ornek.FotoSilAsync(null);
+                    await Ui.AvatarGosterAsync(Avatar, AvatarHarf, ApiIstemci.Ornek.Ben!);
+                }
+                catch (Exception ex) { Ui.Hata(ex); }
+            };
+            menu.Items.Add(sil);
+        }
+        menu.IsOpen = true;
     }
 
     private void SifreDegistir_Click(object sender, RoutedEventArgs e) =>

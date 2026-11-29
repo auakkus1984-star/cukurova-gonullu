@@ -16,11 +16,50 @@ public static class KullaniciEndpoints
 {
     public static object Ozet(Kullanici k) => new
     {
-        k.Id, k.KullaniciAdi, k.AdSoyad, k.Telefon, k.Rol, k.Unvan, k.PersonelTipi, k.Aktif, k.OnayBekliyor, k.KartNo, k.KanGrubu, k.SifreDegismeli, k.SonGirisTarihi, k.OlusturmaTarihi
+        k.Id, k.KullaniciAdi, k.AdSoyad, k.Telefon, k.Rol, k.Unvan, k.PersonelTipi, k.Aktif, k.OnayBekliyor, k.KartNo, k.KanGrubu, k.SifreDegismeli, k.SonGirisTarihi, k.OlusturmaTarihi,
+        FotoVar = k.FotoYolu != null, k.FotoTarihi
     };
+
+    private static async Task<IResult> FotoKaydetAsync(Guid id, IFormFile dosya, AppDbContext db, MedyaDeposu depo, IslemKaydedici log, CancellationToken ct)
+    {
+        var k = await db.Kullanicilar.FindAsync([id], ct);
+        if (k is null) return Results.NotFound();
+        if (!MedyaDeposu.ProfilTurleri.Contains(dosya.ContentType))
+            return Results.Problem("Fotoğraf JPG, PNG veya WEBP olmalı.", statusCode: 415);
+        if (dosya.Length == 0 || dosya.Length > MedyaDeposu.ProfilMaxBayt)
+            return Results.Problem("Fotoğraf en fazla 5 MB olabilir.", statusCode: 413);
+        k.FotoYolu = await depo.ProfilKaydetAsync(k.Id, dosya, k.FotoYolu, ct);
+        k.FotoTarihi = DateTime.UtcNow;
+        log.Ekle("FotoGuncelledi", "Kullanici", k.Id);
+        await db.SaveChangesAsync(ct);
+        return Results.Ok(Ozet(k));
+    }
+
+    private static async Task<IResult> FotoSilAsync(Guid id, AppDbContext db, MedyaDeposu depo)
+    {
+        var k = await db.Kullanicilar.FindAsync(id);
+        if (k is null) return Results.NotFound();
+        depo.Sil(k.FotoYolu);
+        k.FotoYolu = null; k.FotoTarihi = null;
+        await db.SaveChangesAsync();
+        return Results.Ok(Ozet(k));
+    }
 
     public static void Map(WebApplication app)
     {
+        // Profil fotoğrafını göster: kişinin kendisi veya ofis görebilir
+        app.MapGet("/api/kullanicilar/{id:guid}/foto", async (Guid id, HttpContext h, AppDbContext db, MedyaDeposu depo) =>
+        {
+            if (h.User.Id() != id && !h.User.OfisRoluMu()) return Results.Forbid();
+            var k = await db.Kullanicilar.FindAsync(id);
+            if (k?.FotoYolu is null) return Results.NotFound();
+            var yol = depo.TamYol(k.FotoYolu);
+            if (!File.Exists(yol)) return Results.NotFound();
+            var tur = Path.GetExtension(yol) switch { ".png" => "image/png", ".webp" => "image/webp", _ => "image/jpeg" };
+            h.Response.Headers.CacheControl = "private, max-age=86400";
+            return Results.File(yol, tur);
+        }).RequireAuthorization().WithTags("Kullanıcılar");
+
         var auth = app.MapGroup("/api/auth").WithTags("Giriş");
 
         auth.MapPost("/giris", async (GirisIstegi i, AppDbContext db, TokenServisi ts, IslemKaydedici log) =>
@@ -95,6 +134,13 @@ public static class KullaniciEndpoints
             await db.SaveChangesAsync();
             return Results.NoContent();
         }).RequireAuthorization();
+
+        // ---- Profil fotoğrafı: herkes kendi fotoğrafını ekler ----
+        auth.MapPost("/ben/foto", async (IFormFile dosya, HttpContext h, AppDbContext db, MedyaDeposu depo, IslemKaydedici log, CancellationToken ct) =>
+            await FotoKaydetAsync(h.User.Id(), dosya, db, depo, log, ct))
+            .RequireAuthorization().DisableAntiforgery();
+        auth.MapDelete("/ben/foto", async (HttpContext h, AppDbContext db, MedyaDeposu depo) =>
+            await FotoSilAsync(h.User.Id(), db, depo)).RequireAuthorization();
 
         // QR kartı okutulunca kimin olduğunu gösterir
         app.MapGet("/api/kart/{kartNo}", async (string kartNo, AppDbContext db) =>
@@ -180,6 +226,12 @@ public static class KullaniciEndpoints
             await db.SaveChangesAsync();
             return Results.NoContent();
         }).RequireAuthorization("Yonetici");
+
+        // Ofis bir personelin fotoğrafını ekleyebilir / kaldırabilir
+        g.MapPost("/{id:guid}/foto", async (Guid id, IFormFile dosya, AppDbContext db, MedyaDeposu depo, IslemKaydedici log, CancellationToken ct) =>
+            await FotoKaydetAsync(id, dosya, db, depo, log, ct)).RequireAuthorization("GorevYonetim").DisableAntiforgery();
+        g.MapDelete("/{id:guid}/foto", async (Guid id, AppDbContext db, MedyaDeposu depo) =>
+            await FotoSilAsync(id, db, depo)).RequireAuthorization("GorevYonetim");
 
         g.MapPost("/{id:guid}/sifre-sifirla", async (Guid id, AppDbContext db, IslemKaydedici log) =>
         {

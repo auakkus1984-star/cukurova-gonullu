@@ -3,6 +3,9 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+using CukurovaGonullu.Masaustu.Models;
 
 namespace CukurovaGonullu.Masaustu.Services;
 
@@ -63,4 +66,83 @@ public static class Ui
     }
 
     public static SolidColorBrush Renk(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+
+    /// <summary>Ad soyaddan baş harfler (fotoğrafı olmayanlar için).</summary>
+    public static string Basharfler(string? ad)
+    {
+        var p = (ad ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return p.Length == 0 ? "?" : (p[0][..1] + (p.Length > 1 ? p[^1][..1] : "")).ToUpper(Tr);
+    }
+
+    /// <summary>Bilgisayardan profil fotoğrafı seçtirir; ortadan kare kırpıp küçültülmüş JPEG döndürür.</summary>
+    public static byte[]? FotoSec()
+    {
+        var d = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Profil fotoğrafı seçin",
+            Filter = "Fotoğraf (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png"
+        };
+        if (d.ShowDialog() != true) return null;
+        try { return KareJpeg(System.IO.File.ReadAllBytes(d.FileName), 600); }
+        catch (Exception ex) { Hata(new ApiHatasi("Fotoğraf açılamadı: " + ex.Message)); return null; }
+    }
+
+    public static byte[] KareJpeg(byte[] veri, int boyut)
+    {
+        BitmapSource kaynak;
+        int donus = 0;
+        using (var ms = new System.IO.MemoryStream(veri))
+        {
+            var kare = BitmapFrame.Create(ms, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+            kaynak = kare;
+            try
+            {
+                if (kare.Metadata is BitmapMetadata md && md.ContainsQuery("System.Photo.Orientation")
+                    && md.GetQuery("System.Photo.Orientation") is ushort o)
+                    donus = o switch { 3 => 180, 6 => 90, 8 => 270, _ => 0 };
+            }
+            catch { /* bilgi yoksa döndürme */ }
+        }
+        if (donus != 0) kaynak = new TransformedBitmap(kaynak, new RotateTransform(donus));
+
+        int en = kaynak.PixelWidth, boy = kaynak.PixelHeight, k = Math.Min(en, boy);
+        BitmapSource son = new CroppedBitmap(kaynak, new Int32Rect((en - k) / 2, (boy - k) / 2, k, k));
+        var olcek = Math.Min(1.0, (double)boyut / k);
+        if (olcek < 1) son = new TransformedBitmap(son, new ScaleTransform(olcek, olcek));
+
+        var enc = new JpegBitmapEncoder { QualityLevel = 88 };
+        enc.Frames.Add(BitmapFrame.Create(son));
+        using var cikis = new System.IO.MemoryStream();
+        enc.Save(cikis);
+        return cikis.ToArray();
+    }
+
+    public static ImageSource Resim(byte[] veri)
+    {
+        var b = new BitmapImage();
+        using var ms = new System.IO.MemoryStream(veri);
+        b.BeginInit();
+        b.CacheOption = BitmapCacheOption.OnLoad;
+        b.StreamSource = ms;
+        b.EndInit();
+        b.Freeze();
+        return b;
+    }
+
+    /// <summary>Yuvarlak avatar: fotoğraf varsa onu, yoksa baş harfleri gösterir.</summary>
+    public static async Task AvatarGosterAsync(System.Windows.Shapes.Ellipse daire, TextBlock harf, KullaniciBilgi k, string zeminRengi = "#B3122B")
+    {
+        harf.Text = Basharfler(k.AdSoyad);
+        daire.Fill = Renk(zeminRengi);
+        harf.Visibility = Visibility.Visible;
+        if (!k.FotoVar) return;
+        try
+        {
+            var veri = await ApiIstemci.Ornek.FotoAsync(k.Id);
+            if (veri is null) return;
+            daire.Fill = new ImageBrush(Resim(veri)) { Stretch = Stretch.UniformToFill };
+            harf.Visibility = Visibility.Collapsed;
+        }
+        catch { /* fotoğraf yüklenemezse baş harfler kalır */ }
+    }
 }

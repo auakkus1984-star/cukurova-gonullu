@@ -29,6 +29,8 @@ public class Kullanici
     public string? Unvan { get; set; }       // Şube Başkanı, Sekreter, Gönüllü…
     public string? KartNo { get; set; }
     public string? KanGrubu { get; set; } // "A+", "0-" … (kan bağışı çağrıları için)
+    public string? FotoYolu { get; set; }    // profil fotoğrafı (medya klasöründe)
+    public DateTime? FotoTarihi { get; set; }
     public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
     public DateTime? SonGirisTarihi { get; set; }
 }

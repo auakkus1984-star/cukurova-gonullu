@@ -5,6 +5,21 @@
         ShowInTaskbar="False" FontFamily="{StaticResource Yazi}" Background="White">
     <StackPanel Margin="26">
         <TextBlock x:Name="BaslikYazisi" Style="{StaticResource Baslik2}" FontSize="20" Margin="0,0,0,16"/>
+        <StackPanel x:Name="FotoAlani" Orientation="Horizontal" Margin="0,0,0,18" Visibility="Collapsed">
+            <Grid Width="76" Height="76">
+                <Ellipse x:Name="Foto" Fill="#F3E3E5"/>
+                <TextBlock x:Name="FotoHarf" FontSize="26" FontWeight="Bold" Foreground="White"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="Profil fotoğrafı" FontWeight="SemiBold"/>
+                <TextBlock Text="Kart ve listelerde görünür." Foreground="#6E6466" FontSize="12"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button x:Name="FotoEkleButonu" Content="Fotoğraf ekle" Style="{StaticResource IkinciButon}" Click="FotoEkle_Click" Margin="0,0,8,0"/>
+                    <Button x:Name="FotoSilButonu" Content="Kaldır" Style="{StaticResource IkinciButon}" Click="FotoSil_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
         <TextBlock Text="Kullanıcı adı (ör. ayse.kaya)" Style="{StaticResource Etiket}"/>
         <TextBox x:Name="KullaniciAdi" Margin="0,0,0,12"/>
         <TextBlock Text="Ad soyad" Style="{StaticResource Etiket}"/>
