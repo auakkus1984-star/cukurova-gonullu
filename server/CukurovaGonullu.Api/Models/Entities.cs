@@ -321,3 +321,11 @@ public class OzelGun
     public string? Yer { get; set; }
     public bool Aktif { get; set; } = true;
 }
+
+/// <summary>Şube genelindeki küçük ayarlar (ör. APK'daki kayan yazı).</summary>
+public class Ayar
+{
+    public string Anahtar { get; set; } = "";
+    public string Deger { get; set; } = "";
+    public DateTime GuncellemeTarihi { get; set; } = DateTime.UtcNow;
+}

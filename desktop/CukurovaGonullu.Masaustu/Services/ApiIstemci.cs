@@ -298,6 +298,10 @@ public class ApiIstemci
         using (r) if (!r.IsSuccessStatusCode) throw await HataOkuAsync(r);
     }
 
+    public Task<KayanYaziAyari> KayanYaziAsync() => Getir<KayanYaziAyari>("api/ayarlar/kayan-yazi");
+    public Task<KayanYaziAyari> KayanYaziKaydetAsync(string metin, bool aktif) =>
+        GonderAsync<KayanYaziAyari>(HttpMethod.Put, "api/ayarlar/kayan-yazi", new { metin, aktif });
+
     /// <summary>Profil fotoğrafı yükler. kullaniciId boşsa kendi fotoğrafı.</summary>
     public async Task<KullaniciBilgi> FotoYukleAsync(Guid? kullaniciId, byte[] jpeg)
     {

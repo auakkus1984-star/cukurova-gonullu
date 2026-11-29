@@ -184,7 +184,8 @@ public static class Baslangic
         // Sonradan eklenen alanlar (EnsureCreated mevcut tabloyu güncellemez)
         await db.Database.ExecuteSqlRawAsync(
             @"ALTER TABLE ""Kullanicilar"" ADD COLUMN IF NOT EXISTS ""FotoYolu"" text;
-              ALTER TABLE ""Kullanicilar"" ADD COLUMN IF NOT EXISTS ""FotoTarihi"" timestamp with time zone;");
+              ALTER TABLE ""Kullanicilar"" ADD COLUMN IF NOT EXISTS ""FotoTarihi"" timestamp with time zone;
+              CREATE TABLE IF NOT EXISTS ""Ayarlar"" (""Anahtar"" text PRIMARY KEY, ""Deger"" text NOT NULL, ""GuncellemeTarihi"" timestamp with time zone NOT NULL);");
 
         if (!await db.OzelGunler.AnyAsync())
         {

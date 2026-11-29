@@ -43,8 +43,29 @@ function balon(metin, tur = "") {
   balonZaman = setTimeout(() => (b.className = ""), 3500);
 }
 
-// Şube başkanımızın gönüllülere mesajı (giriş yaptıktan sonra altta kayar)
-const BASKAN_MESAJI = `🩸 İyi ki varsın <b>KAN</b> dostum, <b>SENİNLE TAMAMLANDIK…</b> Aramıza hoş geldin! ❤️ — <b>Yıldıray ÖZBEK</b>, Türk Kızılay Adana Çukurova Şube Başkanı`;
+// Şube başkanımızın gönüllülere mesajı (giriş yaptıktan sonra altta kayar).
+// Masaüstünden (Kullanıcılar → Kayan yazı) değiştirilir; burada yalnızca ilk açılış için varsayılan durur.
+const VARSAYILAN_KAYAN = { metin: "🩸 İyi ki varsın **KAN** dostum, **SENİNLE TAMAMLANDIK…** Aramıza hoş geldin! ❤️ — **Yıldıray ÖZBEK**, Türk Kızılay Adana Çukurova Şube Başkanı", aktif: true };
+let kayan = (() => { try { return JSON.parse(localStorage.getItem("kayanYazi")) || VARSAYILAN_KAYAN; } catch { return VARSAYILAN_KAYAN; } })();
+
+function kayanCiz() {
+  const html = e(kayan.metin).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  $("#kayanMetin").innerHTML = html;
+  $("#kayanMetin2").innerHTML = html;
+  const k = $("#kayanYazi");
+  k.dataset.kapali = kayan.aktif && kayan.metin ? "" : "1";
+  if (k.dataset.kapali) k.classList.add("gizli");
+}
+async function kayanGuncelle() {
+  try {
+    const y = await api("/api/ayarlar/kayan-yazi");
+    if (y.metin === kayan.metin && y.aktif === kayan.aktif) return;
+    kayan = y;
+    localStorage.setItem("kayanYazi", JSON.stringify(y));
+    kayanCiz();
+    sekmeGoster($("#sekmeler").classList.contains("gizli") ? null : $("#sekmeler a.aktif")?.dataset.sekme);
+  } catch { /* eski sunucu ya da internet yok: kayıtlı mesaj kalır */ }
+}
 
 const DEPO_ROLLERI = ["Admin", "Baskan", "Sekreter", "DepoSorumlusu"];
 const depoYetkili = () => DEPO_ROLLERI.includes(Oturum.kullanici?.rol);
@@ -152,8 +173,10 @@ async function kuyrukSeridiGuncelle() {
 // ---------------- Bildirim yoklama ----------------
 const gorulenBildirimler = new Set();
 let ilkYoklama = true;
+let sonKayanKontrol = 0;
 async function yokla() {
   if (!Oturum.token) return;
+  if (Date.now() - sonKayanKontrol > 60000) { sonKayanKontrol = Date.now(); kayanGuncelle(); }
   let liste;
   try { liste = await api("/api/bildirimler/benim"); } catch { return; }
   const okunmamis = liste.filter(b => !b.okundu);
@@ -231,9 +254,9 @@ async function yonlendir() {
 function sekmeGoster(sekme) {
   const nav = $("#sekmeler");
   nav.classList.toggle("gizli", !sekme);
-  const kayan = $("#kayanYazi");
-  kayan.classList.toggle("gizli", !sekme);
-  if (sekme) kayan.style.bottom = nav.offsetHeight + "px";
+  const ky = $("#kayanYazi");
+  ky.classList.toggle("gizli", !sekme || !!ky.dataset.kapali);
+  if (sekme) ky.style.bottom = nav.offsetHeight + "px";
   kok.classList.toggle("sekmesiz", !sekme);
   $$("a", nav).forEach(a => a.classList.toggle("aktif", a.dataset.sekme === sekme));
   $("#sekmeDepo").classList.toggle("gizli", !depoYetkili());
@@ -1343,8 +1366,7 @@ window.onOneGeldi = () => {
   if (["#/gorevler", "#/cagrilar", "#/bildirimler"].includes(location.hash)) yonlendir();
 };
 
-$("#kayanMetin").innerHTML = BASKAN_MESAJI;
-$("#kayanMetin2").innerHTML = BASKAN_MESAJI;
+kayanCiz();
 
 (async function basla() {
   const acilis = $("#acilis");

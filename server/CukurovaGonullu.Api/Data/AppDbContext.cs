@@ -23,10 +23,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ToplantiKatilimci> ToplantiKatilimcilari => Set<ToplantiKatilimci>();
     public DbSet<ResmiYazi> ResmiYazilar => Set<ResmiYazi>();
     public DbSet<OzelGun> OzelGunler => Set<OzelGun>();
+    public DbSet<Ayar> Ayarlar => Set<Ayar>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.HasSequence<int>("gorev_sira").StartsAt(1001);
+        b.Entity<Ayar>().HasKey(x => x.Anahtar);
 
         b.Entity<Uye>(e => e.HasIndex(x => x.AdSoyad));
         b.Entity<Toplanti>(e =>

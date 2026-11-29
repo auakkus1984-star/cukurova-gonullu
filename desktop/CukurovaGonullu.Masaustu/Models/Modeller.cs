@@ -650,3 +650,9 @@ public class OzelGunSatiri
     public string KalanMetni => KalanGun switch { null => "", 0 => "bugün", < 0 => "sürüyor", var k => $"{k} gün kaldı" };
     public string HatirlatmaMetni => $"{Gun.KacGunOnce} gün önce taslak · {Gun.Muhatap}";
 }
+
+public class KayanYaziAyari
+{
+    public string Metin { get; set; } = "";
+    public bool Aktif { get; set; }
+}

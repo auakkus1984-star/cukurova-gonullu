@@ -4,6 +4,8 @@
     <DockPanel Margin="36,30,36,30">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
             <Button DockPanel.Dock="Right" Content="+ Yeni kullanıcı" Style="{StaticResource AnaButon}" VerticalAlignment="Center" Click="Yeni_Click"/>
+            <Button DockPanel.Dock="Right" Content="📱 Kayan yazı" Style="{StaticResource IkinciButon}" VerticalAlignment="Center"
+                    Margin="0,0,10,0" Click="KayanYazi_Click" ToolTip="Telefon uygulamasının altında kayan mesajı değiştir"/>
             <StackPanel>
                 <TextBlock Text="Kullanıcılar" Style="{StaticResource Baslik1}"/>
                 <TextBlock Text="Şube çalışanları ve saha personeli. Rol, kimin neyi görebileceğini belirler."

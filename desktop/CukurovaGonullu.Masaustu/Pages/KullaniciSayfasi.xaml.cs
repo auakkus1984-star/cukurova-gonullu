@@ -55,6 +55,9 @@ public partial class KullaniciSayfasi : UserControl, IYenilenebilir
         });
     }
 
+    private void KayanYazi_Click(object sender, RoutedEventArgs e) =>
+        new KayanYaziPenceresi { Owner = Window.GetWindow(this) }.ShowDialog();
+
     private async void Yeni_Click(object sender, RoutedEventArgs e)
     {
         var d = new KullaniciPenceresi(null) { Owner = Window.GetWindow(this) };
