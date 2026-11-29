@@ -43,6 +43,9 @@ function balon(metin, tur = "") {
   balonZaman = setTimeout(() => (b.className = ""), 3500);
 }
 
+// Şube başkanımızın gönüllülere mesajı (giriş yaptıktan sonra altta kayar)
+const BASKAN_MESAJI = `🩸 İyi ki varsın <b>KAN</b> dostum, <b>SENİNLE TAMAMLANDIK…</b> Aramıza hoş geldin! ❤️ — <b>Yıldıray ÖZBEK</b>, Türk Kızılay Adana Çukurova Şube Başkanı`;
+
 const ROLLER = { Admin: "Sistem Yöneticisi", Baskan: "Şube Başkanı", Sekreter: "Sekreter", DepoSorumlusu: "Depo Sorumlusu", SahaPersoneli: "Saha Personeli" };
 const DURUMLAR = { Atandi: "Yeni görev", Ustlenildi: "Üstlenildi", Basladi: "Teslimatta", Tamamlandi: "Tamamlandı", Iptal: "İptal" };
 const CAGRI_TIPI = { KanBagisi: "Kan bağışı", Afet: "Afet · toplanma" };
@@ -217,6 +220,9 @@ async function yonlendir() {
 function sekmeGoster(sekme) {
   const nav = $("#sekmeler");
   nav.classList.toggle("gizli", !sekme);
+  const kayan = $("#kayanYazi");
+  kayan.classList.toggle("gizli", !sekme);
+  if (sekme) kayan.style.bottom = nav.offsetHeight + "px";
   kok.classList.toggle("sekmesiz", !sekme);
   $$("a", nav).forEach(a => a.classList.toggle("aktif", a.dataset.sekme === sekme));
 }
@@ -983,6 +989,9 @@ window.onOneGeldi = () => {
   yokla(); kuyruguIsle();
   if (["#/gorevler", "#/cagrilar", "#/bildirimler"].includes(location.hash)) yonlendir();
 };
+
+$("#kayanMetin").innerHTML = BASKAN_MESAJI;
+$("#kayanMetin2").innerHTML = BASKAN_MESAJI;
 
 (async function basla() {
   const acilis = $("#acilis");

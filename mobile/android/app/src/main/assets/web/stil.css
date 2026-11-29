@@ -51,7 +51,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 @keyframes yakinlas { from { transform: scale(1.08); } to { transform: scale(1); } }
 
 /* ---------- Genel düzen ---------- */
-#uygulama { min-height: 100%; padding-bottom: 76px; }
+#uygulama { min-height: 100%; padding-bottom: 112px; }
 #uygulama.sekmesiz { padding-bottom: 0; }
 .ust {
   position: sticky; top: 0; z-index: 10; background: var(--kirmizi); color: #fff;
@@ -233,3 +233,14 @@ nav.sekmeler .sayi { position: absolute; top: 4px; left: 54%; background: var(--
 @keyframes don { to { transform: rotate(360deg); } }
 .basari { text-align: center; padding: 30px 10px; }
 .basari .simge { width: 84px; height: 84px; border-radius: 50%; background: var(--yesil-acik); color: var(--yesil); font-size: 46px; display: grid; place-items: center; margin: 0 auto 16px; }
+
+/* ---------- Kayan yazı (başkanın mesajı) ---------- */
+.kayan {
+  position: fixed; left: 0; right: 0; bottom: 60px; z-index: 19; height: 34px; overflow: hidden;
+  background: linear-gradient(90deg, var(--koyu), var(--kirmizi) 50%, var(--koyu)); color: #fff;
+  display: flex; align-items: center; box-shadow: 0 -2px 8px rgba(0,0,0,.08);
+}
+.kayan-ic { display: flex; white-space: nowrap; animation: kay 26s linear infinite; will-change: transform; }
+.kayan-ic span { padding-right: 70px; font-size: 14px; font-weight: 600; letter-spacing: .2px; }
+.kayan-ic b { font-weight: 900; }
+@keyframes kay { from { transform: translateX(0); } to { transform: translateX(-50%); } }
