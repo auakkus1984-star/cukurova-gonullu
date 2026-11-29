@@ -1,0 +1,15 @@
+{
+  "name": "Çukurova Gönüllü",
+  "short_name": "Gönüllü",
+  "description": "Türk Kızılay Adana Çukurova Şubesi gönüllü uygulaması",
+  "start_url": "/uygulama/",
+  "scope": "/uygulama/",
+  "display": "standalone",
+  "background_color": "#B3122B",
+  "theme_color": "#B3122B",
+  "lang": "tr",
+  "icons": [
+    { "src": "img/ikon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "img/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -86,6 +86,16 @@ details summary{color:var(--k);font-weight:600;cursor:pointer}
 @media(max-width:820px){.uyg{grid-template-columns:1fr}}
 .uyg ul{padding-left:20px;color:var(--s)}
 .uyg ul li{margin:6px 0}
+.indir{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:560px){.indir{grid-template-columns:1fr}}
+.indir .ik{border:1px solid var(--c);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.indir .bas{display:flex;align-items:center;gap:8px;font-size:18px}
+.indir .os{font-size:22px}
+.indir p,.indir ol{color:var(--s);font-size:14px;margin:8px 0 14px;flex:1}
+.indir ol{padding-left:20px}
+.indir .btn{font-size:15px;padding:12px 14px}
+.btn.koyu{background:#1F1A1B}
+.btn.koyu:hover{background:#000}
 .telefon{background:linear-gradient(160deg,var(--k),var(--kk));border-radius:26px;color:#fff;padding:30px;text-align:center}
 .telefon img{height:80px}
 /* Doğrula */
@@ -125,7 +135,7 @@ footer figcaption{font-style:italic;font-size:13px}
     <p>Adana Çukurova'da ihtiyaç sahibine uzanan her el, kan bağışına koşan her yürek bir gönüllü. Sen de aramıza katıl.</p>
     <div class="d">
       <a class="btn beyaz" href="#gonullu-ol">Gönüllü ol</a>
-      <a class="btn cerceve" href="#uygulama">Uygulamayı indir</a>
+      <a class="btn cerceve" href="#uygulama">Android · iPhone</a>
     </div>
   </div></div>
 </div>
@@ -199,15 +209,26 @@ footer figcaption{font-style:italic;font-size:13px}
   <div class="kap uyg">
     <div>
       <h2>Çukurova Gönüllü uygulaması</h2>
-      <p class="alt">Onaylanan gönüllülerimiz Android uygulamasıyla sahada:</p>
+      <p class="alt">Onaylanan gönüllülerimiz telefon uygulamasıyla sahada (Android ve iPhone):</p>
       <ul>
         <li>Teslimat görevleri: imza, fotoğraf ve konumla belgeli yardım</li>
         <li>Kan bağışı ve afet çağrılarına tek dokunuşla yanıt</li>
         <li>İnternet yokken bile çalışır, bağlantı gelince gönderir</li>
         <li>Dijital gönüllü kartı ve hizmet saatlerin</li>
       </ul>
-      <a class="btn" href="https://github.com/auakkus1984-star/cukurova-gonullu/releases/download/apk/CukurovaGonullu.apk">⬇ Android uygulamasını indir</a>
-      <p style="color:var(--s);font-size:13px;margin-top:10px">Kurulumda "bilinmeyen kaynaklar" izni istenebilir. Giriş bilgilerin başvurun onaylandığında iletilir.</p>
+      <div class="indir">
+        <div class="ik">
+          <div class="bas"><span class="os">🤖</span><b>Android</b></div>
+          <p>Uygulamayı indirip kurun. Kurulumda "bilinmeyen kaynaklar" izni istenebilir.</p>
+          <a class="btn" href="https://github.com/auakkus1984-star/cukurova-gonullu/releases/download/apk/CukurovaGonullu.apk">⬇ Android uygulamasını indir</a>
+        </div>
+        <div class="ik">
+          <div class="bas"><span class="os">📱</span><b>iPhone</b></div>
+          <ol><li>Aşağıdaki düğmeye <b>Safari</b>'de dokunun</li><li>Alttaki <b>Paylaş</b> (□↑) düğmesine basın</li><li><b>Ana Ekrana Ekle</b>'yi seçin, ikon telefona gelir</li></ol>
+          <a class="btn koyu" href="/uygulama/">📱 iPhone uygulamasını aç</a>
+        </div>
+      </div>
+      <p style="color:var(--s);font-size:13px;margin-top:10px">Giriş bilgilerin başvurun onaylandığında iletilir. İki sürüm de aynı sistemde çalışır.</p>
     </div>
     <div class="telefon">
       <img src="/img/logo-beyaz.png" alt="">

@@ -92,7 +92,19 @@ if (cfg.GetValue("Swagger:Acik", false))
     app.UseSwaggerUI();
 }
 app.UseDefaultFiles();
-app.UseStaticFiles(); // logo.png, favicon.ico, ikon-512.png
+var icerikTurleri = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+icerikTurleri.Mappings[".webmanifest"] = "application/manifest+json";
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = icerikTurleri,
+    // Uygulama ve panel dosyaları her açılışta güncel mi diye sorulsun (güncellemeler anında gelsin)
+    OnPrepareResponse = c =>
+    {
+        var yol = c.Context.Request.Path.Value ?? "";
+        if (yol.StartsWith("/uygulama/") || yol.StartsWith("/panel/") || yol == "/" || yol.EndsWith(".html"))
+            c.Context.Response.Headers.CacheControl = "no-cache";
+    },
+}); // logo.png, favicon.ico, ikon-512.png, /uygulama (iPhone web uygulaması), /panel
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
