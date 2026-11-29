@@ -161,3 +161,15 @@ Kurulum .NET'i içinde taşır; şube bilgisayarlarına ayrıca bir şey kurmak 
 
 Sunucu adresi programda hazır gelir (`https://api.kizilaycukurovagonullu.com.tr`); gerekirse giriş ekranındaki **Sunucu ayarı** bağlantısından değiştirilir.
 Saha personeli hesabıyla masaüstüne girilmez; onlar APK'yı kullanır.
+
+## Android uygulaması (APK)
+
+- Kaynak: `mobile/android` (Java WebView kabuğu + `assets/web` içindeki arayüz).
+- Her `main` gönderiminde GitHub Actions APK derler. Sabit indirme bağlantısı:
+  https://github.com/auakkus1984-star/cukurova-gonullu/releases/download/apk/CukurovaGonullu.apk
+- Ekranlar: açılış, giriş, gönüllü başvurusu, görevlerim, görev ayrıntısı, teslimat (foto, video, imza, konum, KVKK), çağrılar (kan/afet), bildirimler, profil.
+- İnternet yokken teslimat verileri telefonda saklanır, bağlantı gelince sırayla gönderilir.
+- Uygulama kapalıyken ~15 dakikada bir yeni görev/çağrı bildirimi kontrol edilir.
+- **İmza anahtarı:** şimdilik depodaki geçici anahtarla imzalanıyor. Gönüllülere yaygın dağıtımdan önce kalıcı anahtar
+  oluşturulup `APK_KEYSTORE_B64`, `APK_KEYSTORE_SIFRE`, `APK_KEYSTORE_ALIAS` gizli değişkenlerine eklenmeli
+  (anahtar değişince telefonlarda uygulama bir kez kaldırılıp yeniden kurulur).
