@@ -219,3 +219,69 @@ td .alt-satir{display:block;color:var(--s);font-size:12.5px}
 .sf-ust{background:var(--ka);border-radius:12px;padding:10px 12px 0;margin-bottom:6px}
 .sf-kurum{margin:12px 0;font-size:13.5px;color:var(--s)}.sf-kurum summary{cursor:pointer;font-weight:600;color:var(--y)}
 .sf-alt{position:sticky;bottom:-22px;background:#fff;padding:12px 0 4px;margin-top:10px;border-top:1px solid var(--c)}
+/* ===== Açılış ekranı ===== */
+.as-bant{background:linear-gradient(120deg,#B3122B 0%,#8E0E22 60%,#5E0916 100%);color:#fff;border-radius:22px;padding:24px 28px;display:flex;align-items:center;gap:22px;margin-bottom:18px;position:relative;overflow:hidden;flex-wrap:wrap}
+.as-bant:after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.as-bant h1{margin:0;font-size:24px}.as-bant p{margin:4px 0 0;opacity:.85}
+.as-ozet{margin-left:auto;display:flex;gap:10px;z-index:1;flex-wrap:wrap}
+.as-ozet div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:9px 15px;min-width:104px}
+.as-ozet b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.as-ozet span{font-size:12.5px;opacity:.85}
+.as-hizli{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:4px}
+.as-hizli button{border:1.5px dashed #D9C2C7;background:#fff;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;color:var(--kk);cursor:pointer}
+.as-hizli button:hover{background:var(--ka);border-style:solid}
+.as-grup{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#8A8285;font-weight:800;margin:22px 0 10px}
+.as-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.as-kutu{display:block;background:#fff;border:1px solid #ECE6E4;border-radius:18px;padding:18px 16px 16px;position:relative;transition:transform .15s,box-shadow .15s;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.as-kutu:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.09);border-color:#E3C7CC}
+.as-ik{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px;margin-bottom:12px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.as-kutu b{display:block;font-size:15.5px}.as-kutu small{color:#7A7073;font-size:12.5px}
+.as-rz{position:absolute;top:14px;right:14px;background:var(--k);color:#fff;border-radius:99px;font-size:12px;font-weight:800;padding:2px 9px}.as-rz.s{background:#FFF1D6;color:#9A6700}
+.k1{background:linear-gradient(135deg,#FDE4E8,#F8C9D1)}.k2{background:linear-gradient(135deg,#E3EEFB,#C9DDF6)}.k3{background:linear-gradient(135deg,#E2F4E9,#C5E8D2)}
+.k4{background:linear-gradient(135deg,#FFF1D6,#FBE0A8)}.k5{background:linear-gradient(135deg,#EDE6FA,#D9CCF5)}.k6{background:linear-gradient(135deg,#E0F4F4,#BFE6E6)}
+@media(max-width:620px){.as-bant{padding:18px}.as-bant h1{font-size:19px}.as-ozet{margin-left:0}.as-izgara{grid-template-columns:repeat(2,1fr);gap:10px}.as-kutu{padding:14px 12px}.as-ik{width:44px;height:44px;font-size:22px}}
+/* ===== Logo Tiger düzeninde stok kartı ===== */
+.tg-pencere{background:#F7F8FA;border:1px solid #B9C2CF;border-radius:10px;box-shadow:0 14px 40px rgba(20,30,50,.14);overflow:hidden;font-size:13.5px}
+.tg-bas{background:linear-gradient(#3E5675,#2C405B);color:#fff;padding:9px 14px;display:flex;align-items:center;gap:10px;font-weight:700}
+.tg-bas span{margin-left:auto;opacity:.8;font-weight:400}.tg-kapat{color:#fff;text-decoration:none;opacity:.8;padding:0 4px}.tg-kapat:hover{opacity:1}
+.tg-arac{display:flex;gap:2px;background:linear-gradient(#FDFDFE,#E6EAF0);border-bottom:1px solid #C3CBD6;padding:5px 8px;overflow-x:auto}
+.tg-arac button{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid transparent;background:none;border-radius:6px;padding:4px 9px;font:inherit;font-size:12px;color:#1F2B3A;cursor:pointer;min-width:62px;position:relative;white-space:nowrap}
+.tg-arac button:hover:not(:disabled){background:#fff;border-color:#C3CBD6}.tg-arac button:disabled{opacity:.4;cursor:default}
+.tg-arac button i{font-style:normal;font-size:19px}.tg-arac kbd{position:absolute;top:1px;right:2px;font-size:9px;color:#6B7A90;font-family:inherit}
+.tg-arac .ay{width:1px;background:#C3CBD6;margin:4px 6px;flex:none}
+.tg-ust{display:grid;grid-template-columns:1fr 330px;gap:12px;padding:12px;align-items:start}
+@media(max-width:1000px){.tg-ust{grid-template-columns:1fr}}
+.tg-kutu{background:#fff;border:1px solid #C9D1DC;border-radius:6px}
+.tg-kutu h4{margin:0;background:#E8EDF4;border-bottom:1px solid #C9D1DC;padding:6px 10px;font-size:12px;color:#2C405B;text-transform:uppercase;letter-spacing:.4px}
+.tg-form{display:grid;grid-template-columns:120px 1fr 110px 1fr;gap:7px 10px;padding:12px;align-items:center}
+.tg-form label{color:#44546A;font-size:12.5px;text-align:right;margin:0}
+.tg-form input,.tg-form select{border:1px solid #AEB9C8;border-radius:3px;padding:5px 8px;background:#FFFDE7;font-size:13.5px;min-height:30px}
+.tg-form input:focus,.tg-form select:focus{border-color:#2C405B;outline:2px solid #C9DBF5}
+.tg-form input[readonly],.tg-form select:disabled{background:#F0F2F5;color:#555}
+.tg-form input.uzun{grid-column:span 3}
+@media(max-width:700px){.tg-form{grid-template-columns:100px 1fr}.tg-form input.uzun{grid-column:auto}}
+.tg-dur{padding:12px;display:grid;gap:8px}
+.tg-buyuk{text-align:center;padding:10px;border-radius:6px;background:linear-gradient(#FFF,#F3F6FA);border:1px solid #D5DCE6}
+.tg-buyuk b{font-size:32px;display:block;line-height:1.15}.tg-buyuk span{color:#44546A;font-size:12px}
+.tg-cubuk{height:10px;border-radius:5px;background:#EEE;overflow:hidden}.tg-cubuk i{display:block;height:100%}
+.tg-sat{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted #CBD3DE;padding:3px 0}.tg-sat b{text-align:right}
+.tg-kir{color:#B3122B}.tg-yes{color:#1E7B45}
+.tg-sekme{display:flex;align-items:flex-end;padding:0 12px;border-bottom:1px solid #C9D1DC;flex-wrap:wrap}
+.tg-sekme span{padding:7px 16px;border:1px solid #C9D1DC;border-bottom:0;margin-right:-1px;background:#E8EDF4;border-radius:6px 6px 0 0;font-size:12.5px;color:#44546A;cursor:pointer}
+.tg-sekme span.s{background:#fff;color:#B3122B;font-weight:700;position:relative;top:1px}
+.tg-donem{margin-left:auto;display:flex;gap:6px;align-items:center;padding:4px 0;font-size:12.5px}.tg-donem input{width:auto;padding:4px 7px;font-size:12.5px;border-radius:4px}
+.tg-grid{margin:0 12px 12px;border:1px solid #C9D1DC;border-top:0;border-radius:0 0 6px 6px;background:#fff;overflow-x:auto}
+.tg-grid table{width:100%;border-collapse:collapse;font-size:12.8px}
+.tg-grid th{background:linear-gradient(#F4F6F9,#E3E8EF);color:#2C405B;font-weight:700;text-align:left;padding:6px 8px;border-right:1px solid #D2D9E2;border-bottom:1px solid #C3CBD6;white-space:nowrap}
+.tg-grid td{padding:5px 8px;border-right:1px solid #EEF1F5;border-bottom:1px solid #EEF1F5}
+.tg-grid tbody tr:nth-child(even) td{background:#F7F9FC}.tg-grid tbody tr.sec td{background:#FFE9C7}.tg-grid tbody tr{cursor:default}
+.tg-grid .sag{text-align:right;font-variant-numeric:tabular-nums}
+.tg-grid tfoot td{background:#E8EDF4;font-weight:800;border-top:2px solid #AEB9C8}
+.tg-grid .bos{padding:24px}
+.tg-fis{display:inline-block;border-radius:3px;padding:1px 6px;font-size:11.5px;font-weight:700}
+.tg-fis.Giris{background:#DDF1E4;color:#1E7B45}.tg-fis.Cikis{background:#FBE3E6;color:#8E0E22}.tg-fis.Sayim{background:#E1ECF8;color:#1F6FB2}
+.tg-alt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#E8EDF4;border-top:1px solid #C3CBD6;padding:5px 12px;font-size:12px;color:#44546A}
+.tg-barkod{display:flex;gap:24px;padding:18px;align-items:flex-start;flex-wrap:wrap}
+.tg-etiket{width:280px;border:1px dashed #AEB9C8;border-radius:6px;padding:10px 14px;background:#fff}
+.tg-etiket .et-ad{font-weight:700}.tg-etiket .et-alt{font-size:12px;color:#555;margin-bottom:4px}.tg-etiket .et-kz{font-size:11px;color:#B3122B;text-align:center;margin-top:3px}
+.tg-adet{display:flex;gap:8px;align-items:center;font-size:14px}.tg-adet input{width:90px}
+.tiger-liste .tablo th{background:linear-gradient(#F4F6F9,#E3E8EF);color:#2C405B}

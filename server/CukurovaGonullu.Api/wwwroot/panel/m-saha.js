@@ -3,7 +3,7 @@
 
 // ===================== Pano =====================
 Modul.ekle({
-  id: "pano", ad: "Pano", ikon: "🏠", grup: "Genel",
+  id: "pano", ad: "Pano", ikon: "📊", grup: "Genel",
   async ac(alan) {
     const ciz = async ilk => {
       let v;
@@ -291,42 +291,8 @@ async function gorevOlustur(sonra) {
   };
 }
 
-// ===================== Depo =====================
-Modul.ekle({
-  id: "depo", ad: "Depo", ikon: "🏬", grup: "Saha", gorunur: () => !Yetki.sayman(),
-  async ac(alan) {
-    let liste = [], ara = "", kritik = false, pasif = false;
-    const yaz = Yetki.depo();
-    alan.innerHTML = sayfaBasligi("Depo", "Stok, barkod ve son kullanma takibi", yaz ? `<button class="btn" id="uYeni">＋ Yeni ürün</button>` : "") + `
-      <div class="araclar"><input type="search" id="uAra" placeholder="Ürün adı veya barkod…"><label class="kutu"><input type="checkbox" id="uKritik">Yalnızca kritik / SKT yaklaşan</label><label class="kutu"><input type="checkbox" id="uPasif">Pasifleri de göster</label>
-      <span class="bosluk"></span><button class="btn ikincil kucuk" id="uYaz">🖨️ Stok listesi</button><button class="btn ikincil kucuk" id="uCsv">⬇ Excel (CSV)</button></div><div id="uListe"></div>`;
-    const sktGun = u => u.sonKullanmaTarihi ? Math.ceil((new Date(u.sonKullanmaTarihi + "T00:00:00") - new Date()) / 864e5) : null;
-    const sut = [
-      { b: "Ürün", d: u => `<b>${e(u.ad)}</b>${u.aktif ? "" : " " + rozet("pasif")}`, yazdir: u => u.ad },
-      { b: "Barkod", d: u => e(u.barkod || "—"), yazdir: u => u.barkod || "" },
-      { b: "Stok", sag: true, d: u => `<b>${sayi(u.stokMiktari)}</b> ${e(u.birim)}`, yazdir: u => `${sayi(u.stokMiktari)} ${u.birim}` },
-      { b: "Kritik seviye", sag: true, d: u => `${sayi(u.kritikSeviye)} ${e(u.birim)}`, yazdir: u => sayi(u.kritikSeviye) },
-      { b: "Son kullanma", d: u => { const g = sktGun(u); return u.sonKullanmaTarihi ? `${gun(u.sonKullanmaTarihi)} ${g < 0 ? rozet("geçti", "kirmizi") : g <= 30 ? rozet(g + " gün", "sari") : ""}` : "—"; }, yazdir: u => gun(u.sonKullanmaTarihi) },
-      { b: "Durum", d: u => u.kritikSeviye > 0 && u.stokMiktari <= u.kritikSeviye ? rozet("Kritik", "kirmizi") : rozet("Yeterli", "yesil"), yazdir: u => u.kritikSeviye > 0 && u.stokMiktari <= u.kritikSeviye ? "Kritik" : "" },
-      ...(yaz ? [{ b: "", d: u => `<button class="btn ikincil kucuk" data-h="${u.id}">Giriş / çıkış</button>` }] : []),
-    ];
-    const ciz = () => {
-      const f = liste.filter(u => (pasif || u.aktif) && icerir(u.ad + " " + (u.barkod || ""), ara)
-        && (!kritik || (u.kritikSeviye > 0 && u.stokMiktari <= u.kritikSeviye) || (sktGun(u) !== null && sktGun(u) <= 30)));
-      tablo($("#uListe"), { sutunlar: sut, satirlar: f, tikla: u => urunDetay(u, yukle), satirSinifi: u => u.aktif ? "" : "soluk" });
-      $$("[data-h]", alan).forEach(b => b.onclick = () => stokHareket(liste.find(u => u.id === b.dataset.h), yukle));
-      return f;
-    };
-    const yukle = async () => { liste = await apiGet("/api/urunler"); ciz(); };
-    $("#uAra").oninput = ev => { ara = ev.target.value; ciz(); };
-    $("#uKritik").onchange = ev => { kritik = ev.target.checked; ciz(); };
-    $("#uPasif").onchange = ev => { pasif = ev.target.checked; ciz(); };
-    $("#uYaz").onclick = () => tabloYazdir("Depo stok listesi", sut.filter(s => s.b), ciz());
-    $("#uCsv").onclick = () => csvIndir("depo-stok", sut.filter(s => s.b), ciz());
-    $("#uYeni")?.addEventListener("click", () => urunFormu(null, yukle));
-    await yukle();
-  },
-});
+// ===================== Depo (liste ve stok kartı m-depo.js'de) =====================
+Modul.ekle({ id: "depo", ad: "Depo", ikon: "🏬", grup: "Saha", gorunur: () => !Yetki.sayman(), ac: (alan, p) => depoAc(alan, p) });
 function urunFormu(u, sonra) {
   return formPenceresi({
     baslik: u ? "Ürünü düzenle" : "Yeni ürün", deger: u || { birim: "adet", kritikSeviye: 0, aktif: true },
@@ -338,13 +304,13 @@ function urunFormu(u, sonra) {
       { ad: "sonKullanmaTarihi", etiket: "Son kullanma tarihi", tur: "tarih" },
       { ad: "aktif", etiket: "Aktif (listelerde görünsün)", tur: "onay", genis: true },
     ],
-    kaydet: async v => { v.kritikSeviye ??= 0; u ? await apiPut("/api/urunler/" + u.id, v) : await apiPost("/api/urunler", v); balon("Kaydedildi."); sonra?.(); },
+    kaydet: async v => { v.kritikSeviye ??= 0; const s = u ? await apiPut("/api/urunler/" + u.id, v) : await apiPost("/api/urunler", v); balon("Kaydedildi."); sonra?.(); return s; },
   });
 }
-async function stokHareket(u, sonra) {
+async function stokHareket(u, sonra, hazirTip = "Giris") {
   const bagiscilar = await apiGet("/api/bagiscilar").catch(() => []);
   return formPenceresi({
-    baslik: `${u.ad} · stok hareketi`, genislik: "", deger: { tip: "Giris" },
+    baslik: `${u.ad} · ${{ Giris: "giriş fişi", Cikis: "çıkış fişi", Sayim: "sayım" }[hazirTip]}`, genislik: "", deger: { tip: hazirTip, miktar: hazirTip === "Sayim" ? u.stokMiktari : "" },
     ustHtml: `<p style="margin-top:-6px;color:var(--s)">Şu anki stok: <b>${sayi(u.stokMiktari)} ${e(u.birim)}</b></p>`,
     alanlar: [
       { ad: "tip", etiket: "Hareket", tur: "secim", secenekler: [["Giris", "Giriş (bağış / alım)"], ["Cikis", "Çıkış (fire, devir…)"], ["Sayim", "Sayım (stoku bu miktara eşitle)"]], genis: true },

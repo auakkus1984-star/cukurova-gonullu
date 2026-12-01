@@ -175,7 +175,7 @@ public static class GorevEndpoints
                 db.StokHareketleri.Add(new StokHareketi
                 {
                     UrunId = k.UrunId, Miktar = -k.Miktar, Tip = StokHareketTipi.Cikis, GorevId = gorev.Id,
-                    KullaniciId = ctx.User.Id(), Aciklama = $"Teslimat {gorev.GorevNo}"
+                    KullaniciId = ctx.User.Id(), Aciklama = $"Teslimat {gorev.GorevNo}", FisNo = gorev.GorevNo
                 });
             }
 

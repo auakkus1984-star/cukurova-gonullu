@@ -91,6 +91,13 @@ public class Urun
     public DateOnly? SonKullanmaTarihi { get; set; }
     public bool Aktif { get; set; } = true;
     public uint Surum { get; set; } // PostgreSQL xmin ile eşzamanlılık kontrolü
+    // Stok kartı (Logo Tiger düzeni)
+    public string? Kod { get; set; }
+    public string? GrupKodu { get; set; }
+    public string? RafKonum { get; set; }
+    public decimal? BirimDeger { get; set; }
+    public decimal AzamiSeviye { get; set; }
+    public string? Aciklama2 { get; set; }
 }
 
 public class StokHareketi
@@ -106,6 +113,7 @@ public class StokHareketi
     public Bagisci? Bagisci { get; set; }
     public Guid KullaniciId { get; set; }
     public DateTime Tarih { get; set; } = DateTime.UtcNow;
+    public string? FisNo { get; set; }
 }
 
 /// <summary>Sekreterin atadığı saha teslimat görevi.</summary>

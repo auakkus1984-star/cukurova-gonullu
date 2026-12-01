@@ -137,6 +137,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.HasIndex(x => x.Barkod).IsUnique();
             e.Property(x => x.StokMiktari).HasPrecision(12, 2);
+            e.Property(x => x.BirimDeger).HasPrecision(14, 2);
+            e.Property(x => x.AzamiSeviye).HasPrecision(12, 2);
             e.Property(x => x.KritikSeviye).HasPrecision(12, 2);
             e.Property(x => x.Surum).IsRowVersion();
         });
