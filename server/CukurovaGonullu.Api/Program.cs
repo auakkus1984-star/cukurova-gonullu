@@ -117,6 +117,7 @@ KullaniciEndpoints.Map(app);
 WebPushEndpoints.Map(app);
 PaylasimEndpoints.Map(app);
 KurumsalEndpoints.Map(app);
+SosyalFormEndpoints.Map(app);
 BasvuruEndpoints.Map(app);
 HaneDepoEndpoints.Map(app);
 GorevEndpoints.Map(app);

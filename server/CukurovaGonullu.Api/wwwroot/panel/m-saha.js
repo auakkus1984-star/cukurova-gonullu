@@ -380,7 +380,7 @@ Modul.ekle({
   id: "haneler", ad: "İhtiyaç sahipleri", ikon: "🏡", grup: "Saha", gorunur: Yetki.gorevYonetim,
   async ac(alan) {
     let liste = [], ara = "", pasif = false;
-    alan.innerHTML = sayfaBasligi("İhtiyaç sahipleri", "Yardım yapılan haneler · kişisel veriler yalnızca görev için kullanılır", `<button class="btn" id="hYeni">＋ Yeni hane</button>`) + `
+    alan.innerHTML = sayfaBasligi("İhtiyaç sahipleri", "Yardım yapılan haneler · haneye tıklayınca dosyası açılır: başvuru, açık rıza, ihtiyaç tespit ve ayni teslim belgeleri", `<button class="btn" id="hYeni">＋ Yeni hane</button>`) + `
       <div class="araclar"><input type="search" id="hAra" placeholder="Dosya no, ad, telefon, mahalle…"><label class="kutu"><input type="checkbox" id="hPasif">Pasifleri de göster</label><span class="bosluk"></span><button class="btn ikincil kucuk" id="hYaz">🖨️ Yazdır</button></div><div id="hListe"></div>`;
     const sut = [
       { b: "Dosya no", d: h => `<b>${e(h.dosyaNo)}</b>`, yazdir: h => h.dosyaNo },
@@ -389,7 +389,7 @@ Modul.ekle({
       { b: "Adres", d: h => `${e(h.adres)}<span class="alt-satir">${e([h.mahalle, h.ilce].filter(Boolean).join(", "))}</span>`, yazdir: h => [h.adres, h.mahalle, h.ilce].filter(Boolean).join(", ") },
       { b: "Kişi", sag: true, d: h => sayi(h.kisiSayisi), yazdir: h => h.kisiSayisi },
     ];
-    const ciz = () => { const f = liste.filter(h => pasif || h.aktif); tablo($("#hListe"), { sutunlar: sut, satirlar: f, tikla: h => haneFormu(h, yukle), satirSinifi: h => h.aktif ? "" : "soluk" }); return f; };
+    const ciz = () => { const f = liste.filter(h => pasif || h.aktif); tablo($("#hListe"), { sutunlar: sut, satirlar: f, tikla: h => haneDosya(h, yukle), satirSinifi: h => h.aktif ? "" : "soluk" }); return f; };
     let zaman;
     const yukle = async () => { liste = await apiGet("/api/haneler" + (ara ? "?ara=" + encodeURIComponent(ara) : "")); ciz(); };
     $("#hAra").oninput = ev => { ara = ev.target.value.trim(); clearTimeout(zaman); zaman = setTimeout(yukle, 300); };

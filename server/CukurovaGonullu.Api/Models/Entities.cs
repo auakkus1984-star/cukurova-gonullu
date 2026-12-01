@@ -634,3 +634,18 @@ public class IletisimMesaji
     public string? IpAdresi { get; set; }
     public DateTime Tarih { get; set; } = DateTime.UtcNow;
 }
+
+/// <summary>Kızılay sosyal yardım belgeleri (FRM.043 başvuru, FRM.006 açık rıza, FRM.005 ihtiyaç tespit, ayni yardım teslim). Alanlar JSON olarak saklanır.</summary>
+public class SosyalForm
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid HaneId { get; set; }
+    public string Tur { get; set; } = "";       // Basvuru, AcikRiza, IhtiyacTespit, AyniTeslim
+    public DateOnly Tarih { get; set; }
+    public string Veri { get; set; } = "{}";
+    public string? Ozet { get; set; }
+    public string? TaramaYolu { get; set; }
+    public Guid OlusturanId { get; set; }
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+    public DateTime? GuncellemeTarihi { get; set; }
+}
