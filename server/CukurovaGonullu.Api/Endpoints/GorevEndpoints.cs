@@ -282,6 +282,7 @@ public static class GorevEndpoints
 public static class Turkiye
 {
     private static readonly TimeZoneInfo Bolge = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    public static TimeZoneInfo Saat => Bolge;
     public static DateOnly Bugun() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Bolge));
     public static DateTime GunBaslangiciUtc(DateOnly gun) =>
         TimeZoneInfo.ConvertTimeToUtc(gun.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified), Bolge);

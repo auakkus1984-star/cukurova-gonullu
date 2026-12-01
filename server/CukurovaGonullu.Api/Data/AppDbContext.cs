@@ -28,6 +28,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Paylasim> Paylasimlar => Set<Paylasim>();
     public DbSet<KadroUyesi> KadroUyeleri => Set<KadroUyesi>();
     public DbSet<SosyalForm> SosyalFormlar => Set<SosyalForm>();
+    public DbSet<EpostaBaglanti> EpostaBaglantilari => Set<EpostaBaglanti>();
     public DbSet<TarihceOlayi> TarihceOlaylari => Set<TarihceOlayi>();
     public DbSet<IletisimMesaji> IletisimMesajlari => Set<IletisimMesaji>();
     public DbSet<PaylasimMedya> PaylasimMedyalari => Set<PaylasimMedya>();
@@ -191,6 +192,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<Paylasim>(e => { e.HasIndex(x => new { x.Yayinda, x.Tarih }); e.HasMany(x => x.Medyalar).WithOne().HasForeignKey(m => m.PaylasimId).OnDelete(DeleteBehavior.Cascade); });
         b.Entity<PaylasimMedya>(e => e.Property(x => x.Tip).HasConversion<string>());
         b.Entity<SosyalForm>(e => e.HasIndex(x => new { x.HaneId, x.Tarih }));
+        b.Entity<EpostaBaglanti>(e => { e.HasIndex(x => new { x.KullaniciId, x.Eposta }).IsUnique(); e.Property(x => x.Eposta).HasMaxLength(200); });
         b.Entity<IletisimMesaji>(e => e.HasIndex(x => new { x.Durum, x.Tarih }));
         b.Entity<WebAbonelik>(e => { e.HasIndex(x => x.Endpoint).IsUnique(); e.HasIndex(x => x.KullaniciId); });
 

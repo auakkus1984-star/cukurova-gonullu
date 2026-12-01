@@ -657,3 +657,16 @@ public class SosyalForm
     public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
     public DateTime? GuncellemeTarihi { get; set; }
 }
+
+/// <summary>Kurum maili (Microsoft 365) bağlantısı. Şifre tutulmaz; Microsoft'un verdiği yenileme anahtarı şifreli saklanır.</summary>
+public class EpostaBaglanti
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid KullaniciId { get; set; }
+    public string Eposta { get; set; } = "";
+    public string? AdSoyad { get; set; }
+    public string YenilemeSifreli { get; set; } = "";
+    public bool SubeKutusu { get; set; }          // kurucu/başkan/sekreter hepsi görür
+    public DateTime OlusturmaTarihi { get; set; } = DateTime.UtcNow;
+    public DateTime? SonKullanim { get; set; }
+}

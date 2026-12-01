@@ -289,3 +289,36 @@ td .alt-satir{display:block;color:var(--s);font-size:12.5px}
 .et-tek{background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:4% 6%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif;color:#000}
 .et-tek .et-ad{font-weight:700;font-size:1.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.et-tek .et-alt{font-size:.82em;white-space:nowrap;overflow:hidden}
 .et-tek .et-kz{font-size:.7em;text-align:center}.et-tek svg{height:var(--bk)!important;width:100%}
+
+/* ---- Kurum maili ---- */
+.ep{display:grid;grid-template-columns:200px minmax(260px,360px) 1fr;gap:0;background:#fff;border:1px solid var(--c);border-radius:14px;overflow:hidden;min-height:calc(100vh - 190px)}
+.ep-sol{border-right:1px solid var(--c);padding:12px;background:#FBFAF9}
+.ep-sol select{width:100%;padding:8px;border:1px solid var(--c);border-radius:8px;margin-bottom:10px;font-size:13px}
+.ep-sol nav{display:grid;gap:2px}
+.ep-sol nav button{display:flex;align-items:center;gap:8px;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left;font-size:14px}
+.ep-sol nav button:hover{background:var(--z)}.ep-sol nav button.s{background:var(--ka);color:var(--kk);font-weight:600}
+.ep-sol nav button b{margin-left:auto;font-size:12px;color:var(--k)}
+.ep-orta{border-right:1px solid var(--c);display:flex;flex-direction:column;min-width:0}
+.ep-ara{padding:10px;border-bottom:1px solid var(--c)}.ep-ara input{width:100%;padding:8px 10px;border:1px solid var(--c);border-radius:8px}
+.ep-liste{overflow-y:auto;max-height:calc(100vh - 250px)}
+.ep-s{padding:10px 12px;border-bottom:1px solid #F0ECEA;cursor:pointer;border-left:3px solid transparent}
+.ep-s:hover{background:#FBFAF9}.ep-s.s{background:var(--ka);border-left-color:var(--k)}
+.ep-s.yeni{border-left-color:var(--k)}.ep-s.yeni .ep-s1 span,.ep-s.yeni .ep-s2{font-weight:700}
+.ep-s1{display:flex;justify-content:space-between;gap:8px;font-size:14px}.ep-s1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ep-s1 time{font-size:12px;color:var(--s);white-space:nowrap}
+.ep-s2{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep-s3{font-size:12.5px;color:var(--s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep-daha{margin:12px auto;display:block}
+.ep-sag{min-width:0;display:flex;flex-direction:column}
+.ep-yer{color:var(--s);padding:40px 20px;text-align:center}
+.ep-oku-ust{padding:14px 18px;border-bottom:1px solid var(--c)}.ep-oku-ust h3{margin:0 0 8px;font-size:18px}
+.ep-bas{display:grid;grid-template-columns:60px 1fr;gap:2px 10px;margin:0;font-size:13px}.ep-bas dt{color:var(--s)}.ep-bas dd{margin:0;word-break:break-word}
+.ep-ekler{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ep-ek{border:1px solid var(--c);background:var(--z);border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer}.ep-ek small{color:var(--s)}.ep-ek a{color:var(--k);text-decoration:none;margin-left:4px}
+.ep-dugme{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}.ep-dugme .bosluk{flex:1}
+.ep-resim{background:var(--saria);color:var(--sari);font-size:13px;padding:6px 18px;display:flex;gap:10px;align-items:center}
+.ep-govde{border:0;width:100%;flex:1;min-height:60vh;background:#fff}
+.ep-geri{display:none;margin-bottom:8px}
+.ep-bos{text-align:center;padding:36px 20px;max-width:620px;margin:10px auto}.ep-bos .ep-logo{font-size:46px}.ep-bos p{color:var(--s)}
+.ep-adim li{margin:6px 0}.ep-adim code,.kart code{background:var(--z);padding:1px 6px;border-radius:5px;font-size:13px;word-break:break-all}
+@media(max-width:1100px){.ep{grid-template-columns:minmax(240px,320px) 1fr}.ep-sol{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--c);display:flex;gap:10px;align-items:center;overflow-x:auto}.ep-sol select{width:auto;margin:0}.ep-sol nav{display:flex}.ep-sol nav button{white-space:nowrap}}
+@media(max-width:760px){.ep{grid-template-columns:1fr}.ep-sag{display:none}.ep.okuyor .ep-orta{display:none}.ep.okuyor .ep-sag{display:flex}.ep-geri{display:inline-block}.ep-liste{max-height:none}}

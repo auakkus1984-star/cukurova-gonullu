@@ -41,6 +41,9 @@ services:
       Eposta__Kullanici: ${EPOSTA_KULLANICI:-}
       Eposta__Sifre: ${EPOSTA_SIFRE:-}
       Dogrulama__Zorunlu: ${DOGRULAMA_ZORUNLU:-false}
+      MicrosoftGraph__ClientId: ${MS_CLIENT_ID:-}
+      MicrosoftGraph__ClientSecret: ${MS_CLIENT_SECRET:-}
+      MicrosoftGraph__TenantId: ${MS_TENANT_ID:-organizations}
       ASPNETCORE_ENVIRONMENT: Production
     volumes:
       - medya:/data/medya

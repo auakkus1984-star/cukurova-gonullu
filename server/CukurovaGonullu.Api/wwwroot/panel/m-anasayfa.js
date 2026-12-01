@@ -1,10 +1,10 @@
 "use strict";
 /* Panelin açılış ekranı: karşılama, hızlı işlemler, canlı bilgili büyük modül kutuları. Ay Yazılım */
-const KUTU_RENK = { basvurular: 1, gorevler: 2, depo: 4, haneler: 3, cagrilar: 1, bagiscilar: 6, evrak: 2, yazilar: 5, toplantilar: 4, uyeler: 3, paylasimlar: 1, kurumsal: 5, mesajlar: 6, muhasebe: 3, saatler: 2, faaliyet: 5, seffaflik: 4, kullanicilar: 2, kayan: 1, denetim: 6, pano: 2 };
+const KUTU_RENK = { basvurular: 1, gorevler: 2, depo: 4, haneler: 3, cagrilar: 1, bagiscilar: 6, evrak: 2, yazilar: 5, toplantilar: 4, uyeler: 3, paylasimlar: 1, kurumsal: 5, mesajlar: 6, eposta: 2, muhasebe: 3, saatler: 2, faaliyet: 5, seffaflik: 4, kullanicilar: 2, kayan: 1, denetim: 6, pano: 2 };
 const KUTU_ACIKLAMA = {
   pano: "Canlı görevler ve son teslimatlar", haneler: "Sosyal yardım dosyaları ve formlar", cagrilar: "Kan bağışı ve afet çağrıları", bagiscilar: "Etki raporu ve teşekkür mektubu",
   yazilar: "Resmî yazılar ve özel günler", toplantilar: "Hazırun, gündem, katılım", uyeler: "Üye kayıtları ve kurullar", paylasimlar: "Vitrindeki faaliyet galerisi",
-  kurumsal: "Tarihçe ve yönetim kadrosu", saatler: "Hizmet saatleri ve teşekkür belgesi", faaliyet: "Yıllık faaliyet raporu", seffaflik: "Aylık şeffaflık raporu",
+  kurumsal: "Tarihçe ve yönetim kadrosu", eposta: "Outlook gelen · giden kutusu", saatler: "Hizmet saatleri ve teşekkür belgesi", faaliyet: "Yıllık faaliyet raporu", seffaflik: "Aylık şeffaflık raporu",
   kullanicilar: "Hesaplar, roller, şifreler", kayan: "Uygulamadaki kayan yazı", denetim: "Kim, ne zaman, ne yaptı",
 };
 Modul.liste.unshift({

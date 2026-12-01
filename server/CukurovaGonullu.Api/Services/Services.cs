@@ -125,6 +125,18 @@ public class MedyaDeposu(IConfiguration cfg)
         return goreli;
     }
 
+    /// <summary>Bayt dizisini kaydeder (e-posta ekleri vb.).</summary>
+    public async Task<string> BaytKaydetAsync(Guid klasor, byte[] veri, string uzanti, CancellationToken ct = default)
+    {
+        uzanti = System.Text.RegularExpressions.Regex.IsMatch(uzanti, @"^\.[A-Za-z0-9]{1,6}$") ? uzanti.ToLowerInvariant() : ".bin";
+        var simdi = DateTime.UtcNow;
+        var goreli = Path.Combine(simdi.ToString("yyyy"), simdi.ToString("MM"), klasor.ToString("N"), Guid.NewGuid().ToString("N") + uzanti);
+        var tam = Path.Combine(_kok, goreli);
+        Directory.CreateDirectory(Path.GetDirectoryName(tam)!);
+        await File.WriteAllBytesAsync(tam, veri, ct);
+        return goreli;
+    }
+
     public static readonly string[] ProfilTurleri = ["image/jpeg", "image/png", "image/webp"];
     public const long ProfilMaxBayt = 5 * 1024 * 1024;
 
