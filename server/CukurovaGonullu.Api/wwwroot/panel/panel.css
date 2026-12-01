@@ -285,3 +285,7 @@ td .alt-satir{display:block;color:var(--s);font-size:12.5px}
 .tg-etiket .et-ad{font-weight:700}.tg-etiket .et-alt{font-size:12px;color:#555;margin-bottom:4px}.tg-etiket .et-kz{font-size:11px;color:#B3122B;text-align:center;margin-top:3px}
 .tg-adet{display:flex;gap:8px;align-items:center;font-size:14px}.tg-adet input{width:90px}
 .tiger-liste .tablo th{background:linear-gradient(#F4F6F9,#E3E8EF);color:#2C405B}
+.et-onizleme{background:repeating-linear-gradient(45deg,#F5F3F1,#F5F3F1 8px,#EFEBE9 8px,#EFEBE9 16px);border-radius:12px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.et-tek{background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:4% 6%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif;color:#000}
+.et-tek .et-ad{font-weight:700;font-size:1.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.et-tek .et-alt{font-size:.82em;white-space:nowrap;overflow:hidden}
+.et-tek .et-kz{font-size:.7em;text-align:center}.et-tek svg{height:var(--bk)!important;width:100%}

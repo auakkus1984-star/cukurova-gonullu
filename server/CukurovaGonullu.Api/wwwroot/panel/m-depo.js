@@ -12,7 +12,7 @@ async function depoAc(alan, [id]) {
   alan.innerHTML = sayfaBasligi("Depo · malzeme listesi", "Karta girmek için satıra tıklayın · F2 giriş, F3 çıkış, F4 sayım kartın içinde çalışır", yaz ? `<button class="btn" id="uYeni">＋ Yeni malzeme</button>` : "") + `
     <div class="araclar"><input type="search" id="uAra" placeholder="Kod, ad veya barkod…"><select id="uGrup"><option value="">Tüm gruplar</option></select>
     <label class="kutu"><input type="checkbox" id="uKritik">Kritik / SKT yaklaşan</label><span class="bosluk"></span>
-    <button class="btn ikincil kucuk" id="uYaz">🖨️ Stok listesi</button><button class="btn ikincil kucuk" id="uCsv">⬇ Excel (CSV)</button></div>
+    <button class="btn ikincil kucuk" id="uEt">🏷️ Toplu etiket</button><button class="btn ikincil kucuk" id="uYaz">🖨️ Stok listesi</button><button class="btn ikincil kucuk" id="uCsv">⬇ Excel (CSV)</button></div>
     <div class="ozet-satir" id="uOzet"></div><div id="uListe" class="tiger-liste"></div>`;
   const skt = u => u.sonKullanmaTarihi ? Math.ceil((new Date(u.sonKullanmaTarihi + "T00:00:00") - new Date()) / 864e5) : null;
   const kritikMi = u => u.kritikSeviye > 0 && u.stokMiktari <= u.kritikSeviye;
@@ -43,10 +43,50 @@ async function depoAc(alan, [id]) {
   $("#uGrup").onchange = ev => { grup = ev.target.value; ciz(); };
   $("#uKritik").onchange = ev => { kritik = ev.target.checked; ciz(); };
   $("#uYaz").onclick = () => tabloYazdir("Depo stok listesi", sut, ciz(), { yatay: true });
+  $("#uEt").onclick = () => {
+    const l = ciz().filter(u => u.barkod);
+    if (!l.length) return balon("Listede barkodlu malzeme yok.", "kotu");
+    etiketPenceresi(l.map(u => ({ u, adet: 1 })), { baslik: `Toplu etiket · ${l.length} malzeme (listedeki filtreye göre)` });
+  };
   $("#uCsv").onclick = () => csvIndir("depo-stok-listesi", sut, ciz());
-  $("#uYeni")?.addEventListener("click", async () => { const s = await urunFormu(null, null); if (s?.id) git("depo/" + s.id); else depoAc(alan, []); });
+  $("#uYeni")?.addEventListener("click", () => yeniMalzeme());
   ciz();
   $("#uAra").focus();
+}
+
+/* Yeni malzeme: barkod boşsa otomatik EAN-13 üretilir, kaydedince etiket penceresi açılır */
+async function yeniMalzeme() {
+  const s = await formPenceresi({
+    baslik: "Yeni malzeme", deger: { birim: "adet", kritikSeviye: 0, aktif: true, otoBarkod: true, etiket: true },
+    alanlar: [
+      { ad: "ad", etiket: "Malzeme adı", zorunlu: true, genis: true },
+      { ad: "birim", etiket: "Birim", tur: "secim", secenekler: ["adet", "paket", "koli", "kg", "litre", "çift", "takım"] },
+      { ad: "grupKodu", etiket: "Grup kodu", yerTutucu: "GIDA, GİYİM, HİJYEN…" },
+      { ad: "barkod", etiket: "Barkod (ürünün kendi barkodu varsa okutun)", ipucu: "Boş bırakırsanız sistem numara üretir" },
+      { ad: "rafKonum", etiket: "Raf / konum" },
+      { ad: "kritikSeviye", etiket: "Kritik seviye", tur: "sayi" }, { ad: "birimDeger", etiket: "Birim değer (₺)", tur: "para" },
+      { ad: "sonKullanmaTarihi", etiket: "Son kullanma", tur: "tarih" }, { ad: "ilkStok", etiket: "Açılış stoku (isteğe bağlı)", tur: "sayi" },
+      { ad: "otoBarkod", etiket: "Barkod boşsa otomatik üret", tur: "onay" }, { ad: "etiket", etiket: "Kaydedince etiket bas", tur: "onay" },
+    ],
+    kaydet: async v => {
+      let son;
+      for (let deneme = 0; deneme < 3; deneme++) {
+        const barkod = v.barkod || (v.otoBarkod ? ean13Uret() : null);
+        try {
+          son = await apiPost("/api/urunler", { ad: v.ad, birim: v.birim, barkod, kritikSeviye: v.kritikSeviye || 0, sonKullanmaTarihi: v.sonKullanmaTarihi, aktif: true,
+            grupKodu: v.grupKodu, rafKonum: v.rafKonum, birimDeger: Number.isNaN(v.birimDeger) ? null : v.birimDeger, ayrintili: true });
+          break;
+        } catch (x) { if (v.barkod || !/barkod/i.test(x.message)) throw x; }
+      }
+      if (v.ilkStok > 0) son = await apiPost(`/api/urunler/${son.id}/hareket`, { tip: "Giris", miktar: v.ilkStok, aciklama: "Açılış stoku" });
+      return { u: son, etiket: v.etiket };
+    },
+  });
+  if (!s?.u) return;
+  balon(`${s.u.kod} · ${s.u.ad} eklendi.`);
+  DEPO_SIRA.push(s.u.id);
+  git("depo/" + s.u.id);
+  if (s.etiket && s.u.barkod) setTimeout(() => etiketPenceresi([{ u: s.u, adet: Math.max(1, Math.round(s.u.stokMiktari)) || 1 }]), 500);
 }
 
 const KART_ALANLARI = [
@@ -122,10 +162,10 @@ async function stokKarti(alan, id) {
     } else if (sekme === "hane") {
       g.innerHTML = k.haneler.length ? `<table><thead><tr><th>Hane dosya no</th><th>Mahalle</th><th class="sag">Teslimat</th><th class="sag">Toplam</th><th>Son teslim</th></tr></thead><tbody>${k.haneler.map(h => `<tr><td>${e(h.dosya)}</td><td>${e(h.mahalle || "")}</td><td class="sag">${h.adet}</td><td class="sag"><b>${sayi(h.toplam)} ${e(u.birim)}</b></td><td>${gun(isoGun(new Date(h.son)))}</td></tr>`).join("")}</tbody></table>` : `<div class="bos">Henüz görevle dağıtılmadı.</div>`;
     } else {
-      g.innerHTML = u.barkod ? `<div class="tg-barkod"><div class="tg-etiket">${etiketHtml(u)}</div><div><label class="tg-adet">Etiket adedi <input type="number" id="etAdet" value="24" min="1" max="240"></label>
-        <p class="not">A4 sayfaya 3×8 = 24 etiket sığar (70×37 mm). ${/^\d{13}$/.test(u.barkod) && ean13Gecerli(u.barkod) ? "EAN-13" : "Code 128"} olarak basılır.</p><button class="btn" id="etBas">🏷️ Etiketleri yazdır</button></div></div>`
+      g.innerHTML = u.barkod ? `<div class="tg-barkod"><div class="tg-etiket">${etiketHtml(u)}</div><div>
+        <p class="not" style="margin-top:0">${ean13Gecerli(u.barkod) ? "EAN-13" : "Code 128"} barkod · etiket makinesi (50×30, 40×30, 58×40, 100×50 mm…) veya A4 24'lü kâğıda basılır.</p><button class="btn" id="etBas">🏷️ Etiket bas</button></div></div>`
         : `<div class="bos">Bu malzemenin barkodu yok. Genel bilgilerden barkod yazıp kaydedin${yaz ? " ya da " : ""}${yaz ? `<button class="btn kucuk" id="barkodUret">numara üret</button>` : ""}.</div>`;
-      $("#etBas", g)?.addEventListener("click", () => etiketYazdir(u, Math.max(1, Math.min(240, +$("#etAdet", g).value || 24))));
+      $("#etBas", g)?.addEventListener("click", () => etiketPenceresi([{ u, adet: 1 }]));
       $("#barkodUret", g)?.addEventListener("click", () => { const kod = ean13Uret(); $('[name="barkod"]', alan).value = kod; balon(`Barkod ${kod} üretildi; kaydetmeyi unutmayın.`); });
     }
   };
@@ -146,11 +186,11 @@ async function stokKarti(alan, id) {
   const islem = async a => {
     const u = k.urun;
     if (a === "kaydet") return kaydet();
-    if (a === "yeni") { const s = await urunFormu(null, null); if (s?.id) { DEPO_SIRA.push(s.id); git("depo/" + s.id); } return; }
+    if (a === "yeni") return yeniMalzeme();
     if (["Giris", "Cikis", "Sayim"].includes(a)) return stokHareket(u, yukle, a);
     if (a === "yazdir") return tabloYazdir(`Malzeme ekstresi · ${u.kod || ""} ${u.ad}`, ekstreSut, k.ekstre, { aciklama: `Dönem: ${gun(donem.bas)} – ${gun(donem.bit)} · Fiili stok: ${sayi(u.stokMiktari)} ${u.birim} · Dönem giriş: ${sayi(k.donemGiris)} · Dönem çıkış: ${sayi(k.donemCikis)}`, yatay: true });
     if (a === "excel") return csvIndir(`ekstre-${u.kod || u.ad}`, ekstreSut, k.ekstre);
-    if (a === "etiket") { sekme = "barkod"; return ciz(); }
+    if (a === "etiket") { if (u.barkod) return etiketPenceresi([{ u, adet: 1 }]); sekme = "barkod"; return ciz(); }
     if (a === "liste") return git("depo");
     const i = DEPO_SIRA.indexOf(id);
     if (a === "onceki" && i > 0) git("depo/" + DEPO_SIRA[i - 1]);
@@ -201,16 +241,66 @@ function barkodSvg(kod, { yukseklik = 46 } = {}) {
 function etiketHtml(u) {
   return `<div class="et-ad">${e(u.ad)}</div><div class="et-alt">${e([u.kod, u.grupKodu, u.rafKonum].filter(Boolean).join(" · "))}</div>${barkodSvg(u.barkod)}<div class="et-kz">Türk Kızılay · Adana Çukurova</div>`;
 }
-function etiketYazdir(u, adet) {
+// ---------- Etiket boyutları (etiket makinesi ve A4) ----------
+const ETIKET_BOYUT = {
+  "a4-24": { ad: "A4 kâğıt · 24'lü (70×37 mm)", g: 70, y: 37, a4: true },
+  "50x30": { ad: "Etiket makinesi · 50×30 mm", g: 50, y: 30 },
+  "40x30": { ad: "Etiket makinesi · 40×30 mm", g: 40, y: 30 },
+  "38x25": { ad: "Etiket makinesi · 38×25 mm", g: 38, y: 25 },
+  "58x40": { ad: "Etiket makinesi · 58×40 mm", g: 58, y: 40 },
+  "60x40": { ad: "Etiket makinesi · 60×40 mm", g: 60, y: 40 },
+  "100x50": { ad: "Etiket makinesi · 100×50 mm", g: 100, y: 50 },
+  "100x100": { ad: "Koli etiketi · 100×100 mm", g: 100, y: 100 },
+};
+const etiketBoyutu = () => { try { return localStorage.getItem("etiketBoyutu") || "50x30"; } catch { return "50x30"; } };
+
+/* liste: [{ u, adet }] — bir ya da çok ürün */
+function etiketPenceresi(liste, { baslik = "Barkod etiketi bas" } = {}) {
+  const tek = liste.length === 1;
+  const p = pencere(`<h3>🏷️ ${e(baslik)}</h3>
+    <div class="form-izgara">
+      <label class="genis"><span>Etiket boyutu</span><select id="etB">${Object.entries(ETIKET_BOYUT).map(([k, b]) => `<option value="${k}" ${k === etiketBoyutu() ? "selected" : ""}>${e(b.ad)}</option>`).join("")}</select></label>
+      ${tek ? `<label><span>Adet</span><input id="etA" type="number" min="1" max="500" value="${liste[0].adet || 1}"></label>` : `<label><span>Her üründen adet</span><input id="etA" type="number" min="1" max="50" value="1"></label>`}
+      <label><span>Etikette</span><select id="etI"><option value="tam">Ad + kod + raf + barkod</option><option value="sade">Ad + barkod</option><option value="raf">Raf etiketi (büyük ad + raf)</option></select></label>
+    </div>
+    <div class="et-onizleme"><div id="etOn"></div><p class="not">${tek ? "" : `${liste.length} ürün · `}Önizleme büyütülmüştür; çıktı seçtiğiniz gerçek ölçüde basılır.</p></div>
+    <details class="not" style="margin-top:8px"><summary class="bag" style="display:inline">🖨️ Etiket makinesi ayarı (ilk sefer)</summary>
+      <ol style="margin:8px 0 0;padding-left:20px;line-height:1.6"><li>Yazıcının Windows sürücüsünü kurun, kâğıt boyutunu etiketinizle aynı yapın (örn. 50×30 mm).</li>
+      <li>Yazdır penceresinde <b>Hedef</b>: etiket yazıcınız, <b>Kenar boşlukları</b>: Yok, <b>Ölçek</b>: %100 (veya "Varsayılan").</li>
+      <li>"Üst bilgi ve alt bilgi" kutusunun işaretini kaldırın. Chrome bu ayarları bir sonraki sefere hatırlar.</li></ol></details>
+    <div class="alt" style="margin-top:12px"><button class="btn ikincil" data-k>Vazgeç</button><button class="btn" data-y>🖨️ Yazdır</button></div>`, { genislik: "genis" });
+  const onizle = () => {
+    const b = ETIKET_BOYUT[$("#etB", p).value], u = liste[0].u, f = Math.min(6, 560 / b.g, 300 / b.y);
+    $("#etOn", p).innerHTML = `<div class="et-tek" style="width:${b.g * f}px;height:${b.y * f}px;font-size:${(Math.min(b.g / 50, b.y / 30) * 2.82 * f).toFixed(1)}px;--bk:${(b.y * (b.y >= 40 ? 0.45 : 0.5) * f).toFixed(0)}px">${etiketIcerik(u, $("#etI", p).value, b)}</div>`;
+  };
+  $("#etB", p).onchange = () => { try { localStorage.setItem("etiketBoyutu", $("#etB", p).value); } catch { } onizle(); };
+  $("#etI", p).onchange = onizle;
+  onizle();
+  $("[data-k]", p).onclick = p.kapat;
+  $("[data-y]", p).onclick = () => {
+    const n = Math.max(1, Math.min(500, +$("#etA", p).value || 1));
+    etiketYazdir(liste.map(x => ({ u: x.u, adet: tek ? n : n })), $("#etB", p).value, $("#etI", p).value);
+  };
+}
+function etiketIcerik(u, icerik, b) {
+  const alt = [u.kod, u.grupKodu, u.rafKonum ? "Raf " + u.rafKonum : null].filter(Boolean).join(" · ");
+  if (icerik === "raf") return `<div class="et-ad" style="font-size:1.35em;white-space:normal;line-height:1.1">${e(u.ad)}</div><div class="et-alt" style="font-size:1.1em;font-weight:700">${e(u.rafKonum ? "RAF " + u.rafKonum : u.kod || "")}</div>${u.barkod ? barkodSvg(u.barkod) : ""}`;
+  return `<div class="et-ad">${e(u.ad)}</div>${icerik === "tam" && alt ? `<div class="et-alt">${e(alt)}</div>` : ""}${u.barkod ? barkodSvg(u.barkod) : `<div class="et-alt">barkod yok</div>`}${b.y >= 30 ? `<div class="et-kz">Türk Kızılay · Adana Çukurova</div>` : ""}`;
+}
+function etiketYazdir(liste, boyut = etiketBoyutu(), icerik = "tam") {
+  const b = ETIKET_BOYUT[boyut] || ETIKET_BOYUT["50x30"];
+  const etiketler = liste.flatMap(({ u, adet }) => Array.from({ length: adet || 1 }, () => `<div class="e">${etiketIcerik(u, icerik, b)}</div>`)).join("");
+  const olcek = Math.min(b.g / 50, b.y / 30);
   const w = window.open("", "_blank");
   if (!w) return balon("Açılır pencere engellendi.", "kotu");
-  w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Barkod etiketi · ${e(u.ad)}</title><style>
-    @page{size:A4;margin:10mm 0 0 0}body{margin:0;font-family:"Segoe UI",Arial,sans-serif}
-    .s{display:grid;grid-template-columns:repeat(3,70mm);grid-auto-rows:37mm;justify-content:center}
-    .e{box-sizing:border-box;padding:2.5mm 4mm;border:0.2mm dashed #ccc;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-    .et-ad{font-weight:700;font-size:9pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.et-alt{font-size:7pt;color:#444;margin-bottom:1mm}
-    .et-kz{font-size:6pt;color:#B3122B;text-align:center;margin-top:.5mm}svg{display:block;height:17mm!important}
-  </style></head><body><div class="s">${Array.from({ length: adet }, () => `<div class="e">${etiketHtml(u)}</div>`).join("")}</div>
-  <script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);
+  w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Barkod etiketi</title><style>
+    ${b.a4 ? `@page{size:A4;margin:10mm 0 0 0}.s{display:grid;grid-template-columns:repeat(3,70mm);grid-auto-rows:37mm;justify-content:center}.e{border:0.2mm dashed #ccc}`
+      : `@page{size:${b.g}mm ${b.y}mm;margin:0}.e{width:${b.g}mm;height:${b.y}mm;page-break-after:always;break-after:page}.e:last-child{page-break-after:auto;break-after:auto}`}
+    html,body{margin:0;padding:0}body{font-family:"Segoe UI",Arial,sans-serif;font-size:${(8 * olcek).toFixed(2)}pt}
+    .e{box-sizing:border-box;padding:${(1.6 * olcek).toFixed(2)}mm ${(2.4 * olcek).toFixed(2)}mm;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+    .et-ad{font-weight:700;font-size:1.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.et-alt{font-size:.82em;color:#222;margin-bottom:.4mm;white-space:nowrap;overflow:hidden}
+    .et-kz{font-size:.7em;color:#000;text-align:center;margin-top:.3mm}
+    svg{display:block;width:100%;height:${(b.y * (b.y >= 40 ? 0.45 : 0.5)).toFixed(1)}mm!important}
+  </style></head><body><div class="s">${etiketler}</div><script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);
   w.document.close();
 }
